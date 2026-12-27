@@ -428,3 +428,21 @@ test('PHD-NANO is rejected on other lessons and unknown milestones remain reject
   unknownMilestone.lessons[28].prerequisites = ['CE-PHD-28', 'PHD-OTHER'];
   assertError(validateCourse(unknownMilestone.lessons), /unknown prerequisite "PHD-OTHER"/);
 });
+
+test('source reviewedAt requires a real ISO calendar date', () => {
+  const invalid = copyFixture();
+  invalid.sources[0].reviewedAt = 'not-a-date';
+  assertError(validateCourse([invalid]), /reviewedAt.*date/i);
+  const impossible = copyFixture();
+  impossible.sources[0].reviewedAt = '2026-02-30';
+  assertError(validateCourse([impossible]), /reviewedAt.*date/i);
+  const valid = copyFixture();
+  valid.sources[0].reviewedAt = '2026-12-27';
+  assert.equal(validateCourse([valid]).valid, true);
+});
+
+test('JSON Schema nonEmptyString also rejects whitespace-only values', () => {
+  const schema = JSON.parse(readFileSync(new URL('../lessons/lesson.schema.json', import.meta.url), 'utf8'));
+  assert.ok(schema.$defs.nonEmptyString.pattern, 'nonEmptyString pattern is present');
+  assert.match(schema.$defs.nonEmptyString.pattern, /\\S/);
+});

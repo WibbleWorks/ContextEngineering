@@ -149,7 +149,8 @@
   "$defs": {
     "nonEmptyString": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "pattern": ".*\\S.*"
     },
     "nonEmptyStringArray": {
       "type": "array",
@@ -195,7 +196,8 @@
         "url": { "$ref": "#/$defs/nonEmptyString" },
         "reviewedAt": {
           "type": "string",
-          "format": "date"
+          "format": "date",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
         }
       }
     },

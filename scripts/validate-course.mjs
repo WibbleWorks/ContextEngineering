@@ -516,6 +516,13 @@ function validateLesson(lesson, lessonIndex, errors, context) {
         for (const field of ['id', 'title', 'url', 'reviewedAt']) {
           if (hasOwn(source, field)) checkString(source[field], `${sourcePath}.${field}`, errors);
         }
+        if (hasOwn(source, 'reviewedAt') && typeof source.reviewedAt === 'string') {
+          const value = source.reviewedAt;
+          const parsed = /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T00:00:00Z`) : null;
+          if (!parsed || !Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value) {
+            addError(errors, `${sourcePath}.reviewedAt`, 'expected a real ISO calendar date in YYYY-MM-DD format.');
+          }
+        }
       });
     }
   }
