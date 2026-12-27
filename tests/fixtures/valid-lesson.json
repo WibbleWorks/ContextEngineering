@@ -1,0 +1,200 @@
+{
+  "id": "CE-101-01",
+  "number": 1,
+  "level": "101",
+  "title": "Context engineering as a socio-technical system",
+  "subtitle": "Supply the right context at decision time",
+  "estimatedMinutes": 30,
+  "difficulty": "introductory",
+  "prerequisites": [],
+  "outcomes": [
+    "Define context engineering in relation to a decision-time system.",
+    "Diagnose a fluent answer that lacks required context."
+  ],
+  "concepts": [
+    "decision-time context",
+    "socio-technical system"
+  ],
+  "openingExample": "A support assistant answers fluently even though the current delivery exception never reaches it.",
+  "businessLens": "The service owner must decide which operational evidence and escalation rights the assistant needs.",
+  "technicalLens": "The implementation must connect the request to current, permissioned order and delivery data.",
+  "content": [
+    {
+      "heading": "Context is a system responsibility",
+      "body": "Context engineering covers the information, instructions, state, tools, and constraints supplied for a decision."
+    }
+  ],
+  "workedExample": {
+    "scenario": "A customer asks whether an order will arrive on time.",
+    "steps": [
+      "Identify the decision and its required evidence.",
+      "Trace the delivery exception into the model input."
+    ],
+    "result": "The answer changes when current delivery evidence is supplied."
+  },
+  "exercise": {
+    "guided": [
+      "Map the inputs used in the opening example."
+    ],
+    "variation": [
+      "Repeat the map for a health-service appointment."
+    ],
+    "transfer": [
+      "Apply the map to an authorised organisational case."
+    ]
+  },
+  "misconception": {
+    "claim": "Context engineering is advanced prompt writing.",
+    "selfCheck": "Hold the prompt constant and change source freshness or permissions; observe whether the outcome changes."
+  },
+  "failureModes": [
+    {
+      "mode": "Missing current evidence",
+      "signal": "The answer is fluent but contradicts a current operational record.",
+      "response": "Trace the decision input and repair the evidence supply."
+    }
+  ],
+  "lab": {
+    "type": "artifact-review",
+    "title": "Build a decision-time context map",
+    "description": "Map one request to its evidence, permissions, actions, and expected artifact.",
+    "data": {
+      "scenario": "Northstar Logistics delivery exception",
+      "expectedArtifact": "A reviewed context map with evidence and permission boundaries"
+    }
+  },
+  "quiz": {
+    "passingScore": 60,
+    "sampleSize": 5,
+    "questions": [
+      {
+        "id": "CE-101-01-Q1",
+        "type": "multiple-choice",
+        "cognitiveLevel": "recall",
+        "question": "Which option best describes context engineering?",
+        "explanation": "Context engineering designs the system that supplies decision-time inputs and constraints.",
+        "difficulty": "easy",
+        "concept": "decision-time context",
+        "options": [
+          { "id": "a", "text": "Designing the system that supplies decision-time context" },
+          { "id": "b", "text": "Writing the longest possible prompt" },
+          { "id": "c", "text": "Training a model on every organisational document" }
+        ],
+        "correctOptionIds": ["a"]
+      },
+      {
+        "id": "CE-101-01-Q2",
+        "type": "multi-select",
+        "cognitiveLevel": "recall",
+        "question": "Which inputs can belong to decision-time context?",
+        "explanation": "Instructions, memory, and tool results can all affect the decision; model weights are not supplied context.",
+        "difficulty": "easy",
+        "concept": "context categories",
+        "options": [
+          { "id": "a", "text": "Task instructions" },
+          { "id": "b", "text": "Model weights" },
+          { "id": "c", "text": "Permissioned tool results" }
+        ],
+        "correctOptionIds": ["a", "c"]
+      },
+      {
+        "id": "CE-101-01-Q3",
+        "type": "ordering",
+        "cognitiveLevel": "application",
+        "question": "Order the steps for diagnosing a context failure.",
+        "explanation": "Establish the decision, inspect the supplied context, and only then select an intervention.",
+        "difficulty": "medium",
+        "concept": "failure diagnosis",
+        "options": [
+          { "id": "collect", "text": "Record the decision and expected outcome" },
+          { "id": "assemble", "text": "Inspect the supplied context trace" },
+          { "id": "evaluate", "text": "Test a targeted context change" }
+        ],
+        "correctOrder": ["collect", "assemble", "evaluate"]
+      },
+      {
+        "id": "CE-101-01-Q4",
+        "type": "numeric",
+        "cognitiveLevel": "application",
+        "question": "A trace takes 40 minutes and a retry adds 2 minutes. What is the total attempt time?",
+        "explanation": "The attempt includes both the initial trace and its retry: 40 + 2 = 42 minutes.",
+        "difficulty": "easy",
+        "concept": "attempt measurement",
+        "answer": 42,
+        "tolerance": 0.5,
+        "unit": "minutes"
+      },
+      {
+        "id": "CE-101-01-Q5",
+        "type": "constructed-response",
+        "cognitiveLevel": "application",
+        "question": "Explain why a fluent answer can still be unsafe in the opening scenario.",
+        "explanation": "Fluency does not establish that current, relevant, and permissioned evidence was supplied.",
+        "difficulty": "medium",
+        "concept": "fluency versus validity",
+        "modelAnswer": "The answer may be fluent while omitting a current delivery exception or exceeding the user's permissions.",
+        "rubric": [
+          { "criterion": "Identifies missing or incorrect decision-time evidence", "points": 1 },
+          { "criterion": "Explains why fluency is not evidence of validity", "points": 1 }
+        ]
+      },
+      {
+        "id": "CE-101-01-Q6",
+        "type": "multiple-choice",
+        "cognitiveLevel": "analysis",
+        "question": "Why would adding more documents not necessarily repair the opening failure?",
+        "explanation": "The failure is the absence of a specific current input, not a shortage of unrelated text.",
+        "difficulty": "medium",
+        "concept": "relevance",
+        "options": [
+          { "id": "a", "text": "Because the missing input may still be absent while noise increases" },
+          { "id": "b", "text": "Because documents can never affect model output" },
+          { "id": "c", "text": "Because every additional document removes permissions" }
+        ],
+        "correctOptionIds": ["a"]
+      },
+      {
+        "id": "CE-101-01-Q7",
+        "type": "multi-select",
+        "cognitiveLevel": "failure",
+        "question": "Which observations indicate a context-system failure rather than a wording problem?",
+        "explanation": "Changing only evidence or permissions while holding the prompt constant isolates context-system effects.",
+        "difficulty": "medium",
+        "concept": "failure isolation",
+        "options": [
+          { "id": "a", "text": "A freshness change alters the answer while the prompt stays constant" },
+          { "id": "b", "text": "A permission change alters available actions while the prompt stays constant" },
+          { "id": "c", "text": "A synonym change always proves the context system is broken" }
+        ],
+        "correctOptionIds": ["a", "b"]
+      },
+      {
+        "id": "CE-101-01-Q8",
+        "type": "constructed-response",
+        "cognitiveLevel": "artifact",
+        "question": "Critique a context map that lists documents but omits permissions and expected decision outcomes.",
+        "explanation": "A usable map connects evidence to the decision and records access and action boundaries.",
+        "difficulty": "hard",
+        "concept": "context mapping",
+        "modelAnswer": "The map is incomplete because it cannot show whether the right evidence was available to the right actor for the intended decision.",
+        "rubric": [
+          { "criterion": "Identifies the missing permission boundary", "points": 1 },
+          { "criterion": "Identifies the missing decision outcome", "points": 1 },
+          { "criterion": "Proposes a specific map improvement", "points": 1 }
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "F1",
+      "title": "Course curriculum blueprint",
+      "url": "https://example.com/context-engineering-blueprint",
+      "reviewedAt": "2026-12-27"
+    }
+  ],
+  "casePacks": [
+    "Northstar Logistics",
+    "Aster Health"
+  ]
+}

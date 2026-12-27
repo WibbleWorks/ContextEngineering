@@ -1,0 +1,15 @@
+{
+  "name": "context-engineering-course",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test tests/validate-course.test.mjs",
+    "validate": "node scripts/validate-course.mjs",
+    "validate:final": "node scripts/validate-course.mjs --final",
+    "check": "npm test && npm run validate"
+  }
+}
