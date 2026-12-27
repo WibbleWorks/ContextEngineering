@@ -1,5 +1,5 @@
 import { escapeHtml } from './course.js';
-import { evaluateCapstone } from './capstone.js';
+import { evaluateCapstone } from './capstone-shared.js';
 import { calculateLatency, calculateTrace, calculateUnitEconomics, sensitivityAnalysis } from './tokenomics.js';
 
 function element(tag, className, text) {
@@ -15,6 +15,7 @@ function register(type, config) { LAB_CONFIGS[type] = config; }
 const text = (name, label, defaultValue = '', required = false) => ({ name, label, type: 'text', default: defaultValue, required });
 const multiline = (name, label, defaultValue = '', required = false) => ({ name, label, type: 'textarea', default: defaultValue, required });
 const number = (name, label, defaultValue = 0, min = 0) => ({ name, label, type: 'number', default: defaultValue, min });
+const integer = (name, label, defaultValue = 0, min = 0) => ({ name, label, type: 'number', default: defaultValue, min, step: 1 });
 const select = (name, label, options, defaultValue) => ({ name, label, type: 'select', options, default: defaultValue });
 const check = (name, label, defaultValue = false) => ({ name, label, type: 'checkbox', default: defaultValue });
 const group = (name, label, options, defaults = []) => ({ name, label, type: 'checkgroup', options, default: defaults });
@@ -80,13 +81,22 @@ register('failure-chain', {
 
 register('token-budget', {
   fields: (data) => [
-    ...data.categories.map((category) => number(`${category.id}Tokens`, `${category.label} tokens`, category.tokens)),
-    number('duplicateTokens', 'Duplicate retrieval tokens', data.duplicateTokens),
-    number('outputTokens', 'Output tokens', data.outputTokens),
-    ...Object.entries(data.latencyMs).map(([key, value]) => number(`latency-${key}`, `${key} latency ms`, value)),
+    ...data.categories.map((category) => integer(`${category.id}Tokens`, `${category.label} tokens`, category.tokens)),
+    integer('duplicateTokens', 'Duplicate retrieval tokens', data.duplicateTokens),
+    integer('outputTokens', 'Output tokens', data.outputTokens),
+    ...Object.entries(data.latencyMs).map(([key, value]) => integer(`latency-${key}`, `${key} latency ms`, value)),
     check('protectEvidence', 'Protect required evidence', true),
   ],
   evaluate: (values, data) => {
+    const numericFields = [
+      ...data.categories.map((category) => [`${category.id}Tokens`, values[`${category.id}Tokens`] ?? 0]),
+      ['duplicateTokens', values.duplicateTokens ?? 0],
+      ['outputTokens', values.outputTokens ?? 0],
+      ...Object.keys(data.latencyMs).map((key) => [`latency-${key}`, values[`latency-${key}`] ?? 0]),
+    ];
+    for (const [label, value] of numericFields) {
+      if (!Number.isInteger(value) || value < 0) throw new Error(`${label} must be a non-negative integer.`);
+    }
     const input = data.categories.reduce((total, category) => total + (values[`${category.id}Tokens`] ?? 0), values.duplicateTokens ?? 0);
     const latency = Object.keys(data.latencyMs).reduce((total, key) => total + (values[`latency-${key}`] ?? 0), 0);
     const degraded = data.categories.some((category) => category.protected && (values[`${category.id}Tokens`] ?? 0) < category.tokens);
@@ -245,14 +255,18 @@ register('architecture-options', {
 
 register('tokenomics-calculator', {
   fields: (data) => [
-    number('attempts', 'Attempt count', data.attempts.length, 1),
-    number('extraCalls', 'Additional retrieval calls', data.additionalRetrievalCalls.length),
-    number('extraTokens', 'Tokens per additional call', data.additionalRetrievalCalls[0].tokens),
-    number('cached', 'Cached tokens already included in input', data.attemptTemplate.cachedTokensIncludedInInput),
+    integer('attempts', 'Attempt count', data.attempts.length, 1),
+    integer('extraCalls', 'Additional retrieval calls', data.additionalRetrievalCalls.length),
+    integer('extraTokens', 'Tokens per additional call', data.additionalRetrievalCalls[0].tokens),
+    integer('cached', 'Cached tokens already included in input', data.attemptTemplate.cachedTokensIncludedInInput),
     ...Object.entries(data.latencyMs).map(([key, value]) => number(`latency-${key}`, `${key} latency ms`, value)),
     check('protectEvidence', 'Protect required evidence', true),
   ],
   evaluate: (values, data) => {
+    for (const [label, value] of [['attempts', values.attempts], ['extraCalls', values.extraCalls], ['extraTokens', values.extraTokens], ['cached', values.cached]]) {
+      if (!Number.isInteger(value) || value < 0) throw new Error(`${label} must be a non-negative integer.`);
+    }
+    if (values.attempts < 1) throw new Error('attempts must be at least 1.');
     const template = { ...data.attemptTemplate, cachedTokensIncludedInInput: values.cached };
     const attempts = Array.from({ length: values.attempts }, () => template);
     const calls = Array.from({ length: values.extraCalls }, (_, index) => ({ id: `extra-${index}`, tokens: values.extraTokens }));
@@ -572,7 +586,7 @@ function renderField(field, lessonId) {
     input.type = field.type === 'number' ? 'number' : field.type === 'checkbox' ? 'checkbox' : 'text';
     if (field.type === 'number') {
       input.min = String(field.min ?? 0);
-      input.step = 'any';
+      input.step = String(field.step ?? 'any');
     }
   }
   input.id = id;

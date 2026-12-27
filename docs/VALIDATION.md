@@ -10,9 +10,13 @@
 |---|---|---|
 | Strict content validation | `Valid final course: 30 lessons, 242 questions.` | Pass |
 | Generated-data drift | `course-data.js is up to date: 30 lessons, 242 questions.` | Pass |
-| Node test suite | `tests 194`, `pass 194`, `fail 0` | Pass |
+| Generated-runtime drift | `course-bundle.js is up to date.` | Pass |
+| Node test suite | `tests 217`, `pass 217`, `fail 0` | Pass |
+| Capstone UI smoke | `Capstone UI smoke passed: self-audit is non-passing and review recording is separate.` | Pass |
+| Recovery UI smoke | `Recovery UI smoke passed: invalid storage is preserved and read-only saves are rejected.` | Pass |
 | Security smoke | `Security smoke passed: locked navigation, sanitisation, tamper rejection, note safety, offline reload, and certificate print.` | Pass |
 | Browser smoke | `Browser smoke passed: 30 lessons, 30 labs, 30 quizzes, review and retake flows.` | Pass |
+| Keyboard-focus smoke | `Focus smoke passed: mobile drawer and ordering keyboard focus.` | Pass |
 | Accessibility smoke | `Accessibility smoke passed: 10 desktop/mobile/dialog/theme states, 0 violations.` | Pass |
 
 The final-totals test also confirms **1,500 estimated minutes**. Source audit tests confirm every F1–F6 ID and exact URL resolves with review metadata and current-state exclusions.
@@ -36,6 +40,14 @@ The final-totals test also confirms **1,500 estimated minutes**. Source audit te
 - Raw-ratio pass comparison: 119/200 = 59.5% displays 60% but fails a 60% threshold.
 - Formative self-assessment metadata survives export/import and rejects non-boolean values.
 - Capstone rules: 18/24, no zero, C5 ≥ 2, critical revision, and `autoPassAllowed: false`.
+- Ordinary Lesson 30 quiz passage does not complete the capstone or unlock a certificate; separate attested review evidence is required.
+- The self-audit submit action never persists a pass; the separate **Record independent review** action requires reviewer metadata and attestation.
+- Capstone imports validate all six scores, rubric-consistent aggregate evidence, and the persisted independent-attestation marker; prerequisite closure is required for imported completions.
+- Durable `completionEvidence` preserves the latest passing attempt outside the rolling 50-attempt history; legacy passing attempts migrate into it during validation.
+- Ordinary attempt validation checks raw earned/possible ratios and pass flags, while preserving the documented rounded-score boundary and supporting legacy rounded-only attempts.
+- Stored loading, export, import, and certificate eligibility apply ordinary completion evidence, prerequisite closure, milestone evidence, and capstone attestation consistently.
+- Nested concept-score objects survive real quiz export, reload, and import without progress loss; invalid stored JSON is backed up and reported.
+- Read-only recovery rejects quiz/review writes rather than displaying an unsaved success, disables misleading empty exports, and preserves the original invalid value plus its backup.
 
 ### Browser and interaction
 
@@ -46,6 +58,10 @@ The final-totals test also confirms **1,500 estimated minutes**. Source audit te
 - Constructed responses include model-answer review and formative labels.
 - Missed-question review clears after a later correct answer; retake flow passes.
 - The Lesson 28 checklist earns `PHD-NANO`, after which Lesson 29 opens.
+- Direct `file://` rendering loads all 30 lessons, a lab, and a five-question quiz without module CORS errors.
+- Real answer-key-driven quiz export/reload/import preserves attempts and completion.
+- Mobile drawer Escape/scrim closure restores menu focus; ordering moves preserve or redirect keyboard focus.
+- Quiz-form, ordering, and constructed-response axe scans target exact question IDs rather than random samples.
 
 ### Security and privacy
 
@@ -55,6 +71,8 @@ The final-totals test also confirms **1,500 estimated minutes**. Source audit te
 - Note HTML remains text and is not rendered.
 - No unexpected external requests were observed.
 - Offline reload renders the course and lab module from `context-engineering-v1`.
+- Online asset requests revalidate and replace stale cached responses; offline requests fall back to cached assets.
+- Token’omics and the public token-budget evaluator reject fractional counts; cached-token subsets cannot exceed input.
 - Certificate print mode hides the app shell and shows the certificate; screen mode restores controls.
 
 ### Accessibility
@@ -76,9 +94,10 @@ Raw axe results are written to ignored `test-results/*.json` files during the ru
 
 ### Offline and PWA
 
-- Sixteen local precache assets exist; no runtime CDN is required.
+- Eighteen local precache assets exist, including `course-bundle.js` and `js/capstone-shared.js`; no runtime CDN is required.
 - Mocked install calls `cache.addAll` and activation deletes `context-engineering-v0`.
 - Mocked offline navigation returns `offline index` with status 200.
+- Mocked online asset fetch returns and caches the fresh response instead of an indefinitely stale cached response.
 - Real Chromium offline reload also renders the course and lab module.
 
 ## Defects found and resolved during verification
@@ -92,10 +111,14 @@ Raw axe results are written to ignored `test-results/*.json` files during the ru
 - `PHD-NANO` had no completion path and was rejected on import; a validated milestone and Lesson 28 checklist were added.
 - Certificate printing now uses `beforeprint`; print-layout testing simulates that state explicitly because headless Chromium fires `afterprint` immediately.
 - Axe reset now navigates to the origin before clearing localStorage, and certificate auditing restores desktop viewport before opening the dialog.
+- Direct-file module CORS failure was resolved with a generated classic IIFE runtime and a Chromium `file://` regression.
+- Focused independent runtime review found progress-loss, capstone auto-completion, import-evidence, Token’omics invariant, stale-cache, focus, and nondeterministic-axe defects. Each has a covering regression; capstone rubric tampering and prerequisite-closure bypasses were added in the same fix wave.
+- A capstone/progress module cycle discovered during browser verification was removed by separating pure rubric evaluation into `js/capstone-shared.js`.
+- Scoped re-review found rolling-history evidence loss, impossible pass flags, missing persisted attestation, inconsistent stored/export validation, a fractional token-budget evaluator path, and a random quiz-form axe state. Regressions now cover durable completion evidence, raw ratios, attestation, strict load/export/certificate checks, evaluator invariants, partial-course closure, and deterministic scans.
 
 ## Review boundary
 
-Task 1 received an independent review and fix re-review with no remaining Critical or Important findings. Several later independent reviewers stalled and were interrupted; those tasks have explicit controller reviews and full test evidence, not claimed independent approvals. A whole-branch independent review is still required before integration.
+Task 1 received an independent review and fix re-review with no remaining Critical or Important findings. Several later independent reviewers stalled and were interrupted; those tasks have explicit controller reviews and full test evidence, not claimed independent approvals. A later focused independent runtime review completed and reported Critical/Important findings; the fix wave and covering regressions are recorded above, with a scoped re-review requested. This is not a whole-branch independent approval, which is still required before integration.
 
 The following human gates remain open and are not claimed by this report:
 

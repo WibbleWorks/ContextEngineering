@@ -141,26 +141,31 @@ function renderQuestion(question, orderingState) {
     orderingState[question.id] = state;
     const list = element('ol', 'ordering-list');
     list.dataset.questionId = question.id;
+    list.tabIndex = -1;
     state.forEach((optionId, index) => {
       const option = question.options.find((item) => item.id === optionId);
       const item = element('li', 'ordering-item');
       item.dataset.optionId = optionId;
       item.append(element('span', '', option.text));
       const up = element('button', 'secondary', 'Up');
+      up.id = `${question.id}-${optionId}-up`;
       up.type = 'button';
       up.setAttribute('aria-label', `Move ${option.text} up`);
       up.disabled = index === 0;
       up.addEventListener('click', () => {
         [state[index - 1], state[index]] = [state[index], state[index - 1]];
         renderOrderingList(list, question, state, orderingState);
+        restoreOrderingFocus(question.id, optionId, 'up');
       });
       const down = element('button', 'secondary', 'Down');
+      down.id = `${question.id}-${optionId}-down`;
       down.type = 'button';
       down.setAttribute('aria-label', `Move ${option.text} down`);
       down.disabled = index === state.length - 1;
       down.addEventListener('click', () => {
         [state[index + 1], state[index]] = [state[index], state[index + 1]];
         renderOrderingList(list, question, state, orderingState);
+        restoreOrderingFocus(question.id, optionId, 'down');
       });
       item.append(up, down);
       list.append(item);
@@ -197,6 +202,25 @@ function renderQuestion(question, orderingState) {
     });
   }
   return fieldset;
+}
+
+function restoreOrderingFocus(questionId, optionId, direction) {
+  const target = document.getElementById(`${questionId}-${optionId}-${direction}`);
+  if (target && !target.disabled) {
+    target.focus();
+    return;
+  }
+  const alternative = direction === 'up' ? 'down' : 'up';
+  const alternativeButton = document.getElementById(`${questionId}-${optionId}-${alternative}`);
+  if (alternativeButton && !alternativeButton.disabled) {
+    alternativeButton.focus();
+    return;
+  }
+  const list = document.querySelector(`[data-question-id="${questionId}"] .ordering-list`);
+  if (list) {
+    list.tabIndex = -1;
+    list.focus();
+  }
 }
 
 function renderOrderingList(list, question, state, orderingState) {
@@ -268,18 +292,25 @@ function renderForm(container, lesson, questions, { record, api }) {
     event.preventDefault();
     const responses = collectResponses(form, questions, orderingState);
     const result = scoreAttempt(lesson, responses, questions);
-    if (record) {
-      api.recordAttempt(lesson.id, {
-        passed: result.passed,
-        score: result.percent,
-        completedAt: new Date().toISOString(),
-        questionIds: questions.map((question) => question.id),
-        conceptScores: result.conceptScores,
-        selfAssessed: result.selfAssessed,
-        reviewResults: result.details,
-      });
-    } else {
-      api.reviewResults(result.details);
+    try {
+      if (record) {
+        api.recordAttempt(lesson.id, {
+          passed: result.passed,
+          score: result.percent,
+          earned: result.earned,
+          possible: result.possible,
+          completedAt: new Date().toISOString(),
+          questionIds: questions.map((question) => question.id),
+          conceptScores: result.conceptScores,
+          selfAssessed: result.selfAssessed,
+          reviewResults: result.details,
+        });
+      } else {
+        api.reviewResults(result.details);
+      }
+    } catch (error) {
+      api.setStatus(error.message, true);
+      return;
     }
     renderResult(container, lesson, questions, result, {
       record,
@@ -294,7 +325,7 @@ function renderForm(container, lesson, questions, { record, api }) {
   container.replaceChildren(form);
 }
 
-export function renderQuiz(container, lesson, api) {
+export function renderQuiz(container, lesson, api, options = {}) {
   container.replaceChildren();
   const intro = element('div', 'quiz-intro');
   intro.append(element('p', '', `${lesson.quiz.questions.length} questions in the bank · ${lesson.quiz.sampleSize} sampled · ${lesson.quiz.passingScore}% required to complete this lesson.`));
@@ -305,7 +336,11 @@ export function renderQuiz(container, lesson, api) {
   start.type = 'button';
   start.addEventListener('click', () => {
     const quiz = createQuiz(lesson);
-    renderForm(container, lesson, quiz.questions, { record: true, api });
+    const questions = options.questionIds
+      ? options.questionIds.map((id) => lesson.quiz.questions.find((question) => question.id === id)).filter(Boolean)
+      : quiz.questions;
+    if (options.questionIds && questions.length !== options.questionIds.length) throw new Error('Unknown question ID in targeted quiz.');
+    renderForm(container, lesson, questions, { record: true, api });
   });
   intro.append(start);
   if (reviewIds.length > 0) {

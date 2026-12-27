@@ -10,7 +10,7 @@ No runtime package install or build step is required.
 
 ### Option 1 — direct file
 
-Open `index.html` in a modern browser. The generated `course-data.js` bundle includes every lesson, question, lab definition, and the capstone, so direct `file://` use works.
+Open `index.html` in a modern browser. `course-data.js` contains every lesson, question, lab definition, and the capstone, while `course-bundle.js` provides the classic IIFE runtime. Direct `file://` rendering is covered by a Chromium test, including a five-question quiz.
 
 ### Option 2 — local HTTP with offline install
 
@@ -30,7 +30,7 @@ Open <http://localhost:8765/index.html>. HTTP enables the service worker and off
 - Pass-only lesson completion, centralized prerequisite enforcement, and an all-30-lesson progress denominator.
 - Missed-question review with immediate remediation and 1/3/7-day spaced review.
 - A checklist-earned `PHD-NANO` milestone before the proposal defence.
-- An independent capstone dossier with twelve requirements, six rubric criteria, and mandatory safety revision rules. It is never auto-passed.
+- An independent capstone dossier with twelve requirements, six rubric criteria, and mandatory safety revision rules. Self-audit never records a pass; a separate explicit reviewer-attestation action records local evidence and is never represented as verified human certification.
 - Search, glossary, private notes, light/dark themes, JSON progress export/import, local completion certificate, and offline PWA support.
 - Responsive field-manual design with keyboard controls, visible focus, reduced-motion support, text alternatives, and mobile navigation.
 
@@ -41,6 +41,8 @@ index.html                 Application shell
 styles.css                 Responsive field-manual theme
 main.js                    DOM controller and extension registry
 course-data.js             Generated offline data bundle — do not edit directly
+course-bundle.js           Generated classic IIFE runtime — do not edit directly
+browser-entry.js           Runtime entry point for the IIFE build
 capstone.json              Independent dossier and rubric source
 lessons/
   manifest.json            Course and level ordering
@@ -53,12 +55,13 @@ js/
   quiz.js                  Sampling, scoring, and quiz UI
   labs.js                  28-type accessible lab registry
   tokenomics.js            Token, latency, and unit-economics calculations
-  capstone.js              Independent capstone evaluation and self-audit
+  capstone.js              Independent capstone review UI
+  capstone-shared.js       Pure capstone rubric and evidence validation
   study-tools.js           Spaced review and certificates
 sw.js                      Offline precache and fallback
 manifest.webmanifest       Install metadata
-scripts/                   Validator and deterministic data builder
-tests/                     Node, browser, security, PWA, and axe checks
+scripts/                   Validator and deterministic data/browser builders
+tests/                     Node, browser, focus, security, PWA, and axe checks
 docs/
   curriculum/              Validated curriculum blueprint and case packs
   plans/                   Design and implementation plans
@@ -70,7 +73,7 @@ docs/
 
 ## Author content
 
-Edit lesson JSON, `lessons/manifest.json`, or `capstone.json`; never edit `course-data.js` directly. Then regenerate and verify:
+Edit lesson JSON, `lessons/manifest.json`, or `capstone.json`; never edit `course-data.js` or `course-bundle.js` directly. Then regenerate both bundles and verify:
 
 ```bash
 npm run validate:final
@@ -79,11 +82,11 @@ npm run build:check
 npm test
 ```
 
-The builder expands manifest paths in order and includes `capstone.json` when present. `build:check` fails on generated-file drift. The validator supports partial authoring by default and strict final totals with `--final`.
+The data builder expands manifest paths in order and includes `capstone.json` when present. The browser builder uses esbuild to create a classic IIFE runtime for direct-file compatibility. `build:check` fails on drift in either generated file. The validator supports partial authoring by default and strict final totals with `--final`.
 
 ## Verify everything
 
-Development-only dependencies are Playwright and `@axe-core/playwright`; the course runtime has no package dependencies.
+Development-only dependencies are Playwright, `@axe-core/playwright`, and esbuild; the course runtime has no package dependencies.
 
 ```bash
 npm ci
@@ -97,18 +100,20 @@ Individual commands:
 npm test                 # Node unit, content, source, and PWA tests
 npm run test:security    # Hostile navigation, imports, XSS, offline, certificate
 npm run test:browser     # Every lesson, lab, quiz, review, and retake in Chromium
+npm run test:focus       # Mobile drawer and ordering keyboard focus
 npm run test:a11y        # Axe WCAG A/AA scans in 10 UI states
+npm run bundle           # Rebuild only the classic IIFE runtime
 ```
 
-Latest result: **194 Node tests passed, all 30 browser lessons/labs/quizzes passed, security smoke passed, and 10 axe states reported 0 violations**. Exact output and environment are recorded in `docs/VALIDATION.md`.
+Latest result: **217 Node tests passed, all 30 browser lessons/labs/quizzes passed, security and keyboard-focus smoke passed, and 10 axe states reported 0 violations**. Exact output and environment are recorded in `docs/VALIDATION.md`.
 
 ## Privacy and progress
 
 - No account, tracking, analytics, cloud database, or external AI service is used.
 - Progress and notes stay in `localStorage` under `contextEngineeringCourseProgress`.
-- Use **Export** regularly to download `context-engineering-progress.json`; **Import** validates the file before replacing local progress.
+- Use **Export** regularly to download `context-engineering-progress.json`; **Import** validates structure, durable passing-attempt evidence, raw score/pass consistency, prerequisite closure, and capstone rubric/attestation evidence before replacing local progress. Stored loading and export apply the same rules. It cannot prove the identity or independence of a reviewer; capstone attestation is a local declaration, not verified human approval.
 - Notes can contain sensitive information. Use fictional or sanitised cases and do not enter real personal, confidential, or regulated data.
-- Clearing browser data removes local progress unless you exported a backup.
+- Legacy passing attempts are migrated into durable completion evidence. Completed IDs without supporting evidence are not silently trusted: invalid stored progress is preserved in a `contextEngineeringCourseProgress:invalid-backup` entry and put in read-only mode until a valid import; clearing browser data removes local progress unless you exported a backup.
 - Certificates are local completion records, not centrally verifiable credentials or independent capstone certification.
 
 ## Sources and current claims

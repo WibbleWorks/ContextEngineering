@@ -1,0 +1,33 @@
+import { build } from 'esbuild';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+const root = resolve(import.meta.dirname, '..');
+const outfile = resolve(root, 'course-bundle.js');
+const check = process.argv.includes('--check');
+
+try {
+  const result = await build({
+    entryPoints: [resolve(root, 'browser-entry.js')],
+    outfile,
+    bundle: true,
+    format: 'iife',
+    platform: 'browser',
+    target: ['es2020'],
+    minify: true,
+    write: false,
+    logLevel: 'silent',
+  });
+  const output = result.outputFiles[0].text;
+  if (check) {
+    if (!existsSync(outfile)) throw new Error('Generated file drift: course-bundle.js is missing; run npm run bundle.');
+    if (readFileSync(outfile, 'utf8') !== output) throw new Error('Generated file drift: course-bundle.js is out of date; run npm run bundle.');
+    console.log('course-bundle.js is up to date.');
+  } else {
+    writeFileSync(outfile, output, 'utf8');
+    console.log(`Built course-bundle.js (${Buffer.byteLength(output)} bytes).`);
+  }
+} catch (error) {
+  console.error(error.message);
+  process.exitCode = 1;
+}

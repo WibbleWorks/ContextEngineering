@@ -1,4 +1,5 @@
 import { flattenLessons } from './course.js';
+import { capstoneResultPasses } from './capstone-shared.js';
 
 const DAY_MS = 86400000;
 const INTERVALS = [1, 3, 7];
@@ -67,8 +68,30 @@ export function getReviewIds(progress, now = new Date()) {
 export function certificateEligible(progress, course) {
   const lessons = flattenLessons(course);
   if (lessons.length === 0) return false;
-  const completed = new Set(progress.completedLessons);
-  return lessons.every((lesson) => completed.has(lesson.id));
+  const completed = new Set(progress.completedLessons ?? []);
+  for (const lesson of lessons) {
+    if (!completed.has(lesson.id)) return false;
+    for (const prerequisite of lesson.prerequisites ?? []) {
+      if (!completed.has(prerequisite)) return false;
+    }
+    if (lesson.id === 'CE-PHD-30') {
+      if (!capstoneResultPasses(progress.capstoneResult, course.capstone)) return false;
+      continue;
+    }
+    const passingScore = lesson.quiz?.passingScore;
+    const retainedEvidence = progress.completionEvidence?.[lesson.id];
+    const attempts = retainedEvidence ? [retainedEvidence, ...(progress.quizAttempts?.[lesson.id] ?? [])] : (progress.quizAttempts?.[lesson.id] ?? []);
+    const hasPassingAttempt = attempts.some((attempt) => {
+      if (attempt?.passed !== true) return false;
+      if (typeof passingScore !== 'number') return true;
+      if (typeof attempt.earned === 'number' && typeof attempt.possible === 'number' && attempt.possible > 0) {
+        return attempt.score === Math.round((attempt.earned / attempt.possible) * 100) && (attempt.earned / attempt.possible) * 100 >= passingScore;
+      }
+      return typeof attempt.score === 'number' && attempt.score >= passingScore;
+    });
+    if (!hasPassingAttempt) return false;
+  }
+  return !completed.has('PHD-NANO') || Boolean(progress.milestoneEvidence);
 }
 
 export function createCertificateModel(course, progress, { learnerName = '', issuedAt = new Date().toISOString() } = {}) {

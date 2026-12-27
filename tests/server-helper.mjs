@@ -50,3 +50,32 @@ export function loadCourse(root) {
   vm.runInNewContext(readFileSync(resolve(root, 'course-data.js'), 'utf8'), context);
   return JSON.parse(JSON.stringify(context.CONTEXT_COURSE));
 }
+
+export function progressFixture(completedLessons, currentLessonId = null) {
+  const quizAttempts = Object.fromEntries(completedLessons
+    .filter((id) => id.startsWith('CE-') && id !== 'CE-PHD-30')
+    .map((id) => [id, [{ passed: true, score: 100, earned: 1, possible: 1, completedAt: '2026-12-27T00:00:00Z' }]]));
+  const completionEvidence = Object.fromEntries(Object.entries(quizAttempts).map(([id, attempts]) => [id, attempts[0]]));
+  return {
+    version: 1,
+    completedLessons: [...completedLessons],
+    quizAttempts,
+    completionEvidence,
+    notes: {},
+    currentLessonId,
+    reviewQueue: [],
+    reviewSchedule: {},
+    milestoneEvidence: completedLessons.includes('PHD-NANO') ? {
+      completedAt: '2026-12-27T00:00:00Z',
+      requirements: [
+        'Research question and comparable baseline',
+        'Holdout, metrics, and risk slices',
+        'Limitations and reproducibility materials',
+        'Risk review and a decision-changing result',
+      ],
+    } : null,
+    capstoneResult: null,
+    theme: 'light',
+    lastVisited: null,
+  };
+}

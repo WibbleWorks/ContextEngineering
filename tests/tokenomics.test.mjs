@@ -40,6 +40,11 @@ test('cached tokens are a subset and are never added twice', () => {
   assert.throws(() => calculateAttempt({ ...template, retrievalTokens: 'many' }), /finite/i);
 });
 
+test('token counts are integers and cached tokens cannot exceed input tokens', () => {
+  assert.throws(() => calculateAttempt({ ...template, retrievalTokens: 1.5 }), /integer/i);
+  assert.throws(() => calculateAttempt({ ...template, instructionTokens: 1, retrievalTokens: 0, historyTokens: 0, toolSchemaResultTokens: 0, cachedTokensIncludedInInput: 2 }), /cached.*input|subset/i);
+});
+
 test('latency sums every component and rejects invalid values', () => {
   assert.equal(calculateLatency({ retrieval: 900, queue: 200, generation: 4200, tools: 700, orchestration: 300, retries: 1200 }), 7500);
   assert.throws(() => calculateLatency({ retrieval: -5 }), /non-negative/i);

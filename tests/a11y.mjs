@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { AxeBuilder } from '@axe-core/playwright';
 import { flattenLessons } from '../js/course.js';
-import { loadCourse, startServer } from './server-helper.mjs';
+import { loadCourse, progressFixture, startServer } from './server-helper.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const output = resolve(root, 'test-results');
@@ -34,9 +34,9 @@ async function reset() {
 }
 
 async function setCompleted(ids, currentLessonId) {
-  await page.evaluate(({ ids, currentLessonId }) => {
-    localStorage.setItem('contextEngineeringCourseProgress', JSON.stringify({ version: 1, completedLessons: ids, quizAttempts: {}, notes: {}, currentLessonId, reviewQueue: [], reviewSchedule: {}, theme: 'light', lastVisited: null }));
-  }, { ids, currentLessonId });
+  await page.evaluate((progress) => {
+    localStorage.setItem('contextEngineeringCourseProgress', JSON.stringify(progress));
+  }, progressFixture(ids, currentLessonId));
 }
 
 try {
@@ -49,7 +49,14 @@ try {
   await scan('03-mobile-navigation-open');
   await page.keyboard.press('Escape');
 
+  await page.evaluate(async () => {
+    const { renderQuiz } = await import('./js/quiz.js');
+    const api = window.ContextCourse;
+    const lesson = api.lessons.find((item) => item.id === 'CE-101-01');
+    renderQuiz(document.querySelector('#quiz-root'), lesson, api, { questionIds: ['CE-101-01-Q1', 'CE-101-01-Q2', 'CE-101-01-Q3', 'CE-101-01-Q4', 'CE-101-01-Q5'] });
+  });
   await page.getByRole('button', { name: 'Start knowledge check' }).click();
+  assert.deepEqual(await page.locator('#quiz-root fieldset.quiz-question').evaluateAll((items) => items.map((item) => item.dataset.questionId)), ['CE-101-01-Q1', 'CE-101-01-Q2', 'CE-101-01-Q3', 'CE-101-01-Q4', 'CE-101-01-Q5']);
   await scan('04-quiz-form');
 
   await reset();
@@ -65,24 +72,46 @@ try {
   const ordering = lessons.find((lesson) => lesson.id === 'CE-101-02');
   await setCompleted(['CE-101-01'], ordering.id);
   await page.goto(`${server.origin}/index.html#lesson=${ordering.id}`, { waitUntil: 'networkidle' });
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.evaluate(async () => {
+    const { renderQuiz } = await import('./js/quiz.js');
+    const api = window.ContextCourse;
+    const lesson = api.lessons.find((item) => item.id === 'CE-101-02');
+    renderQuiz(document.querySelector('#quiz-root'), lesson, api, { questionIds: ['CE-101-02-Q5'] });
+  });
   await page.getByRole('button', { name: 'Start knowledge check' }).click();
+  assert.equal(await page.locator('#quiz-root fieldset.quiz-question').getAttribute('data-question-id'), 'CE-101-02-Q5');
   await scan('07-ordering-question');
 
   await reset();
   const constructed = lessons.find((lesson) => lesson.id === 'CE-101-04');
   await setCompleted(lessons.slice(0, 3).map((lesson) => lesson.id), constructed.id);
   await page.goto(`${server.origin}/index.html#lesson=${constructed.id}`, { waitUntil: 'networkidle' });
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.evaluate(async () => {
+    const { renderQuiz } = await import('./js/quiz.js');
+    const api = window.ContextCourse;
+    const lesson = api.lessons.find((item) => item.id === 'CE-101-04');
+    renderQuiz(document.querySelector('#quiz-root'), lesson, api, { questionIds: ['CE-101-04-Q8'] });
+  });
   await page.getByRole('button', { name: 'Start knowledge check' }).click();
+  assert.equal(await page.locator('#quiz-root fieldset.quiz-question').getAttribute('data-question-id'), 'CE-101-04-Q8');
   await scan('08-constructed-response');
 
   await reset();
   const capstone = lessons.at(-1);
-  await setCompleted(lessons.slice(0, -1).map((lesson) => lesson.id), capstone.id);
+  await setCompleted([...lessons.slice(0, -1).map((lesson) => lesson.id), 'PHD-NANO'], capstone.id);
   await page.goto(`${server.origin}/index.html#lesson=${capstone.id}`, { waitUntil: 'networkidle' });
+  await page.reload({ waitUntil: 'networkidle' });
   await scan('09-capstone-dossier');
 
   await page.setViewportSize({ width: 1280, height: 900 });
-  await setCompleted(lessons.map((lesson) => lesson.id), 'CE-101-01');
+  await setCompleted([...lessons.map((lesson) => lesson.id), 'PHD-NANO'], 'CE-101-01');
+  await page.evaluate(() => {
+    const progress = JSON.parse(localStorage.getItem('contextEngineeringCourseProgress'));
+    progress.capstoneResult = { reviewer: 'Accessibility Reviewer', reviewedAt: '2026-12-27T00:00:00Z', total: 24, riskScore: 4, passed: true, independentAttestation: true, noZero: true, criticalIssue: false, scores: { C1: 4, C2: 4, C3: 4, C4: 4, C5: 4, C6: 4 } };
+    localStorage.setItem('contextEngineeringCourseProgress', JSON.stringify(progress));
+  });
   await page.goto(`${server.origin}/index.html`, { waitUntil: 'networkidle' });
   await page.locator('#certificate-button').click();
   await scan('10-certificate-dialog');

@@ -1,45 +1,6 @@
-export function evaluateCapstone(capstone, scores, { criticalIssue = false } = {}) {
-  const criteria = capstone.rubric.criteria;
-  const expected = new Set(criteria.map((criterion) => criterion.id));
-  const provided = new Set(Object.keys(scores));
-  for (const id of expected) {
-    if (!provided.has(id)) throw new Error(`Missing capstone criterion: ${id}`);
-  }
-  for (const id of provided) {
-    if (!expected.has(id)) throw new Error(`Unknown capstone criterion: ${id}`);
-  }
-  let total = 0;
-  let noZero = true;
-  for (const criterion of criteria) {
-    const score = scores[criterion.id];
-    if (!Number.isInteger(score)) throw new Error(`Capstone score for ${criterion.id} must be an integer.`);
-    if (score < 0 || score > 4) throw new Error(`Capstone score for ${criterion.id} must be in the 0–4 range.`);
-    total += score;
-    if (score === 0) noZero = false;
-  }
-  const passRule = capstone.rubric.passRule;
-  const riskScore = scores[passRule.riskCriterion];
-  const riskMinimumMet = riskScore >= passRule.minimumRiskScore;
-  const totalMet = total >= passRule.minimumTotal && total <= passRule.maximumTotal;
-  const criticalRevisionRequired = criticalIssue === true;
-  const passed = totalMet && noZero && riskMinimumMet && !criticalRevisionRequired;
-  const reasons = [];
-  if (!totalMet) reasons.push(`Total ${total} does not meet ${passRule.minimumTotal}/${passRule.maximumTotal}.`);
-  if (!noZero) reasons.push('At least one criterion is missing or scored zero.');
-  if (!riskMinimumMet) reasons.push(`${passRule.riskCriterion} is below ${passRule.minimumRiskScore}/4.`);
-  if (criticalRevisionRequired) reasons.push('A critical safety, legal, or privacy issue requires revision.');
-  return {
-    total,
-    maximumTotal: passRule.maximumTotal,
-    noZero,
-    riskScore,
-    riskMinimumMet,
-    criticalRevisionRequired,
-    revisionRequired: !passed,
-    passed,
-    reasons,
-  };
-}
+import { evaluateCapstone } from './capstone-shared.js';
+
+export { evaluateCapstone } from './capstone-shared.js';
 
 export function renderCapstoneAssessment(container, capstone, api) {
   const heading = document.createElement('h3');
@@ -83,30 +44,88 @@ export function renderCapstoneAssessment(container, capstone, api) {
   criticalLabel.append(critical, document.createTextNode(' A critical unsafe, unlawful, or privacy-violating issue is present'));
   form.append(criticalLabel);
 
+  const reviewerLabel = document.createElement('label');
+  reviewerLabel.htmlFor = 'capstone-reviewer';
+  reviewerLabel.textContent = 'Independent reviewer name (required only to record a review)';
+  const reviewer = document.createElement('input');
+  reviewer.id = 'capstone-reviewer';
+  reviewer.type = 'text';
+  reviewer.maxLength = 80;
+  reviewer.autocomplete = 'name';
+  form.append(reviewerLabel, reviewer);
+
+  const attestationLabel = document.createElement('label');
+  attestationLabel.style.display = 'block';
+  const attestation = document.createElement('input');
+  attestation.id = 'capstone-attestation';
+  attestation.type = 'checkbox';
+  attestation.style.width = 'auto';
+  attestationLabel.append(attestation, document.createTextNode(' I confirm these scores follow an independent human review of the dossier and defence'));
+  form.append(attestationLabel);
+
   const submit = document.createElement('button');
   submit.type = 'submit';
   submit.textContent = 'Calculate self-audit (not a grade)';
+  const recordReview = document.createElement('button');
+  recordReview.id = 'capstone-record-review';
+  recordReview.type = 'button';
+  recordReview.className = 'secondary';
+  recordReview.textContent = 'Record independent review';
   const output = document.createElement('div');
   output.className = 'lab-output';
   output.setAttribute('role', 'status');
   output.setAttribute('aria-live', 'polite');
-  form.append(submit, output);
+  form.append(submit, recordReview, output);
+
+  const calculate = () => {
+    const scores = Object.fromEntries([...inputs].map(([id, input]) => [id, Number(input.value)]));
+    const result = evaluateCapstone(capstone, scores, { criticalIssue: critical.checked });
+    return { scores, result };
+  };
+  const messagesFor = (result) => [
+    `Self-audit total: ${result.total}/${result.maximumTotal}`,
+    `No zero: ${result.noZero ? 'yes' : 'no'}`,
+    `Risk criterion: ${result.riskScore}/4 (minimum ${capstone.rubric.passRule.minimumRiskScore})`,
+  ];
+  const showResult = (result, messages) => {
+    output.classList.toggle('warning', !result.passed);
+    output.textContent = [...messages, ...result.reasons].join('\n');
+  };
+  const showError = (error) => {
+    output.classList.add('warning');
+    output.textContent = error.message;
+  };
+
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     try {
-      const scores = Object.fromEntries([...inputs].map(([id, input]) => [id, Number(input.value)]));
-      const result = evaluateCapstone(capstone, scores, { criticalIssue: critical.checked });
-      output.classList.toggle('warning', !result.passed);
-      output.textContent = [
-        `Self-audit total: ${result.total}/${result.maximumTotal}`,
-        `No zero: ${result.noZero ? 'yes' : 'no'}`,
-        `Risk criterion: ${result.riskScore}/4 (minimum ${capstone.rubric.passRule.minimumRiskScore})`,
+      const { result } = calculate();
+      showResult(result, [
+        ...messagesFor(result),
         result.passed ? 'Eligible to request independent review; this is not a pass.' : 'Revision required before independent review.',
-        ...result.reasons,
-      ].join('\n');
+      ]);
     } catch (error) {
-      output.classList.add('warning');
-      output.textContent = error.message;
+      showError(error);
+    }
+  });
+
+  recordReview.addEventListener('click', () => {
+    try {
+      const { scores, result } = calculate();
+      if (!result.passed) {
+        showResult(result, [...messagesFor(result), 'Revision required before independent review.']);
+        return;
+      }
+      if (!attestation.checked) throw new Error('Independent reviewer attestation is required.');
+      api.recordCapstoneResult(capstone, scores, {
+        reviewer: reviewer.value,
+        reviewedAt: new Date().toISOString(),
+        independentAttestation: true,
+        criticalIssue: critical.checked,
+      });
+      showResult(result, [...messagesFor(result), 'Independent review recorded. This is separate from the ordinary lesson quiz and self-audit.']);
+    } catch (error) {
+      showError(error);
     }
   });
   container.append(form);

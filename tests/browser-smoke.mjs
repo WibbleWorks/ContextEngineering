@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { flattenLessons } from '../js/course.js';
-import { loadCourse, startServer } from './server-helper.mjs';
+import { loadCourse, progressFixture, startServer } from './server-helper.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const course = loadCourse(root);
@@ -19,19 +20,9 @@ page.on('requestfailed', (request) => errors.push(`requestfailed: ${request.url(
 async function setProgressAndGo(lesson, index) {
   const completedLessons = lessons.slice(0, index).map((item) => item.id);
   if (index >= 28) completedLessons.push('PHD-NANO');
-  await page.evaluate(({ id, completedLessons }) => {
-    localStorage.setItem('contextEngineeringCourseProgress', JSON.stringify({
-      version: 1,
-      completedLessons,
-      quizAttempts: {},
-      notes: {},
-      currentLessonId: id,
-      reviewQueue: [],
-      reviewSchedule: {},
-      theme: 'light',
-      lastVisited: null,
-    }));
-  }, { id: lesson.id, completedLessons });
+  await page.evaluate((progress) => {
+    localStorage.setItem('contextEngineeringCourseProgress', JSON.stringify(progress));
+  }, progressFixture(completedLessons, lesson.id));
   await page.goto(`${server.origin}/index.html#lesson=${lesson.id}`, { waitUntil: 'networkidle' });
   await page.reload({ waitUntil: 'networkidle' });
 }
@@ -142,8 +133,40 @@ try {
     await submitLab(lesson);
     await completeQuiz(lesson, { retake: lesson.id !== 'CE-101-04' });
     const completed = await page.evaluate(() => JSON.parse(localStorage.getItem('contextEngineeringCourseProgress')).completedLessons);
-    assert.ok(completed.includes(lesson.id), `${lesson.id} was not completed after passing`);
+    if (lesson.id === 'CE-PHD-30') {
+      assert.equal(completed.includes(lesson.id), false, 'Ordinary quiz must not complete the independent capstone');
+      assert.equal(await page.locator('#certificate-button').isDisabled(), true, 'Ordinary quiz must not unlock the certificate');
+    } else {
+      assert.ok(completed.includes(lesson.id), `${lesson.id} was not completed after passing`);
+    }
+    if (index === 0) {
+      const downloadEvent = page.waitForEvent('download');
+      await page.locator('#export-button').click();
+      const download = await downloadEvent;
+      const exported = readFileSync(await download.path(), 'utf8');
+      await page.reload({ waitUntil: 'networkidle' });
+      let persisted = await page.evaluate(() => JSON.parse(localStorage.getItem('contextEngineeringCourseProgress')));
+      assert.ok(persisted.completedLessons.includes(lesson.id), 'Real attempt must survive reload');
+      assert.ok(persisted.quizAttempts[lesson.id].length >= 1, 'Real attempt history must survive reload');
+      await page.locator('#import-file').setInputFiles({ name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(exported) });
+      await page.waitForFunction(() => document.querySelector('#status-message').textContent.includes('imported and validated'));
+      persisted = await page.evaluate(() => JSON.parse(localStorage.getItem('contextEngineeringCourseProgress')));
+      assert.ok(persisted.quizAttempts[lesson.id].length >= 1, 'Exported attempt must survive import');
+    }
   }
+
+  // Independent capstone review is separate from the ordinary quiz.
+  const capstoneProgress = await page.evaluate(() => JSON.parse(localStorage.getItem('contextEngineeringCourseProgress')));
+  assert.equal(capstoneProgress.completedLessons.includes('CE-PHD-30'), false);
+  for (const criterion of ['C1', 'C2', 'C3', 'C4', 'C5', 'C6']) await page.locator(`#capstone-${criterion}`).fill('4');
+  await page.locator('#capstone-reviewer').fill('Dr Review');
+  await page.locator('#capstone-attestation').check();
+  await page.locator('#capstone-record-review').click();
+  await page.waitForFunction(() => document.querySelector('#capstone-root .lab-output').textContent.includes('Independent review recorded'));
+  const independent = await page.evaluate(() => JSON.parse(localStorage.getItem('contextEngineeringCourseProgress')));
+  assert.ok(independent.completedLessons.includes('CE-PHD-30'));
+  assert.equal(independent.capstoneResult.reviewer, 'Dr Review');
+  assert.equal(await page.locator('#certificate-button').isEnabled(), true);
 
   // Nano-project checklist is required before the proposal defence.
   const nanoLesson = lessons.find((lesson) => lesson.id === 'CE-PHD-28');

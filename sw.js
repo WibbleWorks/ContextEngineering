@@ -4,6 +4,7 @@ const ASSETS = [
   './index.html',
   './styles.css',
   './main.js',
+  './course-bundle.js',
   './course-data.js',
   './capstone.json',
   './icon.svg',
@@ -13,6 +14,7 @@ const ASSETS = [
   './js/navigation.js',
   './js/quiz.js',
   './js/capstone.js',
+  './js/capstone-shared.js',
   './js/labs.js',
   './js/tokenomics.js',
   './js/study-tools.js',
@@ -55,11 +57,11 @@ self.addEventListener('fetch', (event) => {
   }
 
   event.respondWith(
-    caches.match(request).then((cached) => cached || fetch(request)
+    fetch(request)
       .then((response) => {
         if (response.ok) event.waitUntil(caches.open(CACHE).then((cache) => cache.put(request, response.clone())));
         return response;
       })
-      .catch(() => caches.match('./index.html'))),
+      .catch(() => caches.match(request).then((cached) => cached || caches.match('./index.html'))),
   );
 });

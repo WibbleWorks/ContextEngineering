@@ -6,23 +6,33 @@ function nonNegative(value, label) {
   return value;
 }
 
+function nonNegativeInteger(value, label) {
+  const number = nonNegative(value, label);
+  if (!Number.isInteger(number)) throw new Error(`${label} must be an integer.`);
+  return number;
+}
+
 function sumFields(object, fields) {
-  return fields.reduce((total, field) => total + nonNegative(object[field] ?? 0, field), 0);
+  return fields.reduce((total, field) => total + nonNegativeInteger(object[field] ?? 0, field), 0);
 }
 
 export function calculateAttempt(attempt) {
+  const inputTokens = sumFields(attempt, INPUT_FIELDS);
+  const outputTokens = nonNegativeInteger(attempt.outputTokens ?? 0, 'outputTokens');
+  const cachedTokens = nonNegativeInteger(attempt.cachedTokensIncludedInInput ?? 0, 'cachedTokensIncludedInInput');
+  if (cachedTokens > inputTokens) throw new Error('cachedTokens cannot exceed inputTokens; cached tokens must be a subset of input.');
   return {
-    inputTokens: sumFields(attempt, INPUT_FIELDS),
-    outputTokens: nonNegative(attempt.outputTokens ?? 0, 'outputTokens'),
-    cachedTokens: nonNegative(attempt.cachedTokensIncludedInInput ?? 0, 'cachedTokensIncludedInInput'),
-    toolCalls: nonNegative(attempt.toolCalls ?? 0, 'toolCalls'),
+    inputTokens,
+    outputTokens,
+    cachedTokens,
+    toolCalls: nonNegativeInteger(attempt.toolCalls ?? 0, 'toolCalls'),
   };
 }
 
 export function calculateTrace(attempts, additionalRetrievalCalls = []) {
   if (!Array.isArray(attempts) || !Array.isArray(additionalRetrievalCalls)) throw new Error('Trace attempts and additional calls must be arrays.');
   const totals = attempts.map(calculateAttempt);
-  const additionalInput = additionalRetrievalCalls.reduce((total, call) => total + nonNegative(call.tokens, 'additional retrieval tokens'), 0);
+  const additionalInput = additionalRetrievalCalls.reduce((total, call) => total + nonNegativeInteger(call.tokens, 'additional retrieval tokens'), 0);
   return {
     inputTokens: totals.reduce((total, attempt) => total + attempt.inputTokens, additionalInput),
     outputTokens: totals.reduce((total, attempt) => total + attempt.outputTokens, 0),

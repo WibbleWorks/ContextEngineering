@@ -7,18 +7,21 @@ import {
   computeProgress,
   exportProgress,
   importProgress,
-  loadProgress,
+  loadProgressResult,
   recordQuizAttempt,
+  recordCapstoneResult as recordIndependentCapstone,
   saveProgress,
 } from './js/progress.js';
 import { createNavigator, getAdjacentLessons, parseLessonHash } from './js/navigation.js';
-import { createCertificateModel, renderCertificate, reviewScheduled } from './js/study-tools.js';
+import { certificateEligible, createCertificateModel, renderCertificate, reviewScheduled } from './js/study-tools.js';
 
 const course = globalThis.CONTEXT_COURSE;
 if (!course) throw new Error('Course data failed to load.');
 const lessons = flattenLessons(course);
 const extensions = { quiz: null, lab: null, capstone: null };
-let progress = loadProgress(localStorage, lessons);
+const loadedProgress = loadProgressResult(localStorage, lessons, course.capstone);
+let progress = loadedProgress.progress;
+let progressReadOnly = Boolean(loadedProgress.error);
 let currentLessonId = null;
 
 const byId = (id) => document.getElementById(id);
@@ -57,11 +60,18 @@ const elements = {
   theme: byId('theme-toggle'),
   menu: byId('menu-toggle'),
   certificate: byId('certificate-button'),
+  export: byId('export-button'),
 };
 
 function setStatus(message, isError = false) {
   elements.status.textContent = message;
   elements.status.classList.toggle('error', isError);
+}
+
+if (progressReadOnly) {
+  setStatus('Stored progress could not be validated. The original data was backed up; import a valid backup to continue.', true);
+  elements.export.disabled = true;
+  elements.export.textContent = 'Export unavailable';
 }
 
 function updateProgress() {
@@ -70,14 +80,19 @@ function updateProgress() {
   elements.progressPercent.textContent = `${summary.percent}%`;
   elements.progressTrack.setAttribute('aria-valuenow', String(summary.percent));
   elements.progressFill.style.width = `${summary.percent}%`;
-  const complete = summary.total > 0 && summary.completed === summary.total;
+  const complete = certificateEligible(progress, course);
   elements.certificate.disabled = !complete;
   elements.certificate.textContent = complete ? 'Print certificate' : 'Certificate locked';
 }
 
 function persist() {
+  if (progressReadOnly) {
+    setStatus('Stored progress is read-only because validation failed. Import a valid backup to continue; the original data was preserved.', true);
+    return false;
+  }
   saveProgress(localStorage, progress);
   updateProgress();
+  return true;
 }
 
 function canAccess(id) {
@@ -112,7 +127,7 @@ function renderSidebar() {
       button.append(
         makeElement('span', 'lesson-number', String(lesson.number).padStart(2, '0')),
         makeElement('span', 'lesson-link-title', lesson.title),
-        makeElement('span', 'lesson-state', complete ? 'Passed' : accessible ? 'Open' : 'Locked'),
+        makeElement('span', 'lesson-state', lesson.id === 'CE-PHD-30' ? (complete ? 'Review recorded' : accessible ? 'Review required' : 'Locked') : complete ? 'Passed' : accessible ? 'Open' : 'Locked'),
       );
       button.addEventListener('click', () => navigator.goTo(lesson.id, 'sidebar'));
       group.append(button);
@@ -205,6 +220,10 @@ function renderNanoProject(lesson) {
   const update = () => { button.disabled = completed || checkboxes.some((checkbox) => !checkbox.checked); };
   form.addEventListener('change', update);
   button.addEventListener('click', () => {
+    if (progressReadOnly) {
+      setStatus('Progress is read-only until a valid backup is imported.', true);
+      return;
+    }
     progress = completeMilestone(progress, 'PHD-NANO');
     persist();
     renderSidebar();
@@ -320,16 +339,17 @@ const navigator = createNavigator({
   setHash: (value) => window.history.replaceState(null, '', value),
 });
 
-function closeNav() {
+function closeNav(restoreFocus = false) {
   document.body.classList.remove('nav-open');
   elements.menu.setAttribute('aria-expanded', 'false');
+  if (restoreFocus) elements.menu.focus();
 }
 
 function setNavOpen(open) {
   document.body.classList.toggle('nav-open', open);
   elements.menu.setAttribute('aria-expanded', String(open));
   if (open) elements.nav.querySelector('button:not(:disabled)')?.focus();
-  else elements.menu.focus();
+  else closeNav(true);
 }
 
 function applyTheme() {
@@ -357,13 +377,22 @@ const api = {
   sanitizeHtml,
   escapeHtml,
   recordAttempt(lessonId, attempt) {
+    if (progressReadOnly) throw new Error('Progress is read-only until a valid backup is imported.');
     if (attempt.reviewResults) updateReviewResults(attempt.reviewResults);
     progress = recordQuizAttempt(progress, lessonId, attempt);
     persist();
     renderSidebar();
     return progress;
   },
+  recordCapstoneResult(capstone, scores, options) {
+    if (progressReadOnly) throw new Error('Progress is read-only until a valid backup is imported.');
+    progress = recordIndependentCapstone(progress, capstone, scores, options);
+    persist();
+    renderSidebar();
+    return progress;
+  },
   reviewResults(details) {
+    if (progressReadOnly) throw new Error('Progress is read-only until a valid backup is imported.');
     updateReviewResults(details);
     persist();
   },
@@ -384,14 +413,18 @@ window.ContextCourse = {
 
 elements.search.addEventListener('input', renderSidebar);
 elements.theme.addEventListener('click', () => {
+  if (progressReadOnly) {
+    setStatus('Progress is read-only until a valid backup is imported.', true);
+    return;
+  }
   progress.theme = progress.theme === 'dark' ? 'light' : 'dark';
   persist();
   applyTheme();
 });
 elements.menu.addEventListener('click', () => setNavOpen(!document.body.classList.contains('nav-open')));
-byId('nav-scrim').addEventListener('click', closeNav);
+byId('nav-scrim').addEventListener('click', () => closeNav(true));
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && document.body.classList.contains('nav-open')) closeNav();
+  if (event.key === 'Escape' && document.body.classList.contains('nav-open')) closeNav(true);
 });
 byId('brand-link').addEventListener('click', (event) => {
   event.preventDefault();
@@ -406,13 +439,20 @@ elements.notesButton.addEventListener('click', () => {
 });
 byId('save-note-button').addEventListener('click', () => {
   if (!currentLessonId) return;
+  if (progressReadOnly) {
+    setStatus('Progress is read-only until a valid backup is imported.', true);
+    return;
+  }
   progress.notes = { ...progress.notes, [currentLessonId]: elements.notesText.value };
-  persist();
-  setStatus('Note saved in this browser.');
+  if (persist()) setStatus('Note saved in this browser.');
 });
 
-byId('export-button').addEventListener('click', () => {
-  const blob = new Blob([exportProgress(progress, lessons)], { type: 'application/json' });
+elements.export.addEventListener('click', () => {
+  if (progressReadOnly) {
+    setStatus('Export is unavailable until a valid backup is imported.', true);
+    return;
+  }
+  const blob = new Blob([exportProgress(progress, lessons, undefined, course.capstone)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
@@ -426,7 +466,10 @@ byId('import-file').addEventListener('change', async (event) => {
   const file = event.target.files[0];
   if (!file) return;
   try {
-    progress = importProgress(await file.text(), lessons);
+    progress = importProgress(await file.text(), lessons, course.capstone);
+    progressReadOnly = false;
+    elements.export.disabled = false;
+    elements.export.textContent = 'Export';
     persist();
     applyTheme();
     renderSidebar();

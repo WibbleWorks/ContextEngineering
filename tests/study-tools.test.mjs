@@ -50,10 +50,11 @@ test('review schedule validation rejects invalid intervals and dates', () => {
 });
 
 test('certificate requires every lesson and produces an accessible model', () => {
-  const progress = { completedLessons: ['CE-101-01'] };
+  const progress = { completedLessons: ['CE-101-01'], quizAttempts: { 'CE-101-01': [{ passed: true, score: 100 }] } };
   assert.equal(certificateEligible(progress, course), false);
   assert.throws(() => createCertificateModel(course, progress, { learnerName: 'A', issuedAt: now.toISOString() }), /complete/i);
   progress.completedLessons.push('CE-101-02');
+  progress.quizAttempts['CE-101-02'] = [{ passed: true, score: 100 }];
   assert.equal(certificateEligible(progress, course), true);
   const model = createCertificateModel(course, progress, { learnerName: '  Ada Learner  ', issuedAt: now.toISOString() });
   assert.equal(model.learnerName, 'Ada Learner');

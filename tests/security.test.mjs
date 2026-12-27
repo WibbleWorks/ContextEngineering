@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { flattenLessons } from '../js/course.js';
-import { loadCourse, startServer } from './server-helper.mjs';
+import { loadCourse, progressFixture, startServer } from './server-helper.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const course = loadCourse(root);
@@ -58,9 +58,14 @@ try {
   assert.equal(await page.locator('#lab-root form.lab-form').count(), 1, 'Offline lab module should be cached');
   await context.setOffline(false);
 
-  await page.evaluate((ids) => {
-    localStorage.setItem('contextEngineeringCourseProgress', JSON.stringify({ version: 1, completedLessons: ids, quizAttempts: {}, notes: {}, currentLessonId: 'CE-101-01', reviewQueue: [], reviewSchedule: {}, theme: 'light', lastVisited: null }));
-  }, lessons.map((lesson) => lesson.id));
+  await page.evaluate((progress) => {
+    localStorage.setItem('contextEngineeringCourseProgress', JSON.stringify(progress));
+  }, progressFixture([...lessons.map((lesson) => lesson.id), 'PHD-NANO'], 'CE-101-01'));
+  await page.evaluate(() => {
+    const progress = JSON.parse(localStorage.getItem('contextEngineeringCourseProgress'));
+    progress.capstoneResult = { reviewer: 'Security Reviewer', reviewedAt: '2026-12-27T00:00:00Z', total: 24, riskScore: 4, passed: true, independentAttestation: true, noZero: true, criticalIssue: false, scores: { C1: 4, C2: 4, C3: 4, C4: 4, C5: 4, C6: 4 } };
+    localStorage.setItem('contextEngineeringCourseProgress', JSON.stringify(progress));
+  });
   await page.reload({ waitUntil: 'networkidle' });
   assert.equal(await page.locator('#certificate-button').isEnabled(), true);
   await page.locator('#certificate-button').click();

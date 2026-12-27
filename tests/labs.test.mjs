@@ -69,6 +69,28 @@ test('every lab evaluates default form input without crashing', () => {
   }
 });
 
+test('Token’omics lab rejects fractional attempts and impossible cache subsets', () => {
+  const lesson = lessons.find((item) => item.id === 'CE-301-16');
+  const fields = LAB_CONFIGS['tokenomics-calculator'].fields(lesson.lab.data);
+  const values = Object.fromEntries(fields.map((field) => [field.name, field.default]));
+  values.attempts = 3.5;
+  assert.throws(() => evaluateLab('tokenomics-calculator', values, lesson.lab.data, { course }), /integer/i);
+  values.attempts = 3;
+  values.cached = 50000;
+  assert.throws(() => evaluateLab('tokenomics-calculator', values, lesson.lab.data, { course }), /cached.*input|subset/i);
+});
+
+test('token-budget evaluator rejects fractional token and latency counts', () => {
+  const lesson = lessons.find((item) => item.id === 'CE-201-07');
+  const fields = LAB_CONFIGS['token-budget'].fields(lesson.lab.data);
+  const values = Object.fromEntries(fields.map((field) => [field.name, field.default]));
+  values.instructionsTokens = 1.5;
+  assert.throws(() => evaluateLab('token-budget', values, lesson.lab.data, { course }), /integer/i);
+  values.instructionsTokens = fields.find((field) => field.name === 'instructionsTokens').default;
+  values['latency-retrieval'] = 0.5;
+  assert.throws(() => evaluateLab('token-budget', values, lesson.lab.data, { course }), /integer/i);
+});
+
 test('roadmap lab rejects deterministic routes without evidence or alternatives', () => {
   const lesson = lessons.find((item) => item.id === 'CE-401-24');
   const result = evaluateLab('roadmap-lab', { options: [], scenario: 'new standard', signposts: [] }, lesson.lab.data, {});

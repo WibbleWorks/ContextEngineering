@@ -27,6 +27,7 @@ test('all precache assets exist locally and no runtime CDN is required', () => {
   assert.ok(match, 'ASSETS array found');
   const assets = vm.runInNewContext(match[1]);
   assert.ok(assets.length >= 15);
+  assert.ok(assets.includes('./course-bundle.js'), 'classic browser bundle is precached');
   for (const asset of assets) {
     assert.doesNotMatch(asset, /^https?:/);
     const path = asset === './' ? 'index.html' : asset.replace(/^\.\//, '');
@@ -86,4 +87,43 @@ test('service worker installs, removes old caches, and serves offline navigation
   const response = await responsePromise;
   assert.equal(response.body, 'offline index');
   assert.equal(response.status, 200);
+});
+
+test('online requests revalidate stale cached assets instead of serving them indefinitely', async () => {
+  const listeners = {};
+  const puts = [];
+  let fetches = 0;
+  const context = {
+    self: {
+      location: { origin: 'https://course.test' },
+      addEventListener: (type, callback) => { listeners[type] = callback; },
+      skipWaiting: () => Promise.resolve(),
+      clients: { claim: () => Promise.resolve() },
+    },
+    caches: {
+      open: async () => ({ put: async (request, response) => { puts.push({ request, response }); } }),
+      match: async () => ({ body: 'stale asset', status: 200 }),
+      keys: async () => ['context-engineering-v1'],
+      delete: async () => true,
+    },
+    fetch: async () => {
+      fetches += 1;
+      return { ok: true, status: 200, body: 'fresh asset', clone: () => ({ body: 'fresh asset', status: 200 }) };
+    },
+    console,
+    Promise,
+    URL,
+    setTimeout,
+  };
+  vm.runInNewContext(worker, context);
+  let responsePromise;
+  listeners.fetch({
+    request: { method: 'GET', url: 'https://course.test/js/course.js', mode: 'same-origin' },
+    respondWith: (promise) => { responsePromise = promise; },
+    waitUntil: () => {},
+  });
+  const response = await responsePromise;
+  assert.equal(response.body, 'fresh asset');
+  assert.equal(fetches, 1);
+  assert.equal(puts.length, 1);
 });

@@ -18,7 +18,8 @@ test('shell provides accessible landmarks, labels, and local assets', () => {
   assert.match(html, /id="theme-toggle" type="button"/);
   assert.match(html, /id="menu-toggle" type="button" aria-expanded="false"/);
   assert.match(html, /src="\.\/course-data\.js"/);
-  assert.match(html, /type="module" src="\.\/main\.js"/);
+  assert.match(html, /<script src="\.\/course-bundle\.js"><\/script>/);
+  assert.doesNotMatch(html, /type="module"/);
   assert.doesNotMatch(html, /on(click|change|input|load)=/i);
 });
 
