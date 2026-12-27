@@ -1,0 +1,81 @@
+# Context Engineering Course Design
+
+**Date:** 2026-12-27  
+**Status:** Validated design and curriculum blueprint; implementation and external source verification remain gated  
+**Repository:** `WibbleWorks/ContextEngineering`  
+**Scope:** Course curriculum and future interactive implementation. No application code exists yet.
+
+## Purpose
+
+Teach mixed business and technical learners to design, evaluate, secure, operate, and govern the information, instructions, memory, tools, state, and constraints supplied to AI systems.
+
+“Context engineering” is used as an emerging term with an explicit working definition: designing the system that supplies the right context at the right time, including its organisational ownership, permissions, provenance, evaluation, and human accountability. It is not presented as settled universal doctrine or as a synonym for a larger prompt.
+
+The course is the recommended successor to **Systems Thinking & Design**, but it is standalone and its capstone is independent.
+
+## Validated decisions
+
+| Decision | Agreement |
+|---|---|
+| Audience | Mixed business and technical learners |
+| Depth | 101 through PhD |
+| Size | 30 lessons; five levels of six |
+| Estimated workload | Approximately 1,500 minutes, including exercises and capstone |
+| Cases | Learner-selected logistics, healthcare, financial-services, or authorised sanitised case |
+| Special thread | Two linked Token’omics lessons |
+| Assessment | Independent Context System Design and Evaluation Dossier |
+| Repository | Self-contained public project with local copies of shared documents |
+
+## Level model
+
+| Level | Purpose | Lessons |
+|---|---|---|
+| 101 — Foundations | Context language, contracts, quality, and failure analysis | 1–6 |
+| 201 — Intermediate Practice | Budgets, retrieval, selection, memory, state, and tools | 7–12 |
+| 301 — Advanced Decisions | Assembly, architecture options, Token’omics I, evaluation, and security | 13–18 |
+| 401 — Expert Delivery | Production, Token’omics II, governance, pre-mortems, and strategy | 19–24 |
+| PhD — Research & Capstone | Evidence, adaptation, frontier topics, interoperability, and independent design | 25–30 |
+
+## Curriculum threads
+
+- Prompt engineering versus context engineering.
+- Context as a socio-technical system with task and context contracts.
+- Relevance, authority, freshness, provenance, permissions, and absence behaviour.
+- Context budgets, retrieval, chunking, metadata, ranking, reranking, and selection.
+- Memory, history, operational state, tool schemas, tool outputs, and permissions.
+- Assembly pipelines, grounded generation, and long-context/retrieval/fine-tuning options.
+- Retrieval, context, generation, and business-task evaluation.
+- Security, privacy, adversarial context, observability, reliability, and governance.
+- Context pre-mortems with controls, owners, triggers, and decision changes.
+- Organisational roles, market positioning, interoperability, and conditional commodity roadmaps.
+- Research methods, adaptive context, multimodal/real-time/personalised context, and portable context.
+
+## Token’omics thread
+
+**Token’omics** is a course label for the economics of context consumption and value creation, not a settled academic discipline.
+
+- **Lesson 16 — Token’omics I:** input/output/cached/tool-related categories to verify at implementation; window capacity versus usable context; instructions, retrieval, history, tool schemas/results, duplication, retries, and agent-loop multipliers; latency; and a trace-driven calculator lab.
+- **Lesson 20 — Token’omics II:** cost per attempt versus verified successful outcome; acceptance, review, rework, and hidden costs; optimisation trade-offs; sensitivity analysis; showback/chargeback; falling-cost scenarios; and an investment-roadmap lab.
+
+No current vendor prices are embedded in the blueprint.
+
+## Lesson and assessment contract
+
+Every lesson specifies stable ID, prerequisites, timing, 2–4 measurable outcomes, a concrete example, business and technical lenses, a why-focused worked example, progressive exercises, misconception checks, failure modes, an 8–10-item assessment-bank specification, and sources with currency-review requirements.
+
+Five questions are sampled per attempt. Level pass marks are 60%, 70%, 75%, 80%, and 80%; only passing attempts complete lessons. The capstone uses six 0–4 criteria, requiring 18/24, no zero, and at least 2/4 on negative outcomes/security/accountability. Critical unsafe, unlawful, or privacy-violating recommendations require revision.
+
+## Self-contained repository policy
+
+`docs/curriculum/shared-case-packs.md` and `docs/curriculum/assessment-framework.md` are local copies so this repository does not depend on a parent workspace or sibling checkout. The Systems Thinking repository has its own copies. Changes to common rules or case facts should be reviewed deliberately for cross-course consistency rather than assumed to synchronise automatically.
+
+## Deferred implementation decisions
+
+- Visual design, interactive labs, authoring format, and static-site structure.
+- Optional accounts, certificates, and progress synchronisation.
+- Current vendor prices, context limits, caching and tool-charging semantics, APIs, and standards status.
+- Full quiz questions, numeric answer review, accessibility artifacts, security review, and learner pilots.
+
+## Review gate
+
+Implementation requires the gates in the blueprint and `docs/curriculum/validation-report.md`: coverage, assessment validity, Token’omics arithmetic and assumptions, security/privacy, case equivalence, source currency, accessibility, capstone calibration, and implementation readiness.
