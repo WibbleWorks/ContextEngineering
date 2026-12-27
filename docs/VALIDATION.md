@@ -120,7 +120,9 @@ Raw axe results are written to ignored `test-results/*.json` files during the ru
 
 ## Review boundary
 
-Task 1 received an independent review and fix re-review with no remaining Critical or Important findings. Several later independent reviewers stalled and were interrupted; those tasks have explicit controller reviews and full test evidence, not claimed independent approvals. A later focused independent runtime review completed and reported Critical/Important findings; the fix wave and covering regressions are recorded above, with a scoped re-review requested. This is not a whole-branch independent approval, which is still required before integration.
+Task 1 received an independent review and fix re-review with no remaining Critical or Important findings. Several later independent reviewers stalled and were interrupted; those tasks have explicit controller reviews and full test evidence, not claimed independent approvals. Focused independent runtime reviews then identified release-blocking defects. At clean HEAD `3c58ca1`, the scoped independent re-review closed every previously reported Critical/Important runtime finding and found no remaining Critical or Important issue in those paths. Its “ready” verdict is limited to that scope, not whole-branch integration or human release. A separate whole-branch independent review remains required before integration.
+
+Deferred Minor: the rare ordering-focus fallback selector searches for a descendant list although `data-question-id` is on the list itself (`js/quiz.js`). Normal direction-button focus restoration and the keyboard smoke pass; the latent both-buttons-unavailable fallback remains documented for a later hardening pass.
 
 The following human gates remain open and are not claimed by this report:
 

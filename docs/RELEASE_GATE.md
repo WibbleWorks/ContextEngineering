@@ -21,7 +21,7 @@ The interactive course and automated verification are complete. This is not appr
 | Capstone calibration | **Open — human evidence required** | Rubric and defence artifacts exist, but no independent double-scored dossiers or defence recordings have been calibrated. |
 | Learner piloting | **Open — human evidence required** | No mixed business/technical target-learner pilot has been performed. |
 | Qualified human reviews | **Open — human evidence required** | Legal, regulatory, privacy, sector-safety, and human security reviews have not been performed. |
-| Independent whole-branch review | **Open — required before integration** | Task 1 independent review is clean. A focused runtime review found release-blocking findings; fixes and regressions are present, with scoped re-review requested. No whole-branch independent approval has completed. |
+| Independent whole-branch review | **Open — required before integration** | Task 1 and the scoped runtime re-review at `3c58ca1` are clean for their stated scopes, with one documented Minor deferred. A separate whole-branch independent review has not yet completed; the scoped verdict is not integration or human approval. |
 | Operator documentation | **Complete** | `README.md`, `docs/IMPLEMENTATION.md`, `docs/VALIDATION.md`, source register, and this gate are present. |
 
 ## Final command evidence
