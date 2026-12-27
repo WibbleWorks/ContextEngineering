@@ -7,9 +7,11 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test tests/validate-course.test.mjs",
+    "test": "node --test tests/*.test.mjs",
     "validate": "node scripts/validate-course.mjs",
     "validate:final": "node scripts/validate-course.mjs --final",
-    "check": "npm test && npm run validate"
+    "build": "node scripts/build-course-data.mjs",
+    "build:check": "node scripts/build-course-data.mjs --check",
+    "check": "npm test && npm run validate && npm run build:check"
   }
 }

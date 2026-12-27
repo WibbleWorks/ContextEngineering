@@ -1,0 +1,39 @@
+{
+  "course": {
+    "title": "Context Engineering",
+    "version": "0.1.0",
+    "storageKey": "contextEngineeringCourseProgress"
+  },
+  "levels": [
+    {
+      "id": "101",
+      "name": "Foundations",
+      "passingScore": 60,
+      "lessons": []
+    },
+    {
+      "id": "201",
+      "name": "Intermediate Practice",
+      "passingScore": 70,
+      "lessons": []
+    },
+    {
+      "id": "301",
+      "name": "Advanced Decisions",
+      "passingScore": 75,
+      "lessons": []
+    },
+    {
+      "id": "401",
+      "name": "Expert Delivery",
+      "passingScore": 80,
+      "lessons": []
+    },
+    {
+      "id": "PhD",
+      "name": "Research & Capstone",
+      "passingScore": 80,
+      "lessons": []
+    }
+  ]
+}
