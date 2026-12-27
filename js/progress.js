@@ -1,3 +1,5 @@
+import { normaliseReviewSchedule } from './study-tools.js';
+
 export const STORAGE_KEY = 'contextEngineeringCourseProgress';
 export const PROGRESS_FORMAT = 'context-engineering-progress';
 const COURSE_ID = 'context-engineering';
@@ -13,6 +15,7 @@ export function createProgress() {
     notes: {},
     currentLessonId: null,
     reviewQueue: [],
+    reviewSchedule: {},
     theme: 'light',
     lastVisited: null,
   };
@@ -43,7 +46,7 @@ function validLessonSet(lessons) {
 export function normaliseProgress(input, lessons) {
   if (!isObject(input)) throw new Error('Progress must be an object.');
   assertSafeKeys(input);
-  const allowed = new Set(['version', 'completedLessons', 'quizAttempts', 'notes', 'currentLessonId', 'reviewQueue', 'theme', 'lastVisited']);
+  const allowed = new Set(['version', 'completedLessons', 'quizAttempts', 'notes', 'currentLessonId', 'reviewQueue', 'reviewSchedule', 'theme', 'lastVisited']);
   assertAllowedFields(input, allowed, 'progress');
   if (input.version !== 1) throw new Error('Unsupported progress version.');
   const lessonIds = validLessonSet(lessons);
@@ -102,6 +105,7 @@ export function normaliseProgress(input, lessons) {
     throw new Error('Invalid reviewQueue.');
   }
   progress.reviewQueue = [...new Set(input.reviewQueue)];
+  progress.reviewSchedule = normaliseReviewSchedule(input.reviewSchedule ?? {});
   if (input.theme !== undefined && input.theme !== 'light' && input.theme !== 'dark') throw new Error('Invalid theme.');
   if (input.theme) progress.theme = input.theme;
   if (input.lastVisited !== null && input.lastVisited !== undefined) {

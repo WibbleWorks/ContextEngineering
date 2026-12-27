@@ -335,6 +335,13 @@ dialog::backdrop { background: rgba(10, 18, 22, 0.72); }
   #progress-fill { transition: none; }
 }
 
+.certificate-sheet { padding: 1.5rem; border: 2px solid var(--ink); background: var(--card); text-align: center; }
+.certificate-sheet h1 { margin: 0 0 0.5rem; font-family: var(--display); font-size: 2.2rem; }
+.certificate-sheet h2 { margin: 1rem 0; font-family: var(--display); font-size: 1.8rem; color: var(--teal); }
+.certificate-sheet dl { display: grid; grid-template-columns: auto 1fr; gap: 0.35rem 1rem; max-width: 420px; margin: 1rem auto; text-align: left; }
+.certificate-sheet dt { font-family: var(--mono); font-size: 0.72rem; font-weight: 700; }
+.certificate-sheet dd { margin: 0; }
+
 @media print {
   :root { --paper: #ffffff; --card: #ffffff; --ink: #000000; --muted: #333333; --line: #999999; }
   body { background: #ffffff; color: #000000; font-size: 11pt; }
@@ -344,4 +351,9 @@ dialog::backdrop { background: rgba(10, 18, 22, 0.72); }
   #lesson-article { max-width: none; }
   .manual-section, .tool-section { break-inside: avoid; box-shadow: none; }
   a { color: #000000; }
+  body.certificate-mode .app-shell, body.certificate-mode .site-footer, body.certificate-mode .noscript { display: none !important; }
+  body.certificate-mode #certificate-dialog { display: block; position: static; width: 100%; max-width: none; max-height: none; margin: 0; border: 0; box-shadow: none; }
+  body.certificate-mode #certificate-dialog::backdrop { display: none; }
+  body.certificate-mode #certificate-name, body.certificate-mode #certificate-print, body.certificate-mode #certificate-close, body.certificate-mode #certificate-dialog > label { display: none !important; }
+  body.certificate-mode .certificate-sheet { border: 2px solid #000000; box-shadow: none; }
 }

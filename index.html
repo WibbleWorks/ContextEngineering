@@ -8,6 +8,7 @@
   <title>Context Engineering — Technical Field Manual</title>
   <link rel="stylesheet" href="./styles.css">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.webmanifest">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to lesson content</a>
@@ -134,6 +135,16 @@
     <label for="glossary-search">Filter terms</label>
     <input id="glossary-search" type="search" placeholder="Search concepts">
     <div id="glossary-list" class="glossary-list"></div>
+  </dialog>
+
+  <dialog id="certificate-dialog" aria-labelledby="certificate-title">
+    <div id="certificate-root"></div>
+    <label for="certificate-name">Name for the certificate (optional)</label>
+    <input id="certificate-name" type="text" maxlength="80" placeholder="Independent learner" autocomplete="name">
+    <div class="dialog-header">
+      <button id="certificate-print" type="button">Print certificate</button>
+      <button id="certificate-close" type="button">Close</button>
+    </div>
   </dialog>
 
   <noscript><p class="noscript">This course needs JavaScript for lessons, labs, and assessments. Course documents remain available in the repository.</p></noscript>

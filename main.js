@@ -11,6 +11,7 @@ import {
   saveProgress,
 } from './js/progress.js';
 import { createNavigator, getAdjacentLessons } from './js/navigation.js';
+import { createCertificateModel, renderCertificate, reviewScheduled } from './js/study-tools.js';
 
 const course = globalThis.CONTEXT_COURSE;
 if (!course) throw new Error('Course data failed to load.');
@@ -287,8 +288,10 @@ function applyTheme() {
 }
 
 function updateReviewResults(details) {
+  const reviewedAt = new Date();
   progress.reviewQueue = addReviewItems(progress.reviewQueue, details, 500);
   for (const detail of details) {
+    progress.reviewSchedule = reviewScheduled(progress.reviewSchedule, detail.questionId, detail.correct, reviewedAt);
     progress.reviewQueue = clearReviewItem(progress.reviewQueue, detail.questionId, detail.correct);
   }
 }
@@ -407,11 +410,38 @@ byId('glossary-button').addEventListener('click', () => {
 byId('glossary-close').addEventListener('click', () => byId('glossary-dialog').close());
 byId('glossary-search').addEventListener('input', (event) => renderGlossary(event.target.value));
 
+function renderCertificateModel() {
+  try {
+    const model = createCertificateModel(course, progress, {
+      learnerName: byId('certificate-name').value,
+      issuedAt: new Date().toISOString(),
+    });
+    renderCertificate(byId('certificate-root'), model);
+  } catch (error) {
+    setStatus(error.message, true);
+  }
+}
+
 elements.certificate.addEventListener('click', () => {
   if (elements.certificate.disabled) return;
-  setStatus('Certificate print view is prepared in the study-tools module.');
+  renderCertificateModel();
+  byId('certificate-dialog').showModal();
 });
+byId('certificate-name').addEventListener('input', renderCertificateModel);
+byId('certificate-close').addEventListener('click', () => byId('certificate-dialog').close());
+byId('certificate-print').addEventListener('click', () => {
+  document.body.classList.add('certificate-mode');
+  window.print();
+});
+byId('certificate-dialog').addEventListener('close', () => document.body.classList.remove('certificate-mode'));
+window.addEventListener('afterprint', () => document.body.classList.remove('certificate-mode'));
 
 applyTheme();
 renderSidebar();
 navigator.start();
+
+if ('serviceWorker' in navigator && /^https?:$/.test(window.location.protocol)) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => setStatus('Offline cache could not be enabled.', true));
+  });
+}

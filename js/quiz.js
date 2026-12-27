@@ -1,4 +1,5 @@
 import { addReviewItems, clearReviewItem } from './progress.js';
+import { getReviewIds } from './study-tools.js';
 
 export { addReviewItems, clearReviewItem };
 
@@ -299,7 +300,8 @@ export function renderQuiz(container, lesson, api) {
   const intro = element('div', 'quiz-intro');
   intro.append(element('p', '', `${lesson.quiz.questions.length} questions in the bank · ${lesson.quiz.sampleSize} sampled · ${lesson.quiz.passingScore}% required to complete this lesson.`));
   const progress = api.getProgress();
-  if (progress.reviewQueue.length > 0) intro.append(element('p', 'helper-text', `${progress.reviewQueue.length} missed question${progress.reviewQueue.length === 1 ? '' : 's'} in your review queue.`));
+  const reviewIds = getReviewIds(progress);
+  if (reviewIds.length > 0) intro.append(element('p', 'helper-text', `${reviewIds.length} missed question${reviewIds.length === 1 ? '' : 's'} due in your review queue.`));
   const start = element('button', '', 'Start knowledge check');
   start.type = 'button';
   start.addEventListener('click', () => {
@@ -307,12 +309,12 @@ export function renderQuiz(container, lesson, api) {
     renderForm(container, lesson, quiz.questions, { record: true, api });
   });
   intro.append(start);
-  if (progress.reviewQueue.length > 0) {
+  if (reviewIds.length > 0) {
     const review = element('button', 'secondary', 'Review missed questions');
     review.type = 'button';
     review.addEventListener('click', () => {
       const bank = api.lessons.flatMap((item) => item.quiz.questions);
-      const questions = progress.reviewQueue.map((id) => bank.find((question) => question.id === id)).filter(Boolean);
+      const questions = reviewIds.map((id) => bank.find((question) => question.id === id)).filter(Boolean);
       if (questions.length === 0) {
         api.setStatus('No valid missed questions remain in the queue.');
         return;

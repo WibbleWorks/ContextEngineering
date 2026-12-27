@@ -62,6 +62,18 @@ test('formative self-assessment flags are preserved and validated', () => {
   assert.throws(() => recordQuizAttempt(createProgress(), 'CE-101-01', { passed: true, score: 80, selfAssessed: 'yes' }), /selfAssessed/);
 });
 
+test('review schedule metadata round-trips and validates intervals', () => {
+  const progress = createProgress();
+  progress.reviewSchedule = {
+    'CE-101-01-Q1': { intervalDays: 1, repetitions: 1, dueAt: '2026-12-28T00:00:00.000Z', lastReviewed: '2026-12-27T00:00:00.000Z' },
+  };
+  const restored = importProgress(exportProgress(progress, lessons), lessons);
+  assert.equal(restored.reviewSchedule['CE-101-01-Q1'].intervalDays, 1);
+  const tampered = JSON.parse(exportProgress(progress, lessons));
+  tampered.progress.reviewSchedule['CE-101-01-Q1'].intervalDays = 99;
+  assert.throws(() => importProgress(JSON.stringify(tampered), lessons), /interval/i);
+});
+
 test('attempt history is bounded and notes are size-limited', () => {
   let progress = createProgress();
   for (let index = 0; index < 60; index += 1) {
