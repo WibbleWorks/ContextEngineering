@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -106,6 +106,31 @@ function runValidator(t, course, ...args) {
   return spawnSync(process.execPath, [validatorPath, ...args, coursePath], {
     encoding: 'utf8',
   });
+}
+
+function runManifestDirectory(t, lessons) {
+  const directory = mkdtempSync(join(tmpdir(), 'context-course-manifest-'));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+
+  const levels = LEVELS.map(({ level }) => ({
+    id: level,
+    lessons: lessons
+      .filter((lesson) => lesson.level === level)
+      .map((lesson) => ({
+        id: lesson.id,
+        file: `${level === 'PhD' ? 'phd' : level}/${lesson.id}.json`,
+      })),
+  }));
+  writeFileSync(join(directory, 'manifest.json'), JSON.stringify({ levels }));
+
+  for (const lesson of lessons) {
+    const levelDirectory = lesson.level === 'PhD' ? 'phd' : lesson.level;
+    const absoluteDirectory = join(directory, levelDirectory);
+    mkdirSync(absoluteDirectory, { recursive: true });
+    writeFileSync(join(absoluteDirectory, `${lesson.id}.json`), JSON.stringify(lesson));
+  }
+
+  return spawnSync(process.execPath, [validatorPath, directory], { encoding: 'utf8' });
 }
 
 test('accepts an empty or complete partial course by default', () => {
@@ -319,4 +344,71 @@ test('CLI --final enforces exactly 30 lessons and 242 questions', (t) => {
   assert.equal(invalid.status, 1);
   assert.match(invalid.stderr, /exactly 30 lessons/i);
   assert.match(invalid.stderr, /exactly 242 questions/i);
+});
+
+test('CLI directory accepts an empty manifest', (t) => {
+  const result = runManifestDirectory(t, []);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /0 lessons.*0 questions/i);
+});
+
+test('CLI directory loads nested partial lessons', (t) => {
+  const result = runManifestDirectory(t, makeCourse(25).lessons);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /25 lessons.*200 questions/i);
+});
+
+const ID_IDENTITY_CASES = [
+  { level: '101', number: 1, expectedId: 'CE-101-01', wrongLevelId: 'CE-201-01', wrongNumberId: 'CE-101-02' },
+  { level: '201', number: 7, expectedId: 'CE-201-07', wrongLevelId: 'CE-301-07', wrongNumberId: 'CE-201-08' },
+  { level: '301', number: 13, expectedId: 'CE-301-13', wrongLevelId: 'CE-401-13', wrongNumberId: 'CE-301-14' },
+  { level: '401', number: 19, expectedId: 'CE-401-19', wrongLevelId: 'CE-PHD-19', wrongNumberId: 'CE-401-20' },
+  { level: 'PhD', number: 25, expectedId: 'CE-PHD-25', wrongLevelId: 'CE-101-25', wrongNumberId: 'CE-PHD-26' },
+];
+
+test('lesson ID identity matches level and number at every level', async (t) => {
+  for (const testCase of ID_IDENTITY_CASES) {
+    await t.test(`${testCase.level} accepts the matching ID`, () => {
+      const course = makeCourse(testCase.number);
+      const lesson = course.lessons.at(-1);
+      assert.equal(lesson.level, testCase.level);
+      assert.equal(lesson.id, testCase.expectedId);
+      const result = validateCourse(course);
+      assert.equal(result.valid, true, result.errors.join('\n'));
+    });
+
+    for (const [identity, id] of [
+      ['level', testCase.wrongLevelId],
+      ['number', testCase.wrongNumberId],
+    ]) {
+      await t.test(`${testCase.level} rejects an ID with the wrong ${identity}`, () => {
+        const course = makeCourse(testCase.number);
+        course.lessons.at(-1).id = id;
+        assertError(
+          validateCourse(course),
+          new RegExp(`id.*expected ${testCase.expectedId}`, 'i'),
+        );
+      });
+    }
+  }
+});
+
+test('question type optional fields always follow their schema types', async (t) => {
+  const cases = [
+    ['multiple-choice answer', 0, 'answer', 'not-a-number', /answer.*finite number/i],
+    ['multi-select correctOrder', 1, 'correctOrder', 'a', /correctOrder.*array/i],
+    ['ordering correctOptionIds', 2, 'correctOptionIds', 'a', /correctOptionIds.*array/i],
+    ['numeric modelAnswer', 3, 'modelAnswer', 42, /modelAnswer.*non-empty string/i],
+    ['constructed-response tolerance', 4, 'tolerance', 'wide', /tolerance.*non-negative finite number/i],
+    ['constructed-response unit', 4, 'unit', 17, /unit.*non-empty string/i],
+    ['numeric rubric', 3, 'rubric', 'none', /rubric.*array of rubric criteria/i],
+  ];
+
+  for (const [name, questionIndex, field, value, pattern] of cases) {
+    await t.test(name, () => {
+      const lesson = copyFixture();
+      lesson.quiz.questions[questionIndex][field] = value;
+      assertError(validateCourse([lesson]), pattern);
+    });
+  }
 });

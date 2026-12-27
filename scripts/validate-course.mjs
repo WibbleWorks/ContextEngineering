@@ -168,9 +168,7 @@ function checkOptions(value, path, errors) {
 
 function checkCorrectOptions(question, path, optionIds, minimum, maximum, errors) {
   const correctPath = `${path}.correctOptionIds`;
-  if (!hasOwn(question, 'correctOptionIds')) return;
-  if (!checkStringArray(question.correctOptionIds, correctPath, errors)) return;
-  checkUniqueStrings(question.correctOptionIds, correctPath, errors);
+  if (!hasOwn(question, 'correctOptionIds') || !Array.isArray(question.correctOptionIds)) return;
 
   const count = question.correctOptionIds.length;
   if ((minimum === 1 && maximum === 1 && count !== 1) || count < minimum || (maximum !== null && count > maximum)) {
@@ -188,11 +186,8 @@ function checkCorrectOptions(question, path, optionIds, minimum, maximum, errors
 }
 
 function checkOrdering(question, path, optionIds, errors) {
-  if (!hasOwn(question, 'correctOrder')) return;
+  if (!hasOwn(question, 'correctOrder') || !Array.isArray(question.correctOrder)) return;
   const orderPath = `${path}.correctOrder`;
-  if (!checkStringArray(question.correctOrder, orderPath, errors, { min: 2 })) return;
-  checkUniqueStrings(question.correctOrder, orderPath, errors);
-
   const order = question.correctOrder;
   const isPermutation = optionIds.size === order.length
     && new Set(order).size === order.length
@@ -255,6 +250,28 @@ function validateQuestion(question, questionIndex, lessonPath, errors, context) 
     ? checkOptions(question.options, `${path}.options`, errors)
     : new Set();
 
+  if (hasOwn(question, 'correctOptionIds')) {
+    checkStringArray(question.correctOptionIds, `${path}.correctOptionIds`, errors);
+    checkUniqueStrings(question.correctOptionIds, `${path}.correctOptionIds`, errors);
+  }
+  if (hasOwn(question, 'correctOrder')) {
+    checkStringArray(question.correctOrder, `${path}.correctOrder`, errors, { min: 2 });
+    checkUniqueStrings(question.correctOrder, `${path}.correctOrder`, errors);
+  }
+  if (hasOwn(question, 'answer')
+    && (typeof question.answer !== 'number' || !Number.isFinite(question.answer))) {
+    addError(errors, `${path}.answer`, 'expected a finite number.');
+  }
+  if (hasOwn(question, 'tolerance')
+    && (typeof question.tolerance !== 'number' || !Number.isFinite(question.tolerance) || question.tolerance < 0)) {
+    addError(errors, `${path}.tolerance`, 'expected a non-negative finite number.');
+  }
+  if (hasOwn(question, 'unit')) checkString(question.unit, `${path}.unit`, errors);
+  if (hasOwn(question, 'modelAnswer')) {
+    checkString(question.modelAnswer, `${path}.modelAnswer`, errors);
+  }
+  if (hasOwn(question, 'rubric')) checkRubric(question.rubric, `${path}.rubric`, errors);
+
   switch (question.type) {
     case 'multiple-choice':
       requireFields(question, ['options', 'correctOptionIds'], path, errors);
@@ -270,22 +287,9 @@ function validateQuestion(question, questionIndex, lessonPath, errors, context) 
       break;
     case 'numeric':
       requireFields(question, ['answer', 'tolerance', 'unit'], path, errors);
-      if (hasOwn(question, 'answer')
-        && (typeof question.answer !== 'number' || !Number.isFinite(question.answer))) {
-        addError(errors, `${path}.answer`, 'expected a finite number.');
-      }
-      if (hasOwn(question, 'tolerance')
-        && (typeof question.tolerance !== 'number' || !Number.isFinite(question.tolerance) || question.tolerance < 0)) {
-        addError(errors, `${path}.tolerance`, 'expected a non-negative finite number.');
-      }
-      if (hasOwn(question, 'unit')) checkString(question.unit, `${path}.unit`, errors);
       break;
     case 'constructed-response':
       requireFields(question, ['modelAnswer', 'rubric'], path, errors);
-      if (hasOwn(question, 'modelAnswer')) {
-        checkString(question.modelAnswer, `${path}.modelAnswer`, errors);
-      }
-      if (hasOwn(question, 'rubric')) checkRubric(question.rubric, `${path}.rubric`, errors);
       break;
     default:
       break;
@@ -377,6 +381,20 @@ function validateLesson(lesson, lessonIndex, errors, context) {
   }
   if (hasOwn(lesson, 'level') && !hasOwn(LEVEL_PASSING_SCORES, lesson.level)) {
     addError(errors, `${path}.level`, `invalid level "${lesson.level}".`);
+  }
+  if (hasOwn(lesson, 'id') && hasOwn(lesson, 'level') && hasOwn(lesson, 'number')
+    && typeof lesson.id === 'string'
+    && hasOwn(LEVEL_PASSING_SCORES, lesson.level)
+    && Number.isInteger(lesson.number) && lesson.number >= 1 && lesson.number <= 30) {
+    const idLevel = lesson.level === 'PhD' ? 'PHD' : lesson.level;
+    const expectedId = `CE-${idLevel}-${String(lesson.number).padStart(2, '0')}`;
+    if (lesson.id !== expectedId) {
+      addError(
+        errors,
+        `${path}.id`,
+        `expected ${expectedId} from level ${lesson.level} and number ${lesson.number}; received ${lesson.id}.`,
+      );
+    }
   }
 
   for (const field of ['title', 'subtitle', 'difficulty', 'openingExample', 'businessLens', 'technicalLens']) {
@@ -605,15 +623,23 @@ function lessonsFromData(data) {
   return [data];
 }
 
+const NON_LESSON_JSON_FILES = new Set(['lesson.schema.json', 'manifest.json']);
+
 function loadLessons(targetPath) {
   const stats = statSync(targetPath);
   if (stats.isFile()) return lessonsFromData(readJson(targetPath));
   if (!stats.isDirectory()) throw new Error(`Validation target is not a file or directory: ${targetPath}`);
 
-  return readdirSync(targetPath)
-    .filter((file) => file.endsWith('.json') && file !== 'lesson.schema.json')
-    .sort()
-    .flatMap((file) => lessonsFromData(readJson(resolve(targetPath, file))));
+  return readdirSync(targetPath, { withFileTypes: true })
+    .sort((left, right) => left.name.localeCompare(right.name))
+    .flatMap((entry) => {
+      const entryPath = resolve(targetPath, entry.name);
+      if (entry.isDirectory()) return loadLessons(entryPath);
+      if (!entry.isFile() || !entry.name.endsWith('.json') || NON_LESSON_JSON_FILES.has(entry.name)) {
+        return [];
+      }
+      return lessonsFromData(readJson(entryPath));
+    });
 }
 
 function main(args) {
