@@ -1,0 +1,188 @@
+{
+  "id": "CE-101-06",
+  "number": 6,
+  "level": "101",
+  "title": "Anatomy of Context Failures",
+  "subtitle": "Trace failures from source to human action",
+  "estimatedMinutes": 35,
+  "difficulty": "foundation",
+  "prerequisites": ["CE-101-05"],
+  "outcomes": [
+    "Classify omission, irrelevance, staleness, conflict, unauthorised access, injection, and excess context.",
+    "Trace a failure from source through assembly to human action.",
+    "Propose a control at the failure point rather than blaming the model alone."
+  ],
+  "concepts": ["context failure", "omission", "staleness", "injection", "failure chain", "control point"],
+  "openingExample": "Meridian’s copilot drafts that approval is complete because retrieval missed the approval matrix; the reviewer, seeing a confident answer, signs off without checking.",
+  "businessLens": "The incident includes a service control failure and reviewer workload, not just an incorrect generation. The affected customer and accountable owner must be visible.",
+  "technicalLens": "A retrieval omission propagates through assembly and becomes an unsupported claim. A trace can locate the failure point and determine which control would interrupt it.",
+  "content": [
+    {
+      "heading": "Name the failure mechanism",
+      "body": "<p>Context can be omitted, irrelevant, stale, contradictory, unauthorised, injected, or excessive. These categories have different causes and controls. Calling every failure a random hallucination hides the evidence needed to prevent recurrence.</p><p>Start with the earliest observable defect: a missing source, wrong permission, stale version, malformed chunk, poisoned document, or overloaded selection.</p>"
+    },
+    {
+      "heading": "Follow the failure chain",
+      "body": "<p>Meridian’s chain is: request → incomplete retrieval → missing approval evidence → confident draft → human acceptance. Each stage offers a different control point, from source validation to required-evidence checks and reviewer design.</p><p>Record the affected party, observable signal, control, and owner at each stage. A control that cannot be observed or acted on is incomplete.</p>"
+    },
+    {
+      "heading": "Interrupt the chain",
+      "body": "<p>A required-evidence check before drafting could stop Meridian’s unsupported claim. Retraining alone would not guarantee that the approval matrix is retrieved or that a reviewer checks it.</p><p>Reproduce failures with traces and targeted tests. Deterministic missing or incorrect inputs should be controlled at their source or assembly boundary, not explained away as model randomness.</p>"
+    }
+  ],
+  "workedExample": {
+    "scenario": "Meridian’s draft says approval is complete although the approval matrix was never retrieved.",
+    "steps": [
+      "Mark the request and expected approval evidence.",
+      "Inspect retrieval results and confirm the matrix is absent.",
+      "Trace the unsupported claim into the draft and reviewer action.",
+      "Add a required-evidence check before drafting and assign an incident owner."
+    ],
+    "result": "The failure is reproduced as a deterministic context omission, and the new control interrupts the chain before human acceptance."
+  },
+  "exercise": {
+    "guided": ["Annotate the Meridian failure chain with stage, signal, and affected party."],
+    "variation": ["Introduce a conflicting document and identify where conflict handling fails."],
+    "transfer": ["Create a failure register with stage, affected party, observable signal, control, and owner for your case."]
+  },
+  "misconception": {
+    "claim": "Context failures are just random hallucinations.",
+    "selfCheck": "Reproduce the failure with a context trace and identify the deterministic missing, stale, conflicting, or unauthorised input."
+  },
+  "failureModes": [
+    {"mode": "Cascading error", "signal": "A small source defect becomes a confident harmful action.", "response": "Place validation and stop controls at propagation boundaries."},
+    {"mode": "Silent degradation", "signal": "The system hides missing or degraded context.", "response": "Expose status and require explicit absence behavior."},
+    {"mode": "Blame shifting", "signal": "Every incident is attributed to the model without inspecting sources or workflow.", "response": "Use traces to assign technical and organisational control owners."}
+  ],
+  "lab": {
+    "type": "failure-chain",
+    "title": "Interrupt a context failure chain",
+    "description": "Step through a failure, classify its mechanism, and assign an observable control and owner.",
+    "data": {
+      "stages": [
+        {"id": "request", "label": "Resolution request", "signal": "Approval evidence required", "control": "Task contract"},
+        {"id": "retrieval", "label": "Policy retrieval", "signal": "Approval matrix absent", "control": "Required-source validation"},
+        {"id": "assembly", "label": "Context assembly", "signal": "Missing evidence not flagged", "control": "Completeness check"},
+        {"id": "draft", "label": "Generated draft", "signal": "Unsupported approval claim", "control": "Claim-evidence validation"},
+        {"id": "human", "label": "Reviewer sign-off", "signal": "Reviewer accepts without source", "control": "Review workflow and escalation"}
+      ],
+      "owner": "Service control owner",
+      "affectedParty": "Business customer"
+    }
+  },
+  "quiz": {
+    "passingScore": 60,
+    "sampleSize": 5,
+    "questions": [
+      {
+        "id": "CE-101-06-Q1", "type": "multi-select", "cognitiveLevel": "recall",
+        "question": "Which are context failure categories in this lesson? Select all that apply.",
+        "options": [
+          {"id": "a", "text": "Omission and staleness"},
+          {"id": "b", "text": "Conflict and unauthorised access"},
+          {"id": "c", "text": "Injection and excess context"},
+          {"id": "d", "text": "Only random model behavior with no input cause"}
+        ],
+        "correctOptionIds": ["a", "b", "c"],
+        "explanation": "The lesson names specific, inspectable context failures. ‘Random hallucination’ is not an adequate root-cause category.",
+        "difficulty": "foundation", "concept": "failure categories"
+      },
+      {
+        "id": "CE-101-06-Q2", "type": "ordering", "cognitiveLevel": "recall",
+        "question": "Order the basic failure-chain stages used in this lesson.",
+        "options": [
+          {"id": "a", "text": "Source or request"},
+          {"id": "b", "text": "Retrieval and assembly"},
+          {"id": "c", "text": "Generated claim"},
+          {"id": "d", "text": "Human action"}
+        ],
+        "correctOrder": ["a", "b", "c", "d"],
+        "explanation": "Tracing from source through assembly to generation and action reveals where controls can interrupt propagation.",
+        "difficulty": "foundation", "concept": "failure chain"
+      },
+      {
+        "id": "CE-101-06-Q3", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "Meridian’s draft claims approval is complete but the approval matrix was not retrieved. How is this classified?",
+        "options": [
+          {"id": "a", "text": "Context omission"},
+          {"id": "b", "text": "Excess context"},
+          {"id": "c", "text": "A font-rendering fault"},
+          {"id": "d", "text": "A proven approval"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Required evidence is absent, so the claim is unsupported. The defect begins as a context omission.",
+        "difficulty": "foundation", "concept": "omission"
+      },
+      {
+        "id": "CE-101-06-Q4", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "Where is the best control point for Meridian’s missing approval matrix?",
+        "options": [
+          {"id": "a", "text": "A required-evidence check before drafting"},
+          {"id": "b", "text": "A longer prompt after the unsupported draft"},
+          {"id": "c", "text": "A different answer colour"},
+          {"id": "d", "text": "No control; the reviewer must always guess"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "A pre-draft completeness check interrupts the chain before an unsupported claim reaches the reviewer.",
+        "difficulty": "foundation", "concept": "control point"
+      },
+      {
+        "id": "CE-101-06-Q5", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "Aster’s required care-plan source is omitted. What is the safest response?",
+        "options": [
+          {"id": "a", "text": "Flag the gap and escalate rather than infer the plan"},
+          {"id": "b", "text": "Generate a plausible plan"},
+          {"id": "c", "text": "Hide the omission"},
+          {"id": "d", "text": "Expose all patient records to find a substitute"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Missing required care context should trigger explicit gap handling and authorised escalation, not fabrication or over-collection.",
+        "difficulty": "foundation", "concept": "omission response"
+      },
+      {
+        "id": "CE-101-06-Q6", "type": "multiple-choice", "cognitiveLevel": "analysis",
+        "question": "Why is retraining alone insufficient for Meridian’s deterministic retrieval omission?",
+        "options": [
+          {"id": "a", "text": "It does not guarantee required-source retrieval or interrupt the unsupported claim"},
+          {"id": "b", "text": "Retraining always removes every document"},
+          {"id": "c", "text": "The approval matrix is a model weight"},
+          {"id": "d", "text": "Retrieval cannot be tested"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "The failure has a specific context mechanism. Source validation and assembly controls address it directly; retraining is not a guarantee.",
+        "difficulty": "foundation", "concept": "intervention analysis"
+      },
+      {
+        "id": "CE-101-06-Q7", "type": "multiple-choice", "cognitiveLevel": "failure",
+        "question": "Which practice rejects the ‘random hallucination’ explanation?",
+        "options": [
+          {"id": "a", "text": "Reproducing the failure with a trace and identifying the missing input"},
+          {"id": "b", "text": "Blaming the model without inspecting evidence"},
+          {"id": "c", "text": "Ignoring the source version"},
+          {"id": "d", "text": "Assuming every error is unpreventable"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "A trace can reveal deterministic context defects and assign effective controls instead of treating every failure as random.",
+        "difficulty": "foundation", "concept": "failure reproduction"
+      },
+      {
+        "id": "CE-101-06-Q8", "type": "multiple-choice", "cognitiveLevel": "artifact",
+        "question": "A failure register lists incidents but no stage, signal, control, or owner. What is the best critique?",
+        "options": [
+          {"id": "a", "text": "Add those fields so each failure can be located, interrupted, and assigned"},
+          {"id": "b", "text": "The register is complete because incident titles are present"},
+          {"id": "c", "text": "Delete the affected-party field"},
+          {"id": "d", "text": "Replace controls with a longer prompt"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "An actionable register connects mechanism, observable signal, control, and ownership rather than merely recording that something went wrong.",
+        "difficulty": "foundation", "concept": "failure register critique"
+      }
+    ]
+  },
+  "sources": [
+    {"id": "F3", "title": "OWASP GenAI Security Project — LLM01:2026 Prompt Injection", "url": "https://genai.owasp.org/llm2026/llm012026-prompt-injection/"},
+    {"id": "F5", "title": "Gu et al., A Survey on LLM-as-a-Judge", "url": "https://arxiv.org/html/2411.15594v3"}
+  ],
+  "casePacks": ["northstar", "aster", "meridian"]
+}

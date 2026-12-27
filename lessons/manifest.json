@@ -9,7 +9,14 @@
       "id": "101",
       "name": "Foundations",
       "passingScore": 60,
-      "lessons": []
+      "lessons": [
+        "101/CE-101-01.json",
+        "101/CE-101-02.json",
+        "101/CE-101-03.json",
+        "101/CE-101-04.json",
+        "101/CE-101-05.json",
+        "101/CE-101-06.json"
+      ]
     },
     {
       "id": "201",

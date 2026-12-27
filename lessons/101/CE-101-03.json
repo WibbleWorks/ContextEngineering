@@ -1,0 +1,187 @@
+{
+  "id": "CE-101-03",
+  "number": 3,
+  "level": "101",
+  "title": "Context as a Socio-Technical System",
+  "subtitle": "People, incentives, workflows, and technology together",
+  "estimatedMinutes": 35,
+  "difficulty": "foundation",
+  "prerequisites": ["CE-101-02"],
+  "outcomes": [
+    "Map people, incentives, workflows, artifacts, and technical components around a context decision.",
+    "Identify a named human accountability point.",
+    "Explain how an organisational incentive can defeat a technically sound pipeline."
+  ],
+  "concepts": ["socio-technical system", "incentives", "human accountability", "workflow", "feedback"],
+  "openingExample": "Meridian’s retrieval system finds the correct policy, but agents are rewarded only for resolution speed and routinely accept plausible drafts without checking evidence.",
+  "businessLens": "Incentives, workload, trust, and escalation determine whether context is used well. A technically correct retrieval result can still produce an unsafe service outcome.",
+  "technicalLens": "Retrieval and generation are components in a larger feedback system. Metrics, review interfaces, permissions, and escalation paths influence how technical outputs become actions.",
+  "content": [
+    {
+      "heading": "The pipeline does not end at generation",
+      "body": "<p>A context system includes the people who supply and interpret information, the workflows they follow, the incentives they face, and the technical components that assemble evidence. The final answer is an intermediate artifact, not necessarily the service outcome.</p><p>Map the path from source to recommendation to human action. Include who can stop the process and what evidence they actually see.</p>"
+    },
+    {
+      "heading": "Incentives are context too",
+      "body": "<p>Meridian’s speed reward encourages agents to accept plausible drafts. Improving rank quality does not create review time or authority. Changing the workflow, measure, and escalation route may reduce unsafe acceptance more effectively than another retrieval tweak.</p><p>This does not make technical quality irrelevant. It means technical and organisational interventions must be compared against the same failure mechanism.</p>"
+    },
+    {
+      "heading": "Accountability needs capacity and evidence",
+      "body": "<p>A named human is not accountable merely because their name appears in a diagram. They need time, information, authority, and an escalation route. Review workload and automation bias are part of the system design.</p><p>Business learners can map incentives and decision rights; technical learners can map interfaces, logs, and controls. Both should explain the same expected behaviour.</p>"
+    }
+  ],
+  "workedExample": {
+    "scenario": "Meridian retrieves the correct policy, but agents under a speed target accept drafts without opening the evidence.",
+    "steps": [
+      "Trace policy retrieval, draft generation, reviewer action, and the speed metric.",
+      "Identify the incentive that rewards acceptance without verification.",
+      "Add an evidence-completeness check and a named review owner with adequate capacity.",
+      "Measure verified resolutions and rework alongside speed."
+    ],
+    "result": "The intervention changes both workflow and incentive. Better retrieval alone would leave the acceptance behavior intact."
+  },
+  "exercise": {
+    "guided": ["Draw a stakeholder–context–action map for Meridian."],
+    "variation": ["Introduce a speed-only incentive and predict where the map’s behavior changes."],
+    "transfer": ["Add affected parties, power differences, feedback loops, and an accountable owner to your selected-case map."]
+  },
+  "misconception": {
+    "claim": "A better pipeline solves an organisational problem.",
+    "selfCheck": "Name the person who can stop the process, the incentive acting on them, and the evidence they actually see."
+  },
+  "failureModes": [
+    {"mode": "Shadow process", "signal": "Staff bypass the approved workflow to meet targets.", "response": "Treat workarounds as feedback and redesign incentives and workflow together."},
+    {"mode": "Automation overtrust", "signal": "Reviewers accept plausible output without evidence.", "response": "Provide source visibility, review capacity, and escalation authority."},
+    {"mode": "Responsibility gap", "signal": "No one can stop or own a harmful action.", "response": "Assign a named accountable role and test the stop path."}
+  ],
+  "lab": {
+    "type": "context-map",
+    "title": "Map incentives around context use",
+    "description": "Connect stakeholders, evidence, actions, metrics, and the person able to stop harm.",
+    "data": {
+      "stakeholders": [
+        {"id": "agent", "role": "Service agent", "incentive": "Resolve quickly", "evidenceSeen": "Draft only"},
+        {"id": "policy", "role": "Policy owner", "incentive": "Correct consistent policy", "evidenceSeen": "Approved policy versions"},
+        {"id": "reviewer", "role": "Quality reviewer", "incentive": "Prevent rework and harm", "evidenceSeen": "Draft plus sources"},
+        {"id": "customer", "role": "Business customer", "incentive": "Fast fair resolution", "evidenceSeen": "Response and explanation"}
+      ],
+      "stopRole": "Quality reviewer",
+      "metric": "Verified resolutions, not raw closure speed"
+    }
+  },
+  "quiz": {
+    "passingScore": 60,
+    "sampleSize": 5,
+    "questions": [
+      {
+        "id": "CE-101-03-Q1", "type": "multiple-choice", "cognitiveLevel": "recall",
+        "question": "What does ‘socio-technical system’ emphasise in this lesson?",
+        "options": [
+          {"id": "a", "text": "People, incentives, workflows, artifacts, and technology interact"},
+          {"id": "b", "text": "Only software components matter"},
+          {"id": "c", "text": "Only organisational charts matter"},
+          {"id": "d", "text": "Model output is always the final service outcome"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Socio-technical analysis connects human and technical elements rather than treating either in isolation.",
+        "difficulty": "foundation", "concept": "socio-technical systems"
+      },
+      {
+        "id": "CE-101-03-Q2", "type": "multi-select", "cognitiveLevel": "recall",
+        "question": "What does meaningful human accountability require? Select all that apply.",
+        "options": [
+          {"id": "a", "text": "A named responsible role"},
+          {"id": "b", "text": "Time and evidence to review"},
+          {"id": "c", "text": "Authority and an escalation route"},
+          {"id": "d", "text": "A name in a diagram with no ability to act"}
+        ],
+        "correctOptionIds": ["a", "b", "c"],
+        "explanation": "Accountability requires capacity, information, and authority. A name without the ability to act is not meaningful oversight.",
+        "difficulty": "foundation", "concept": "human accountability"
+      },
+      {
+        "id": "CE-101-03-Q3", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "Meridian retrieves the correct policy but rewards only closure speed. What is the most likely system outcome?",
+        "options": [
+          {"id": "a", "text": "Agents may accept plausible drafts without verification"},
+          {"id": "b", "text": "Retrieval accuracy guarantees safe action"},
+          {"id": "c", "text": "The policy owner becomes unnecessary"},
+          {"id": "d", "text": "Review time automatically increases"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "The incentive shapes reviewer behavior even when the technical retrieval result is correct.",
+        "difficulty": "foundation", "concept": "incentive effects"
+      },
+      {
+        "id": "CE-101-03-Q4", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "Which intervention best addresses both the technical and organisational parts of Meridian’s failure?",
+        "options": [
+          {"id": "a", "text": "Evidence-completeness checks plus review capacity and balanced metrics"},
+          {"id": "b", "text": "A larger prompt with no workflow change"},
+          {"id": "c", "text": "More retrieval results with the same speed-only reward"},
+          {"id": "d", "text": "Removing the policy owner"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "The combined intervention addresses evidence visibility and the incentive/capacity problem rather than only one layer.",
+        "difficulty": "foundation", "concept": "combined intervention"
+      },
+      {
+        "id": "CE-101-03-Q5", "type": "ordering", "cognitiveLevel": "application",
+        "question": "Order the socio-technical failure chain.",
+        "options": [
+          {"id": "a", "text": "Correct policy is retrieved"},
+          {"id": "b", "text": "A plausible draft is generated"},
+          {"id": "c", "text": "A speed incentive discourages source review"},
+          {"id": "d", "text": "An unsupported action reaches the customer"}
+        ],
+        "correctOrder": ["a", "b", "c", "d"],
+        "explanation": "Technical success can coexist with organisational failure. The incentive turns a plausible draft into an unsupported action.",
+        "difficulty": "foundation", "concept": "failure chain"
+      },
+      {
+        "id": "CE-101-03-Q6", "type": "multiple-choice", "cognitiveLevel": "analysis",
+        "question": "Why can improving retrieval rank fail to improve the service outcome?",
+        "options": [
+          {"id": "a", "text": "Because reviewers may lack time, evidence, authority, or incentives to use it well"},
+          {"id": "b", "text": "Because rank never affects output"},
+          {"id": "c", "text": "Because organisational incentives are always irrelevant"},
+          {"id": "d", "text": "Because service outcomes do not involve people"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Technical quality is necessary in many systems but insufficient when human workflow and incentives prevent its effective use.",
+        "difficulty": "foundation", "concept": "technical-organisational gap"
+      },
+      {
+        "id": "CE-101-03-Q7", "type": "multiple-choice", "cognitiveLevel": "failure",
+        "question": "Which signal indicates a responsibility gap?",
+        "options": [
+          {"id": "a", "text": "No role has authority to stop a harmful action"},
+          {"id": "b", "text": "A reviewer successfully escalates a suspicious draft"},
+          {"id": "c", "text": "A policy owner approves a new version"},
+          {"id": "d", "text": "A trace identifies the source version"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "If nobody can stop or own the action, accountability is structurally incomplete regardless of how many names appear in a chart.",
+        "difficulty": "foundation", "concept": "responsibility gaps"
+      },
+      {
+        "id": "CE-101-03-Q8", "type": "multiple-choice", "cognitiveLevel": "artifact",
+        "question": "A stakeholder map lists roles but no incentives, evidence seen, or stop authority. What is the best critique?",
+        "options": [
+          {"id": "a", "text": "Add those dimensions so the map explains behavior rather than only reporting titles"},
+          {"id": "b", "text": "The map is sufficient because every role is named"},
+          {"id": "c", "text": "Remove the customers from the map"},
+          {"id": "d", "text": "Replace the map with a model architecture diagram only"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Behavior depends on incentives, information, and authority. A role list alone cannot reveal those mechanisms.",
+        "difficulty": "foundation", "concept": "stakeholder map critique"
+      }
+    ]
+  },
+  "sources": [
+    {"id": "F4", "title": "NIST AI Risk Management Framework: Generative AI Profile", "url": "https://doi.org/10.6028/NIST.AI.600-1"},
+    {"id": "F5", "title": "Gu et al., A Survey on LLM-as-a-Judge", "url": "https://arxiv.org/html/2411.15594v3"}
+  ],
+  "casePacks": ["northstar", "aster", "meridian"]
+}

@@ -11,7 +11,2361 @@ globalThis.CONTEXT_COURSE = {
       "id": "101",
       "name": "Foundations",
       "passingScore": 60,
-      "lessons": []
+      "lessons": [
+        {
+          "id": "CE-101-01",
+          "number": 1,
+          "level": "101",
+          "title": "From Prompt Engineering to Context Engineering",
+          "subtitle": "Why better wording cannot repair missing evidence",
+          "estimatedMinutes": 30,
+          "difficulty": "foundation",
+          "prerequisites": [],
+          "outcomes": [
+            "Distinguish prompt wording from the wider context-supply system.",
+            "Map at least four kinds of context affecting one decision.",
+            "Explain why a better prompt cannot compensate for missing, stale, or unauthorised context."
+          ],
+          "concepts": [
+            "context engineering",
+            "prompt engineering",
+            "context supply",
+            "accountability"
+          ],
+          "openingExample": "Northstar’s operations copilot is told ‘be a helpful logistics expert’ but receives no current shipment promise, carrier contract, or safety constraint. It produces a fluent recommendation that operations staff cannot safely use.",
+          "businessLens": "Controllers need a trustworthy exception recommendation, clear accountability, and a usable escalation path. The service problem is not merely wording; it is whether the right evidence and decision rights reach the reviewer.",
+          "technicalLens": "The model input lacks relevant records and constraints, while the system has no explicit source or permission contract. Prompt optimisation cannot establish provenance, freshness, or authorisation.",
+          "content": [
+            {
+              "heading": "The decision before the prompt",
+              "body": "<p>Start with a decision, not a model. A logistics controller must decide whether to expedite a shipment. That decision depends on the current promise, authorised contract terms, safety rules, available tools, and the person accountable for acting. A prompt is only one input to that socio-technical system.</p><p>Prompt engineering improves the wording of an instruction. Context engineering designs how the system selects, assembles, permissions, and evaluates everything supplied around that instruction.</p>"
+            },
+            {
+              "heading": "A careful working definition",
+              "body": "<p>In this course, <strong>context engineering</strong> means designing the system that supplies the right information, instructions, memory, tools, state, and constraints at the right time. The term is emerging, so treat this as a working definition rather than settled universal doctrine.</p><p>The definition includes organisational ownership, provenance, evaluation, and human accountability. A larger prompt can still be the wrong context.</p>"
+            },
+            {
+              "heading": "Change the evidence, not just the wording",
+              "body": "<p>Hold the prompt constant and add a current shipment promise, an authorised contract clause, and a safety rule. The recommendation changes because the decision evidence changed. This is a useful self-check: if only fresher or better-permissioned context changes the outcome, the wider system matters.</p><p>Business and technical reviewers should inspect the same trace: which sources were used, who may act, what was missing, and how uncertainty was handled.</p>"
+            }
+          ],
+          "workedExample": {
+            "scenario": "Northstar’s copilot recommends expediting a late shipment with only a generic expert prompt.",
+            "steps": [
+              "Keep the original prompt unchanged and record the unsupported recommendation.",
+              "Add the current customer promise and its timestamp.",
+              "Add the authorised carrier contract clause and the applicable safety constraint.",
+              "Compare the recommendation and require a controller to approve any consequential action."
+            ],
+            "result": "The recommendation changes because relevant, authorised evidence changed—not because the model became more intelligent. Missing evidence still requires abstention or escalation."
+          },
+          "exercise": {
+            "guided": [
+              "Label the supplied Northstar cards as prompt, information, memory, tool, state, or constraint."
+            ],
+            "variation": [
+              "Remove the safety rule and predict how the recommendation and reviewer risk change."
+            ],
+            "transfer": [
+              "Create a one-page context map for your selected case and mark the accountable human decision."
+            ]
+          },
+          "misconception": {
+            "claim": "Context engineering is just advanced prompt writing.",
+            "selfCheck": "Hold the prompt constant and change only source freshness or permissions. If the outcome changes, the wider context system matters."
+          },
+          "failureModes": [
+            {
+              "mode": "Prompt-only repair",
+              "signal": "Fluent answers continue despite missing evidence.",
+              "response": "Inspect the context contract and source trace before editing the prompt."
+            },
+            {
+              "mode": "Overstuffing",
+              "signal": "Critical constraints are buried in duplicated material.",
+              "response": "Reduce and prioritise context using task relevance and authority."
+            },
+            {
+              "mode": "Responsibility shift",
+              "signal": "A reviewer accepts automation without time, evidence, or authority.",
+              "response": "Name the accountable human and provide escalation and stop controls."
+            }
+          ],
+          "lab": {
+            "type": "context-map",
+            "title": "Map the context behind one decision",
+            "description": "Classify each card, identify missing evidence, and mark the human accountability point.",
+            "data": {
+              "decision": "Should Northstar expedite shipment NS-104?",
+              "cards": [
+                {
+                  "id": "promise",
+                  "label": "Current customer promise",
+                  "kind": "information",
+                  "required": true
+                },
+                {
+                  "id": "contract",
+                  "label": "Authorised carrier contract",
+                  "kind": "information",
+                  "required": true
+                },
+                {
+                  "id": "safety",
+                  "label": "Route safety constraint",
+                  "kind": "constraint",
+                  "required": true
+                },
+                {
+                  "id": "history",
+                  "label": "Previous controller notes",
+                  "kind": "memory",
+                  "required": false
+                },
+                {
+                  "id": "route",
+                  "label": "Route availability tool",
+                  "kind": "tool",
+                  "required": false
+                },
+                {
+                  "id": "prompt",
+                  "label": "Be a helpful logistics expert",
+                  "kind": "instructions",
+                  "required": true
+                }
+              ],
+              "accountableRole": "Operations controller"
+            }
+          },
+          "quiz": {
+            "passingScore": 60,
+            "sampleSize": 5,
+            "questions": [
+              {
+                "id": "CE-101-01-Q1",
+                "type": "multiple-choice",
+                "cognitiveLevel": "recall",
+                "question": "Which statement best matches this course’s working definition of context engineering?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Writing the longest possible system prompt"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Designing the system that supplies information, instructions, memory, tools, state, and constraints at the right time"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Fine-tuning a model on every document"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Removing human review from AI workflows"
+                  }
+                ],
+                "correctOptionIds": [
+                  "b"
+                ],
+                "explanation": "Context engineering concerns the whole context-supply system, including ownership and controls, not merely prompt length or model training.",
+                "difficulty": "foundation",
+                "concept": "working definition"
+              },
+              {
+                "id": "CE-101-01-Q2",
+                "type": "multi-select",
+                "cognitiveLevel": "recall",
+                "question": "Which items can form part of the context supplied for a decision? Select all that apply.",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Retrieved records"
+                  },
+                  {
+                    "id": "b",
+                    "text": "The model’s training loss value"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Tool schemas and results"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Persistent memory and operational state"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a",
+                  "c",
+                  "d"
+                ],
+                "explanation": "Records, tool interfaces/results, memory, and state can all affect a decision. A training loss value is not itself decision-time context.",
+                "difficulty": "foundation",
+                "concept": "context categories"
+              },
+              {
+                "id": "CE-101-01-Q3",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "Northstar’s copilot has a generic prompt but no current shipment promise. What is the primary defect?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "The prompt is not long enough"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Required decision evidence is missing"
+                  },
+                  {
+                    "id": "c",
+                    "text": "The model needs more parameters"
+                  },
+                  {
+                    "id": "d",
+                    "text": "The user interface needs another colour"
+                  }
+                ],
+                "correctOptionIds": [
+                  "b"
+                ],
+                "explanation": "A current promise is required evidence for this decision. Better wording cannot supply a missing operational fact.",
+                "difficulty": "foundation",
+                "concept": "missing context"
+              },
+              {
+                "id": "CE-101-01-Q4",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "A fluent recommendation is unsafe because it ignores a route safety constraint. What should the team inspect first?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "The context trace and the constraint’s availability"
+                  },
+                  {
+                    "id": "b",
+                    "text": "The font used in the answer"
+                  },
+                  {
+                    "id": "c",
+                    "text": "The number of adjectives in the prompt"
+                  },
+                  {
+                    "id": "d",
+                    "text": "The model vendor’s logo"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "The trace shows whether the safety constraint reached the model and reviewer. Fluency does not establish that required context was present.",
+                "difficulty": "foundation",
+                "concept": "context tracing"
+              },
+              {
+                "id": "CE-101-01-Q5",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "Which addition is most appropriate for Aster’s care-coordination assistant?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "The latest approved care plan and the coordinator’s permission boundary"
+                  },
+                  {
+                    "id": "b",
+                    "text": "A longer role description with no source records"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Every patient record regardless of permission"
+                  },
+                  {
+                    "id": "d",
+                    "text": "A demand to answer even when evidence is absent"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Aster needs authorised, current care context and a clear permission boundary—not unrestricted data or forced answers.",
+                "difficulty": "foundation",
+                "concept": "authorised context"
+              },
+              {
+                "id": "CE-101-01-Q6",
+                "type": "multiple-choice",
+                "cognitiveLevel": "analysis",
+                "question": "Why can prompt optimisation have limited value when context is stale or unauthorised?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Because wording cannot establish source freshness, provenance, or permission"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Because prompts never affect model output"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Because stale data is always more authoritative"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Because evaluation is unnecessary"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Prompt wording and source governance solve different problems. Optimising wording cannot prove that evidence is current or authorised.",
+                "difficulty": "foundation",
+                "concept": "prompt limits"
+              },
+              {
+                "id": "CE-101-01-Q7",
+                "type": "multiple-choice",
+                "cognitiveLevel": "failure",
+                "question": "Which failure shows the ‘larger prompt is always better’ misconception?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Duplicated documents bury the current safety rule and increase cost"
+                  },
+                  {
+                    "id": "b",
+                    "text": "A short prompt contains only the current safety rule"
+                  },
+                  {
+                    "id": "c",
+                    "text": "The system abstains when required evidence is missing"
+                  },
+                  {
+                    "id": "d",
+                    "text": "A reviewer checks the source timestamp"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "More tokens can dilute relevance, hide constraints, and increase cost and latency. Context quality is not token volume.",
+                "difficulty": "foundation",
+                "concept": "overstuffing"
+              },
+              {
+                "id": "CE-101-01-Q8",
+                "type": "multiple-choice",
+                "cognitiveLevel": "artifact",
+                "question": "A context map lists documents and tools but no accountable human or permission boundary. What is the best critique?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "The map is complete because it contains technical components"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Add the accountable role and permission boundary before using the map for design"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Remove every document from the map"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Replace the map with a longer prompt"
+                  }
+                ],
+                "correctOptionIds": [
+                  "b"
+                ],
+                "explanation": "A useful context map connects technical inputs to accountability and permitted action; component inventory alone is insufficient.",
+                "difficulty": "foundation",
+                "concept": "context map critique"
+              }
+            ]
+          },
+          "sources": [
+            {
+              "id": "F1",
+              "title": "Lewis et al., Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+              "url": "https://arxiv.org/abs/2005.11401"
+            },
+            {
+              "id": "F5",
+              "title": "Context and task evaluation literature — currency review required",
+              "url": "https://arxiv.org/html/2411.15594v3"
+            }
+          ],
+          "casePacks": [
+            "northstar",
+            "aster",
+            "meridian"
+          ]
+        },
+        {
+          "id": "CE-101-02",
+          "number": 2,
+          "level": "101",
+          "title": "What Counts as Context?",
+          "subtitle": "Instructions, evidence, memory, tools, state, and constraints",
+          "estimatedMinutes": 30,
+          "difficulty": "foundation",
+          "prerequisites": [
+            "CE-101-01"
+          ],
+          "outcomes": [
+            "Classify instructions, requests, retrieved information, history, memory, tool schemas/results, state, and constraints.",
+            "Distinguish context from model weights and the tool implementation itself.",
+            "Identify context that is absent but necessary for a task."
+          ],
+          "concepts": [
+            "context inventory",
+            "tool schema",
+            "memory",
+            "operational state",
+            "model weights"
+          ],
+          "openingExample": "Aster’s assistant receives a patient message, but the decision also depends on the latest approved care plan, appointment capacity, organisational policy, prior conversation, and the coordinator’s permission to act.",
+          "businessLens": "Staff need to know which information may influence a recommendation and who is responsible for it. An inventory makes hidden inputs and missing evidence visible.",
+          "technicalLens": "Each item can enter the model input, alter retrieved state, or expose a tool capability. Training weights and the tool’s implementation are related system components but are not the same thing as decision-time context.",
+          "content": [
+            {
+              "heading": "Context is more than documents",
+              "body": "<p>Instructions and the user request shape the task. Retrieved records supply evidence. Conversation history and persistent memory supply prior interactions. Tool schemas describe available actions, while tool results report outcomes. Operational state can come from an external system of record. Constraints limit what is permitted or safe.</p><p>These categories overlap in practice, but naming them helps teams find omissions and assign owners.</p>"
+            },
+            {
+              "heading": "Context is not the whole system",
+              "body": "<p>Model weights are learned parameters, not a document inserted into the current context. A tool implementation executes an action; its schema and result can become context. Fine-tuning may change model behaviour, but it does not automatically provide current records, permissions, or provenance.</p><p>Ask whether an item can change the model input, available action, or stored state at decision time. Then ask whether it is instead a weight, executable component, or external system.</p>"
+            },
+            {
+              "heading": "Inventory the absent as well as the present",
+              "body": "<p>A context inventory records source, owner, format, freshness, permission, provenance, and decision-time role. It also records required items that are absent. Aster may have a patient message but lack the approved care plan needed to interpret it safely.</p><p>The inventory is a design artifact, not a claim that every item should be inserted into every prompt. Selection and minimisation happen later.</p>"
+            }
+          ],
+          "workedExample": {
+            "scenario": "A tool returns ‘route available’ for Northstar, and the team treats only the returned sentence as context.",
+            "steps": [
+              "Record the tool schema that exposed the route action and its permission scope.",
+              "Record the tool result, observation timestamp, and execution status separately.",
+              "Add the external route-state owner and the safety constraint needed to interpret availability.",
+              "Mark any missing item as an explicit gap rather than silently ignoring it."
+            ],
+            "result": "The inventory now distinguishes action capability, reported outcome, operational state, and constraints. Treating only documents as context would omit all four."
+          },
+          "exercise": {
+            "guided": [
+              "Sort twelve Aster cards into context categories and non-context items."
+            ],
+            "variation": [
+              "Classify an ambiguous tool result and a remembered preference, then mark their trust and freshness."
+            ],
+            "transfer": [
+              "Produce a context inventory with source, owner, format, permission, and decision-time role for your case."
+            ]
+          },
+          "misconception": {
+            "claim": "Context is only text placed in the prompt.",
+            "selfCheck": "Ask whether an item can change model input, available actions, or stored state at decision time; separately identify weights and executable systems."
+          },
+          "failureModes": [
+            {
+              "mode": "Omitted constraint",
+              "signal": "A recommendation ignores a required safety or policy rule.",
+              "response": "Add the constraint to the inventory and require it before action."
+            },
+            {
+              "mode": "Untrusted tool output",
+              "signal": "A tool result is treated as instruction or unquestionable fact.",
+              "response": "Label trust, validate structure and provenance, and constrain downstream action."
+            },
+            {
+              "mode": "Hidden state",
+              "signal": "Behaviour changes without an explainable input or owner.",
+              "response": "Expose state transitions, ownership, and audit records."
+            }
+          ],
+          "lab": {
+            "type": "context-map",
+            "title": "Build a context inventory",
+            "description": "Classify items, distinguish context from system components, and mark required gaps.",
+            "data": {
+              "items": [
+                {
+                  "id": "message",
+                  "label": "Patient message",
+                  "category": "request",
+                  "present": true
+                },
+                {
+                  "id": "plan",
+                  "label": "Latest approved care plan",
+                  "category": "retrieved information",
+                  "present": false,
+                  "required": true
+                },
+                {
+                  "id": "capacity",
+                  "label": "Appointment capacity",
+                  "category": "operational state",
+                  "present": true
+                },
+                {
+                  "id": "policy",
+                  "label": "Coordination policy",
+                  "category": "constraint",
+                  "present": true
+                },
+                {
+                  "id": "history",
+                  "label": "Prior conversation",
+                  "category": "history",
+                  "present": true
+                },
+                {
+                  "id": "preference",
+                  "label": "Remembered preference",
+                  "category": "memory",
+                  "present": true
+                },
+                {
+                  "id": "schema",
+                  "label": "Scheduling tool schema",
+                  "category": "tool schema",
+                  "present": true
+                },
+                {
+                  "id": "weights",
+                  "label": "Model training weights",
+                  "category": "model component",
+                  "present": true,
+                  "context": false
+                }
+              ]
+            }
+          },
+          "quiz": {
+            "passingScore": 60,
+            "sampleSize": 5,
+            "questions": [
+              {
+                "id": "CE-101-02-Q1",
+                "type": "multi-select",
+                "cognitiveLevel": "recall",
+                "question": "Which are recognised context categories in this lesson? Select all that apply.",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Retrieved information"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Persistent memory"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Tool schemas and results"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Operational state and constraints"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a",
+                  "b",
+                  "c",
+                  "d"
+                ],
+                "explanation": "All four are context categories. The full set also includes instructions, requests, and conversation history.",
+                "difficulty": "foundation",
+                "concept": "context categories"
+              },
+              {
+                "id": "CE-101-02-Q2",
+                "type": "multiple-choice",
+                "cognitiveLevel": "recall",
+                "question": "How does a tool schema differ from a tool result?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "A schema describes an available action; a result reports an outcome"
+                  },
+                  {
+                    "id": "b",
+                    "text": "A schema is always model weights; a result is always a prompt"
+                  },
+                  {
+                    "id": "c",
+                    "text": "They are identical in every system"
+                  },
+                  {
+                    "id": "d",
+                    "text": "A result describes permissions; a schema reports execution"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "The schema describes capability and input shape; the result reports what happened, with its own trust and freshness properties.",
+                "difficulty": "foundation",
+                "concept": "tool context"
+              },
+              {
+                "id": "CE-101-02-Q3",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "Aster has a patient message but no approved care plan. How should the inventory record the plan?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "As a required context gap"
+                  },
+                  {
+                    "id": "b",
+                    "text": "As irrelevant because a message exists"
+                  },
+                  {
+                    "id": "c",
+                    "text": "As a model weight"
+                  },
+                  {
+                    "id": "d",
+                    "text": "As a tool implementation"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Required but absent evidence must be visible as a gap so the system can abstain or escalate rather than guess.",
+                "difficulty": "foundation",
+                "concept": "context gaps"
+              },
+              {
+                "id": "CE-101-02-Q4",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "Which item is least appropriately classified as decision-time context?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "A remembered user preference"
+                  },
+                  {
+                    "id": "b",
+                    "text": "A tool result timestamp"
+                  },
+                  {
+                    "id": "c",
+                    "text": "The model’s trained parameter values"
+                  },
+                  {
+                    "id": "d",
+                    "text": "An external inventory state"
+                  }
+                ],
+                "correctOptionIds": [
+                  "c"
+                ],
+                "explanation": "Trained parameters are model weights, not an item supplied as context for this decision, although they influence behaviour.",
+                "difficulty": "foundation",
+                "concept": "context versus weights"
+              },
+              {
+                "id": "CE-101-02-Q5",
+                "type": "ordering",
+                "cognitiveLevel": "application",
+                "question": "Order the steps for building a useful context inventory.",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Identify the decision and required evidence"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Classify present items and their decision-time roles"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Record owners, permissions, freshness, and provenance"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Mark required gaps and escalation behavior"
+                  }
+                ],
+                "correctOrder": [
+                  "a",
+                  "b",
+                  "c",
+                  "d"
+                ],
+                "explanation": "Start with the decision, classify what exists, govern its properties, then make gaps and absence behavior explicit.",
+                "difficulty": "foundation",
+                "concept": "inventory method"
+              },
+              {
+                "id": "CE-101-02-Q6",
+                "type": "multiple-choice",
+                "cognitiveLevel": "analysis",
+                "question": "Why should state be included in context analysis even when it is not pasted into the prompt?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Because external state can determine which action or answer is valid"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Because every external field must always be inserted"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Because state is a type of model weight"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Because state removes the need for permissions"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "State can alter the valid decision and may be read through tools or retrieval. Inclusion in analysis does not mean indiscriminate insertion.",
+                "difficulty": "foundation",
+                "concept": "operational state"
+              },
+              {
+                "id": "CE-101-02-Q7",
+                "type": "multiple-choice",
+                "cognitiveLevel": "failure",
+                "question": "Which is a hidden-state failure?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Behaviour changes after an unlogged memory write with no owner or audit record"
+                  },
+                  {
+                    "id": "b",
+                    "text": "A memory correction appears in the audit log"
+                  },
+                  {
+                    "id": "c",
+                    "text": "A required source gap triggers escalation"
+                  },
+                  {
+                    "id": "d",
+                    "text": "A tool schema is versioned"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Unlogged state changes make behaviour difficult to explain and audit. State transitions need ownership and records.",
+                "difficulty": "foundation",
+                "concept": "hidden state"
+              },
+              {
+                "id": "CE-101-02-Q8",
+                "type": "multiple-choice",
+                "cognitiveLevel": "artifact",
+                "question": "An inventory lists only documents and omits tool schemas, memory, permissions, and required gaps. What is the best revision?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Add those categories and mark each item’s owner and decision-time role"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Delete the inventory because documents are sufficient"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Insert every external field into the prompt"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Rename documents as context and stop analysis"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "A complete inventory covers relevant categories, ownership, permissions, and gaps without requiring every item to be inserted.",
+                "difficulty": "foundation",
+                "concept": "inventory critique"
+              }
+            ]
+          },
+          "sources": [
+            {
+              "id": "F1",
+              "title": "Lewis et al., Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+              "url": "https://arxiv.org/abs/2005.11401"
+            },
+            {
+              "id": "F6",
+              "title": "Wu et al., From Human Memory to AI Memory",
+              "url": "https://arxiv.org/html/2504.15965v1"
+            }
+          ],
+          "casePacks": [
+            "northstar",
+            "aster",
+            "meridian"
+          ]
+        },
+        {
+          "id": "CE-101-03",
+          "number": 3,
+          "level": "101",
+          "title": "Context as a Socio-Technical System",
+          "subtitle": "People, incentives, workflows, and technology together",
+          "estimatedMinutes": 35,
+          "difficulty": "foundation",
+          "prerequisites": [
+            "CE-101-02"
+          ],
+          "outcomes": [
+            "Map people, incentives, workflows, artifacts, and technical components around a context decision.",
+            "Identify a named human accountability point.",
+            "Explain how an organisational incentive can defeat a technically sound pipeline."
+          ],
+          "concepts": [
+            "socio-technical system",
+            "incentives",
+            "human accountability",
+            "workflow",
+            "feedback"
+          ],
+          "openingExample": "Meridian’s retrieval system finds the correct policy, but agents are rewarded only for resolution speed and routinely accept plausible drafts without checking evidence.",
+          "businessLens": "Incentives, workload, trust, and escalation determine whether context is used well. A technically correct retrieval result can still produce an unsafe service outcome.",
+          "technicalLens": "Retrieval and generation are components in a larger feedback system. Metrics, review interfaces, permissions, and escalation paths influence how technical outputs become actions.",
+          "content": [
+            {
+              "heading": "The pipeline does not end at generation",
+              "body": "<p>A context system includes the people who supply and interpret information, the workflows they follow, the incentives they face, and the technical components that assemble evidence. The final answer is an intermediate artifact, not necessarily the service outcome.</p><p>Map the path from source to recommendation to human action. Include who can stop the process and what evidence they actually see.</p>"
+            },
+            {
+              "heading": "Incentives are context too",
+              "body": "<p>Meridian’s speed reward encourages agents to accept plausible drafts. Improving rank quality does not create review time or authority. Changing the workflow, measure, and escalation route may reduce unsafe acceptance more effectively than another retrieval tweak.</p><p>This does not make technical quality irrelevant. It means technical and organisational interventions must be compared against the same failure mechanism.</p>"
+            },
+            {
+              "heading": "Accountability needs capacity and evidence",
+              "body": "<p>A named human is not accountable merely because their name appears in a diagram. They need time, information, authority, and an escalation route. Review workload and automation bias are part of the system design.</p><p>Business learners can map incentives and decision rights; technical learners can map interfaces, logs, and controls. Both should explain the same expected behaviour.</p>"
+            }
+          ],
+          "workedExample": {
+            "scenario": "Meridian retrieves the correct policy, but agents under a speed target accept drafts without opening the evidence.",
+            "steps": [
+              "Trace policy retrieval, draft generation, reviewer action, and the speed metric.",
+              "Identify the incentive that rewards acceptance without verification.",
+              "Add an evidence-completeness check and a named review owner with adequate capacity.",
+              "Measure verified resolutions and rework alongside speed."
+            ],
+            "result": "The intervention changes both workflow and incentive. Better retrieval alone would leave the acceptance behavior intact."
+          },
+          "exercise": {
+            "guided": [
+              "Draw a stakeholder–context–action map for Meridian."
+            ],
+            "variation": [
+              "Introduce a speed-only incentive and predict where the map’s behavior changes."
+            ],
+            "transfer": [
+              "Add affected parties, power differences, feedback loops, and an accountable owner to your selected-case map."
+            ]
+          },
+          "misconception": {
+            "claim": "A better pipeline solves an organisational problem.",
+            "selfCheck": "Name the person who can stop the process, the incentive acting on them, and the evidence they actually see."
+          },
+          "failureModes": [
+            {
+              "mode": "Shadow process",
+              "signal": "Staff bypass the approved workflow to meet targets.",
+              "response": "Treat workarounds as feedback and redesign incentives and workflow together."
+            },
+            {
+              "mode": "Automation overtrust",
+              "signal": "Reviewers accept plausible output without evidence.",
+              "response": "Provide source visibility, review capacity, and escalation authority."
+            },
+            {
+              "mode": "Responsibility gap",
+              "signal": "No one can stop or own a harmful action.",
+              "response": "Assign a named accountable role and test the stop path."
+            }
+          ],
+          "lab": {
+            "type": "context-map",
+            "title": "Map incentives around context use",
+            "description": "Connect stakeholders, evidence, actions, metrics, and the person able to stop harm.",
+            "data": {
+              "stakeholders": [
+                {
+                  "id": "agent",
+                  "role": "Service agent",
+                  "incentive": "Resolve quickly",
+                  "evidenceSeen": "Draft only"
+                },
+                {
+                  "id": "policy",
+                  "role": "Policy owner",
+                  "incentive": "Correct consistent policy",
+                  "evidenceSeen": "Approved policy versions"
+                },
+                {
+                  "id": "reviewer",
+                  "role": "Quality reviewer",
+                  "incentive": "Prevent rework and harm",
+                  "evidenceSeen": "Draft plus sources"
+                },
+                {
+                  "id": "customer",
+                  "role": "Business customer",
+                  "incentive": "Fast fair resolution",
+                  "evidenceSeen": "Response and explanation"
+                }
+              ],
+              "stopRole": "Quality reviewer",
+              "metric": "Verified resolutions, not raw closure speed"
+            }
+          },
+          "quiz": {
+            "passingScore": 60,
+            "sampleSize": 5,
+            "questions": [
+              {
+                "id": "CE-101-03-Q1",
+                "type": "multiple-choice",
+                "cognitiveLevel": "recall",
+                "question": "What does ‘socio-technical system’ emphasise in this lesson?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "People, incentives, workflows, artifacts, and technology interact"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Only software components matter"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Only organisational charts matter"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Model output is always the final service outcome"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Socio-technical analysis connects human and technical elements rather than treating either in isolation.",
+                "difficulty": "foundation",
+                "concept": "socio-technical systems"
+              },
+              {
+                "id": "CE-101-03-Q2",
+                "type": "multi-select",
+                "cognitiveLevel": "recall",
+                "question": "What does meaningful human accountability require? Select all that apply.",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "A named responsible role"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Time and evidence to review"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Authority and an escalation route"
+                  },
+                  {
+                    "id": "d",
+                    "text": "A name in a diagram with no ability to act"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a",
+                  "b",
+                  "c"
+                ],
+                "explanation": "Accountability requires capacity, information, and authority. A name without the ability to act is not meaningful oversight.",
+                "difficulty": "foundation",
+                "concept": "human accountability"
+              },
+              {
+                "id": "CE-101-03-Q3",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "Meridian retrieves the correct policy but rewards only closure speed. What is the most likely system outcome?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Agents may accept plausible drafts without verification"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Retrieval accuracy guarantees safe action"
+                  },
+                  {
+                    "id": "c",
+                    "text": "The policy owner becomes unnecessary"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Review time automatically increases"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "The incentive shapes reviewer behavior even when the technical retrieval result is correct.",
+                "difficulty": "foundation",
+                "concept": "incentive effects"
+              },
+              {
+                "id": "CE-101-03-Q4",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "Which intervention best addresses both the technical and organisational parts of Meridian’s failure?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Evidence-completeness checks plus review capacity and balanced metrics"
+                  },
+                  {
+                    "id": "b",
+                    "text": "A larger prompt with no workflow change"
+                  },
+                  {
+                    "id": "c",
+                    "text": "More retrieval results with the same speed-only reward"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Removing the policy owner"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "The combined intervention addresses evidence visibility and the incentive/capacity problem rather than only one layer.",
+                "difficulty": "foundation",
+                "concept": "combined intervention"
+              },
+              {
+                "id": "CE-101-03-Q5",
+                "type": "ordering",
+                "cognitiveLevel": "application",
+                "question": "Order the socio-technical failure chain.",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Correct policy is retrieved"
+                  },
+                  {
+                    "id": "b",
+                    "text": "A plausible draft is generated"
+                  },
+                  {
+                    "id": "c",
+                    "text": "A speed incentive discourages source review"
+                  },
+                  {
+                    "id": "d",
+                    "text": "An unsupported action reaches the customer"
+                  }
+                ],
+                "correctOrder": [
+                  "a",
+                  "b",
+                  "c",
+                  "d"
+                ],
+                "explanation": "Technical success can coexist with organisational failure. The incentive turns a plausible draft into an unsupported action.",
+                "difficulty": "foundation",
+                "concept": "failure chain"
+              },
+              {
+                "id": "CE-101-03-Q6",
+                "type": "multiple-choice",
+                "cognitiveLevel": "analysis",
+                "question": "Why can improving retrieval rank fail to improve the service outcome?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Because reviewers may lack time, evidence, authority, or incentives to use it well"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Because rank never affects output"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Because organisational incentives are always irrelevant"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Because service outcomes do not involve people"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Technical quality is necessary in many systems but insufficient when human workflow and incentives prevent its effective use.",
+                "difficulty": "foundation",
+                "concept": "technical-organisational gap"
+              },
+              {
+                "id": "CE-101-03-Q7",
+                "type": "multiple-choice",
+                "cognitiveLevel": "failure",
+                "question": "Which signal indicates a responsibility gap?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "No role has authority to stop a harmful action"
+                  },
+                  {
+                    "id": "b",
+                    "text": "A reviewer successfully escalates a suspicious draft"
+                  },
+                  {
+                    "id": "c",
+                    "text": "A policy owner approves a new version"
+                  },
+                  {
+                    "id": "d",
+                    "text": "A trace identifies the source version"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "If nobody can stop or own the action, accountability is structurally incomplete regardless of how many names appear in a chart.",
+                "difficulty": "foundation",
+                "concept": "responsibility gaps"
+              },
+              {
+                "id": "CE-101-03-Q8",
+                "type": "multiple-choice",
+                "cognitiveLevel": "artifact",
+                "question": "A stakeholder map lists roles but no incentives, evidence seen, or stop authority. What is the best critique?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Add those dimensions so the map explains behavior rather than only reporting titles"
+                  },
+                  {
+                    "id": "b",
+                    "text": "The map is sufficient because every role is named"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Remove the customers from the map"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Replace the map with a model architecture diagram only"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Behavior depends on incentives, information, and authority. A role list alone cannot reveal those mechanisms.",
+                "difficulty": "foundation",
+                "concept": "stakeholder map critique"
+              }
+            ]
+          },
+          "sources": [
+            {
+              "id": "F4",
+              "title": "NIST AI Risk Management Framework: Generative AI Profile",
+              "url": "https://doi.org/10.6028/NIST.AI.600-1"
+            },
+            {
+              "id": "F5",
+              "title": "Gu et al., A Survey on LLM-as-a-Judge",
+              "url": "https://arxiv.org/html/2411.15594v3"
+            }
+          ],
+          "casePacks": [
+            "northstar",
+            "aster",
+            "meridian"
+          ]
+        },
+        {
+          "id": "CE-101-04",
+          "number": 4,
+          "level": "101",
+          "title": "Task and Context Contracts",
+          "subtitle": "Specify the decision, evidence, permissions, and absence behavior",
+          "estimatedMinutes": 35,
+          "difficulty": "foundation",
+          "prerequisites": [
+            "CE-101-03"
+          ],
+          "outcomes": [
+            "Write a task contract covering user, decision, permitted action, success, and human approval.",
+            "Write a context contract covering required sources, quality, permissions, provenance, and absence behavior.",
+            "Test a contract against missing or unauthorised input."
+          ],
+          "concepts": [
+            "task contract",
+            "context contract",
+            "absence behavior",
+            "abstention",
+            "human approval"
+          ],
+          "openingExample": "Northstar wants ‘delivery recommendations’, but a safe task contract must say whether the copilot recommends, merely drafts, or executes—and which safety-sensitive decisions remain with a controller.",
+          "businessLens": "A contract aligns service purpose, authority, and acceptance criteria. It tells reviewers what the system may do and what must happen when evidence is unavailable.",
+          "technicalLens": "The contract becomes an implementable specification for source selection, validation, fallback, logging, and approval. A schema alone cannot express decision rights or absence behavior.",
+          "content": [
+            {
+              "heading": "Two connected contracts",
+              "body": "<p>The <strong>task contract</strong> defines the intended user, decision, permitted action, success criteria, and human approval boundary. The <strong>context contract</strong> defines required and optional sources, quality rules, permissions, provenance, and what happens when inputs are missing, stale, conflicting, or unauthorised.</p><p>They must agree. A technically valid answer to the wrong task is still a failed design.</p>"
+            },
+            {
+              "heading": "Absence is a designed outcome",
+              "body": "<p>If a required safety constraint is unavailable, the contract can require abstention and escalation rather than a best guess. Other tasks may permit a clearly labelled partial answer. The appropriate behavior depends on risk and task purpose, not on a universal rule that every system must always answer.</p><p>Record who decides, what evidence is required, and which actions remain prohibited during degraded operation.</p>"
+            },
+            {
+              "heading": "Test the boundaries",
+              "body": "<p>Remove a required source, revoke a permission, introduce conflicting versions, and make a source stale. The contract should produce a predictable result: use, qualify, abstain, escalate, or stop.</p><p>Business and technical reviewers can then test the same scenarios with different artifacts: a service canvas or a data contract and traced tests.</p>"
+            }
+          ],
+          "workedExample": {
+            "scenario": "Northstar’s copilot may recommend exception actions, but route safety approval remains with a controller.",
+            "steps": [
+              "Set the permitted action to ‘draft a recommendation’; prohibit autonomous route changes.",
+              "Require the current promise, authorised contract, and safety constraint with timestamps and owners.",
+              "Specify that missing safety context suppresses the recommendation and routes to a controller.",
+              "Test source removal and permission revocation against that rule."
+            ],
+            "result": "The system has a bounded action and a deterministic absence path. A fluent best guess can no longer silently cross the task boundary."
+          },
+          "exercise": {
+            "guided": [
+              "Complete a two-part task/context contract for a Northstar exception recommendation."
+            ],
+            "variation": [
+              "Make a required source unavailable and specify the fallback and accountable owner."
+            ],
+            "transfer": [
+              "Write and review a task/context contract for your selected case with a business or technical partner."
+            ]
+          },
+          "misconception": {
+            "claim": "A contract is just a data schema.",
+            "selfCheck": "Can a reviewer determine what happens when evidence is missing, conflicting, stale, or unauthorised, and who may act?"
+          },
+          "failureModes": [
+            {
+              "mode": "Scope creep",
+              "signal": "The system moves from drafting to executing without approval.",
+              "response": "Restore the permitted-action boundary and test it."
+            },
+            {
+              "mode": "Silent fallback",
+              "signal": "Missing evidence produces an unlabelled best guess.",
+              "response": "Require explicit absence behavior and user-visible status."
+            },
+            {
+              "mode": "Unowned field",
+              "signal": "No role can approve a contract requirement or exception.",
+              "response": "Assign an owner and review date to every critical field."
+            }
+          ],
+          "lab": {
+            "type": "contract-builder",
+            "title": "Build and stress a context contract",
+            "description": "Set the task boundary, required evidence, permissions, and absence behavior, then remove a source.",
+            "data": {
+              "task": {
+                "user": "Operations controller",
+                "decision": "Expedite shipment NS-104",
+                "permittedAction": "Draft recommendation",
+                "prohibitedAction": "Autonomous route change",
+                "approver": "Operations controller"
+              },
+              "requiredSources": [
+                {
+                  "id": "promise",
+                  "name": "Current customer promise",
+                  "owner": "Customer service",
+                  "permission": "shipment:read"
+                },
+                {
+                  "id": "contract",
+                  "name": "Authorised carrier contract",
+                  "owner": "Legal operations",
+                  "permission": "contract:read"
+                },
+                {
+                  "id": "safety",
+                  "name": "Route safety constraint",
+                  "owner": "Safety office",
+                  "permission": "safety:read"
+                }
+              ],
+              "absenceRule": "Suppress recommendation and escalate to the operations controller",
+              "stressScenario": "Remove the safety source"
+            }
+          },
+          "quiz": {
+            "passingScore": 60,
+            "sampleSize": 5,
+            "questions": [
+              {
+                "id": "CE-101-04-Q1",
+                "type": "multi-select",
+                "cognitiveLevel": "recall",
+                "question": "Which elements belong in a task contract? Select all that apply.",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Intended user and decision"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Permitted action and success criteria"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Human approval boundary"
+                  },
+                  {
+                    "id": "d",
+                    "text": "A requirement to answer regardless of evidence"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a",
+                  "b",
+                  "c"
+                ],
+                "explanation": "Task contracts define purpose, action, success, and approval. They do not require answering when evidence is inadequate.",
+                "difficulty": "foundation",
+                "concept": "task contract"
+              },
+              {
+                "id": "CE-101-04-Q2",
+                "type": "multi-select",
+                "cognitiveLevel": "recall",
+                "question": "Which elements belong in a context contract? Select all that apply.",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Required sources and quality rules"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Permissions and provenance"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Behavior for missing or conflicting input"
+                  },
+                  {
+                    "id": "d",
+                    "text": "A guarantee that every source is always current"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a",
+                  "b",
+                  "c"
+                ],
+                "explanation": "Context contracts govern sources and their properties, including absence behavior. They cannot guarantee freshness by declaration.",
+                "difficulty": "foundation",
+                "concept": "context contract"
+              },
+              {
+                "id": "CE-101-04-Q3",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "Which task boundary is appropriate for Northstar’s safety-sensitive copilot?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Draft recommendations while a controller approves route changes"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Autonomously execute every recommendation"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Allow execution whenever the answer is fluent"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Remove the controller from the contract"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "The permitted action and human approval boundary must reflect the consequence and reversibility of the decision.",
+                "difficulty": "foundation",
+                "concept": "permitted action"
+              },
+              {
+                "id": "CE-101-04-Q4",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "A required safety source is unavailable. What should the contract require?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Suppress the recommendation and escalate according to the absence rule"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Invent a plausible safety rule"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Hide the missing source from the reviewer"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Execute the action anyway"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Required safety evidence cannot be replaced by a best guess. The contract should make degradation explicit and safe.",
+                "difficulty": "foundation",
+                "concept": "absence behavior"
+              },
+              {
+                "id": "CE-101-04-Q5",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "Which approval boundary fits Aster’s assistant?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Draft next actions for an authorised coordinator to review"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Send all care actions without review"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Expose the full care plan to any user"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Let the model approve its own output"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Aster’s assistant supports coordination while authorised humans retain care decisions and sensitive-context access.",
+                "difficulty": "foundation",
+                "concept": "approval boundary"
+              },
+              {
+                "id": "CE-101-04-Q6",
+                "type": "multiple-choice",
+                "cognitiveLevel": "analysis",
+                "question": "When is abstention preferable to a best-effort answer?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "When missing evidence could make the answer misleading or harmful and the contract requires it"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Whenever an answer would be useful in any context"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Only when the model is small"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Never; every task requires an answer"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Abstention is a risk- and task-dependent design choice, especially important when missing evidence would create false confidence.",
+                "difficulty": "foundation",
+                "concept": "abstention"
+              },
+              {
+                "id": "CE-101-04-Q7",
+                "type": "multiple-choice",
+                "cognitiveLevel": "failure",
+                "question": "Which is a silent-fallback defect?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "A missing source triggers an unlabelled best guess presented as complete"
+                  },
+                  {
+                    "id": "b",
+                    "text": "A missing source triggers a visible escalation"
+                  },
+                  {
+                    "id": "c",
+                    "text": "A contract names the absence owner"
+                  },
+                  {
+                    "id": "d",
+                    "text": "A degraded answer displays its limitations"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Silent fallback hides degraded evidence and can create false confidence. Absence behavior must be explicit.",
+                "difficulty": "foundation",
+                "concept": "silent fallback"
+              },
+              {
+                "id": "CE-101-04-Q8",
+                "type": "constructed-response",
+                "cognitiveLevel": "artifact",
+                "question": "Write an absence rule for a copilot that loses its required safety source. Include the system behavior, user-visible status, and accountable owner.",
+                "modelAnswer": "Suppress the recommendation, display ‘safety context unavailable; controller review required’, log the missing source and timestamp, and route the decision to the named operations controller. Do not execute or present a best guess as complete.",
+                "rubric": [
+                  {
+                    "criterion": "Specifies a safe system action such as suppress or abstain",
+                    "points": 1
+                  },
+                  {
+                    "criterion": "Specifies a clear user-visible degraded status",
+                    "points": 1
+                  },
+                  {
+                    "criterion": "Names an accountable human owner or escalation route",
+                    "points": 1
+                  },
+                  {
+                    "criterion": "Prohibits presenting a best guess as complete",
+                    "points": 1
+                  }
+                ],
+                "explanation": "A complete absence rule covers behavior, visibility, ownership, and the prohibition on silent guessing. This item is formative and self-assessed against the model rubric.",
+                "difficulty": "foundation",
+                "concept": "absence rule artifact"
+              }
+            ]
+          },
+          "sources": [
+            {
+              "id": "F4",
+              "title": "NIST AI Risk Management Framework: Generative AI Profile",
+              "url": "https://doi.org/10.6028/NIST.AI.600-1"
+            },
+            {
+              "id": "F5",
+              "title": "Gu et al., A Survey on LLM-as-a-Judge",
+              "url": "https://arxiv.org/html/2411.15594v3"
+            }
+          ],
+          "casePacks": [
+            "northstar",
+            "aster",
+            "meridian"
+          ]
+        },
+        {
+          "id": "CE-101-05",
+          "number": 5,
+          "level": "101",
+          "title": "Context Quality: Relevance, Authority, Freshness, and Provenance",
+          "subtitle": "Why the newest source is not always the governing source",
+          "estimatedMinutes": 35,
+          "difficulty": "foundation",
+          "prerequisites": [
+            "CE-101-04"
+          ],
+          "outcomes": [
+            "Assess relevance, authority, freshness, and provenance independently.",
+            "Resolve a sourced conflict using task rules rather than recency alone.",
+            "Record provenance and uncertainty in a context-quality register."
+          ],
+          "concepts": [
+            "relevance",
+            "authority",
+            "freshness",
+            "provenance",
+            "source conflict"
+          ],
+          "openingExample": "Aster has an older approved care plan and a newer unsigned patient message. The newer message is relevant, but it does not automatically have the authority to replace the plan.",
+          "businessLens": "Staff need to know which source governs, what is merely informative, and when to escalate a conflict. Recency alone can hide an authority or consent problem.",
+          "technicalLens": "Metadata and selection rules must preserve authority, effective time, relevance, and chain of custody through retrieval and assembly.",
+          "content": [
+            {
+              "heading": "Four independent quality dimensions",
+              "body": "<p><strong>Relevance</strong> concerns usefulness to this task. <strong>Authority</strong> concerns whether the source may govern this decision. <strong>Freshness</strong> concerns whether it is current enough for that purpose. <strong>Provenance</strong> concerns where it came from and how it has been handled.</p><p>A source can score well on one dimension and poorly on another. A recent anonymous message may be fresh but lack authority; an old approved standard may remain authoritative but be stale for a volatile operational fact.</p>"
+            },
+            {
+              "heading": "Resolve conflicts with task rules",
+              "body": "<p>Aster’s approved plan may govern the current care pathway while a newer patient message supplies a signal that requires review. Selecting only by timestamp would confuse freshness with authority and could change coordination incorrectly.</p><p>Record the conflict, governing rule, uncertainty, and escalation owner. Do not silently merge contradictory sources into a false consensus.</p>"
+            },
+            {
+              "heading": "Preserve the chain of custody",
+              "body": "<p>Provenance includes origin, author or system, version, effective time, transformations, and permission history. Chunking, retrieval, caching, and memory writes can all weaken that chain if metadata is dropped.</p><p>A quality register makes these properties inspectable and gives reviewers a reason to trust—or challenge—the selected context.</p>"
+            }
+          ],
+          "workedExample": {
+            "scenario": "Aster must interpret a newer unsigned patient message against an older approved care plan.",
+            "steps": [
+              "Assess the message’s relevance and freshness independently of its authority.",
+              "Identify the approved plan as the governing source for the current pathway.",
+              "Treat the message as new information requiring authorised review, not an automatic replacement.",
+              "Record the conflict, provenance, uncertainty, and escalation owner."
+            ],
+            "result": "The selection rule preserves both new information and governing authority instead of allowing recency alone to decide."
+          },
+          "exercise": {
+            "guided": [
+              "Score four source cards independently on relevance, authority, freshness, and provenance."
+            ],
+            "variation": [
+              "Introduce a freshness–authority conflict and a provenance gap, then choose an escalation path."
+            ],
+            "transfer": [
+              "Build a quality register for five selected-case sources, including conflict and escalation rules."
+            ]
+          },
+          "misconception": {
+            "claim": "The newest and most plausible source is always best.",
+            "selfCheck": "State the source’s authority, effective time, relevance to this task, and chain of custody before selecting it."
+          },
+          "failureModes": [
+            {
+              "mode": "Stale operational data",
+              "signal": "A current decision uses an expired inventory or policy snapshot.",
+              "response": "Check effective time and task-specific freshness thresholds."
+            },
+            {
+              "mode": "Authority laundering",
+              "signal": "Untrusted content looks official and overrides governing sources.",
+              "response": "Verify origin, approval, and permission before selection."
+            },
+            {
+              "mode": "Lost provenance",
+              "signal": "A chunk or memory item cannot be traced to its source and transformations.",
+              "response": "Preserve source IDs, versions, and processing history through assembly."
+            }
+          ],
+          "lab": {
+            "type": "quality-register",
+            "title": "Resolve a source-quality conflict",
+            "description": "Score each dimension independently, choose a governing rule, and record uncertainty and escalation.",
+            "data": {
+              "sources": [
+                {
+                  "id": "plan",
+                  "name": "Approved care plan v3",
+                  "relevance": "high",
+                  "authority": "governing",
+                  "freshness": "2024-01-01",
+                  "provenance": "Approved by care governance"
+                },
+                {
+                  "id": "message",
+                  "name": "Unsigned patient update",
+                  "relevance": "high",
+                  "authority": "informative only",
+                  "freshness": "2026-12-27",
+                  "provenance": "Patient portal; identity verified but content unsigned"
+                },
+                {
+                  "id": "wiki",
+                  "name": "Unowned wiki note",
+                  "relevance": "medium",
+                  "authority": "unknown",
+                  "freshness": "2026-12-26",
+                  "provenance": "Unknown author and edit history"
+                }
+              ],
+              "conflict": "The patient update appears to contradict the approved plan.",
+              "rule": "Approved plan governs; route the new message for authorised review"
+            }
+          },
+          "quiz": {
+            "passingScore": 60,
+            "sampleSize": 5,
+            "questions": [
+              {
+                "id": "CE-101-05-Q1",
+                "type": "multi-select",
+                "cognitiveLevel": "recall",
+                "question": "Which dimensions must be assessed independently for context quality? Select all that apply.",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Relevance"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Authority"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Freshness"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Provenance"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a",
+                  "b",
+                  "c",
+                  "d"
+                ],
+                "explanation": "All four dimensions are distinct. Strong performance on one does not prove strong performance on the others.",
+                "difficulty": "foundation",
+                "concept": "quality dimensions"
+              },
+              {
+                "id": "CE-101-05-Q2",
+                "type": "multiple-choice",
+                "cognitiveLevel": "recall",
+                "question": "What is the difference between authority and freshness?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Authority concerns the right to govern; freshness concerns currency for the task"
+                  },
+                  {
+                    "id": "b",
+                    "text": "They are identical"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Authority means newest; freshness means most plausible"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Freshness concerns authorship; authority concerns timestamps only"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "A source may be current without being authorised, or authoritative without being current enough for a volatile fact.",
+                "difficulty": "foundation",
+                "concept": "authority versus freshness"
+              },
+              {
+                "id": "CE-101-05-Q3",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "How should Aster treat the older approved plan and newer unsigned message?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Use the plan as governing context and route the message for authorised review"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Automatically replace the plan because the message is newer"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Ignore the message because it is unsigned"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Merge both without recording the conflict"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "The message can be relevant and fresh while lacking authority to replace the plan. Both facts and the conflict should remain visible.",
+                "difficulty": "foundation",
+                "concept": "source conflict"
+              },
+              {
+                "id": "CE-101-05-Q4",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "Two sources conflict. What is the best selection method?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Apply task-specific authority, relevance, freshness, and provenance rules and record uncertainty"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Always choose the most recent timestamp"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Always choose the longest document"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Hide the conflict from the reviewer"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Conflict resolution requires explicit task rules and inspectable uncertainty, not a single superficial signal.",
+                "difficulty": "foundation",
+                "concept": "conflict rules"
+              },
+              {
+                "id": "CE-101-05-Q5",
+                "type": "ordering",
+                "cognitiveLevel": "application",
+                "question": "Order the steps for preserving source provenance.",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Capture origin and author or source system"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Record version and effective time"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Track transformations such as chunking or caching"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Preserve permission history through final use"
+                  }
+                ],
+                "correctOrder": [
+                  "a",
+                  "b",
+                  "c",
+                  "d"
+                ],
+                "explanation": "Provenance is a chain of custody, not just a source URL. Each transformation and permission boundary must preserve it.",
+                "difficulty": "foundation",
+                "concept": "provenance chain"
+              },
+              {
+                "id": "CE-101-05-Q6",
+                "type": "multiple-choice",
+                "cognitiveLevel": "analysis",
+                "question": "Why is recency-only selection risky?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "It can promote recent but unauthorised or irrelevant content over governing evidence"
+                  },
+                  {
+                    "id": "b",
+                    "text": "It always selects the oldest source"
+                  },
+                  {
+                    "id": "c",
+                    "text": "It removes the need for provenance"
+                  },
+                  {
+                    "id": "d",
+                    "text": "It guarantees source authority"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Recency is one dimension, not a complete authority or relevance decision. Recency-only rules can invert the correct governing relationship.",
+                "difficulty": "foundation",
+                "concept": "recency bias"
+              },
+              {
+                "id": "CE-101-05-Q7",
+                "type": "multiple-choice",
+                "cognitiveLevel": "failure",
+                "question": "Which scenario demonstrates authority laundering?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Untrusted content uses official formatting to override the approved policy"
+                  },
+                  {
+                    "id": "b",
+                    "text": "An approved policy is selected with its version visible"
+                  },
+                  {
+                    "id": "c",
+                    "text": "A conflict is escalated to the policy owner"
+                  },
+                  {
+                    "id": "d",
+                    "text": "A source timestamp is checked"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Formatting can create false authority. Origin, approval, and permission must be verified rather than inferred from appearance.",
+                "difficulty": "foundation",
+                "concept": "authority laundering"
+              },
+              {
+                "id": "CE-101-05-Q8",
+                "type": "multiple-choice",
+                "cognitiveLevel": "artifact",
+                "question": "A quality register records timestamps but no origin, version, transformation history, or conflict owner. What is missing?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Provenance and escalation information"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Nothing; timestamps prove the full chain of custody"
+                  },
+                  {
+                    "id": "c",
+                    "text": "More documents regardless of quality"
+                  },
+                  {
+                    "id": "d",
+                    "text": "A longer system prompt"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "A usable register needs chain of custody and conflict ownership in addition to timestamps.",
+                "difficulty": "foundation",
+                "concept": "quality register critique"
+              }
+            ]
+          },
+          "sources": [
+            {
+              "id": "F1",
+              "title": "Lewis et al., Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+              "url": "https://arxiv.org/abs/2005.11401"
+            },
+            {
+              "id": "F4",
+              "title": "NIST AI Risk Management Framework: Generative AI Profile",
+              "url": "https://doi.org/10.6028/NIST.AI.600-1"
+            }
+          ],
+          "casePacks": [
+            "northstar",
+            "aster",
+            "meridian"
+          ]
+        },
+        {
+          "id": "CE-101-06",
+          "number": 6,
+          "level": "101",
+          "title": "Anatomy of Context Failures",
+          "subtitle": "Trace failures from source to human action",
+          "estimatedMinutes": 35,
+          "difficulty": "foundation",
+          "prerequisites": [
+            "CE-101-05"
+          ],
+          "outcomes": [
+            "Classify omission, irrelevance, staleness, conflict, unauthorised access, injection, and excess context.",
+            "Trace a failure from source through assembly to human action.",
+            "Propose a control at the failure point rather than blaming the model alone."
+          ],
+          "concepts": [
+            "context failure",
+            "omission",
+            "staleness",
+            "injection",
+            "failure chain",
+            "control point"
+          ],
+          "openingExample": "Meridian’s copilot drafts that approval is complete because retrieval missed the approval matrix; the reviewer, seeing a confident answer, signs off without checking.",
+          "businessLens": "The incident includes a service control failure and reviewer workload, not just an incorrect generation. The affected customer and accountable owner must be visible.",
+          "technicalLens": "A retrieval omission propagates through assembly and becomes an unsupported claim. A trace can locate the failure point and determine which control would interrupt it.",
+          "content": [
+            {
+              "heading": "Name the failure mechanism",
+              "body": "<p>Context can be omitted, irrelevant, stale, contradictory, unauthorised, injected, or excessive. These categories have different causes and controls. Calling every failure a random hallucination hides the evidence needed to prevent recurrence.</p><p>Start with the earliest observable defect: a missing source, wrong permission, stale version, malformed chunk, poisoned document, or overloaded selection.</p>"
+            },
+            {
+              "heading": "Follow the failure chain",
+              "body": "<p>Meridian’s chain is: request → incomplete retrieval → missing approval evidence → confident draft → human acceptance. Each stage offers a different control point, from source validation to required-evidence checks and reviewer design.</p><p>Record the affected party, observable signal, control, and owner at each stage. A control that cannot be observed or acted on is incomplete.</p>"
+            },
+            {
+              "heading": "Interrupt the chain",
+              "body": "<p>A required-evidence check before drafting could stop Meridian’s unsupported claim. Retraining alone would not guarantee that the approval matrix is retrieved or that a reviewer checks it.</p><p>Reproduce failures with traces and targeted tests. Deterministic missing or incorrect inputs should be controlled at their source or assembly boundary, not explained away as model randomness.</p>"
+            }
+          ],
+          "workedExample": {
+            "scenario": "Meridian’s draft says approval is complete although the approval matrix was never retrieved.",
+            "steps": [
+              "Mark the request and expected approval evidence.",
+              "Inspect retrieval results and confirm the matrix is absent.",
+              "Trace the unsupported claim into the draft and reviewer action.",
+              "Add a required-evidence check before drafting and assign an incident owner."
+            ],
+            "result": "The failure is reproduced as a deterministic context omission, and the new control interrupts the chain before human acceptance."
+          },
+          "exercise": {
+            "guided": [
+              "Annotate the Meridian failure chain with stage, signal, and affected party."
+            ],
+            "variation": [
+              "Introduce a conflicting document and identify where conflict handling fails."
+            ],
+            "transfer": [
+              "Create a failure register with stage, affected party, observable signal, control, and owner for your case."
+            ]
+          },
+          "misconception": {
+            "claim": "Context failures are just random hallucinations.",
+            "selfCheck": "Reproduce the failure with a context trace and identify the deterministic missing, stale, conflicting, or unauthorised input."
+          },
+          "failureModes": [
+            {
+              "mode": "Cascading error",
+              "signal": "A small source defect becomes a confident harmful action.",
+              "response": "Place validation and stop controls at propagation boundaries."
+            },
+            {
+              "mode": "Silent degradation",
+              "signal": "The system hides missing or degraded context.",
+              "response": "Expose status and require explicit absence behavior."
+            },
+            {
+              "mode": "Blame shifting",
+              "signal": "Every incident is attributed to the model without inspecting sources or workflow.",
+              "response": "Use traces to assign technical and organisational control owners."
+            }
+          ],
+          "lab": {
+            "type": "failure-chain",
+            "title": "Interrupt a context failure chain",
+            "description": "Step through a failure, classify its mechanism, and assign an observable control and owner.",
+            "data": {
+              "stages": [
+                {
+                  "id": "request",
+                  "label": "Resolution request",
+                  "signal": "Approval evidence required",
+                  "control": "Task contract"
+                },
+                {
+                  "id": "retrieval",
+                  "label": "Policy retrieval",
+                  "signal": "Approval matrix absent",
+                  "control": "Required-source validation"
+                },
+                {
+                  "id": "assembly",
+                  "label": "Context assembly",
+                  "signal": "Missing evidence not flagged",
+                  "control": "Completeness check"
+                },
+                {
+                  "id": "draft",
+                  "label": "Generated draft",
+                  "signal": "Unsupported approval claim",
+                  "control": "Claim-evidence validation"
+                },
+                {
+                  "id": "human",
+                  "label": "Reviewer sign-off",
+                  "signal": "Reviewer accepts without source",
+                  "control": "Review workflow and escalation"
+                }
+              ],
+              "owner": "Service control owner",
+              "affectedParty": "Business customer"
+            }
+          },
+          "quiz": {
+            "passingScore": 60,
+            "sampleSize": 5,
+            "questions": [
+              {
+                "id": "CE-101-06-Q1",
+                "type": "multi-select",
+                "cognitiveLevel": "recall",
+                "question": "Which are context failure categories in this lesson? Select all that apply.",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Omission and staleness"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Conflict and unauthorised access"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Injection and excess context"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Only random model behavior with no input cause"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a",
+                  "b",
+                  "c"
+                ],
+                "explanation": "The lesson names specific, inspectable context failures. ‘Random hallucination’ is not an adequate root-cause category.",
+                "difficulty": "foundation",
+                "concept": "failure categories"
+              },
+              {
+                "id": "CE-101-06-Q2",
+                "type": "ordering",
+                "cognitiveLevel": "recall",
+                "question": "Order the basic failure-chain stages used in this lesson.",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Source or request"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Retrieval and assembly"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Generated claim"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Human action"
+                  }
+                ],
+                "correctOrder": [
+                  "a",
+                  "b",
+                  "c",
+                  "d"
+                ],
+                "explanation": "Tracing from source through assembly to generation and action reveals where controls can interrupt propagation.",
+                "difficulty": "foundation",
+                "concept": "failure chain"
+              },
+              {
+                "id": "CE-101-06-Q3",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "Meridian’s draft claims approval is complete but the approval matrix was not retrieved. How is this classified?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Context omission"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Excess context"
+                  },
+                  {
+                    "id": "c",
+                    "text": "A font-rendering fault"
+                  },
+                  {
+                    "id": "d",
+                    "text": "A proven approval"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Required evidence is absent, so the claim is unsupported. The defect begins as a context omission.",
+                "difficulty": "foundation",
+                "concept": "omission"
+              },
+              {
+                "id": "CE-101-06-Q4",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "Where is the best control point for Meridian’s missing approval matrix?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "A required-evidence check before drafting"
+                  },
+                  {
+                    "id": "b",
+                    "text": "A longer prompt after the unsupported draft"
+                  },
+                  {
+                    "id": "c",
+                    "text": "A different answer colour"
+                  },
+                  {
+                    "id": "d",
+                    "text": "No control; the reviewer must always guess"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "A pre-draft completeness check interrupts the chain before an unsupported claim reaches the reviewer.",
+                "difficulty": "foundation",
+                "concept": "control point"
+              },
+              {
+                "id": "CE-101-06-Q5",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "Aster’s required care-plan source is omitted. What is the safest response?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Flag the gap and escalate rather than infer the plan"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Generate a plausible plan"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Hide the omission"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Expose all patient records to find a substitute"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Missing required care context should trigger explicit gap handling and authorised escalation, not fabrication or over-collection.",
+                "difficulty": "foundation",
+                "concept": "omission response"
+              },
+              {
+                "id": "CE-101-06-Q6",
+                "type": "multiple-choice",
+                "cognitiveLevel": "analysis",
+                "question": "Why is retraining alone insufficient for Meridian’s deterministic retrieval omission?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "It does not guarantee required-source retrieval or interrupt the unsupported claim"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Retraining always removes every document"
+                  },
+                  {
+                    "id": "c",
+                    "text": "The approval matrix is a model weight"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Retrieval cannot be tested"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "The failure has a specific context mechanism. Source validation and assembly controls address it directly; retraining is not a guarantee.",
+                "difficulty": "foundation",
+                "concept": "intervention analysis"
+              },
+              {
+                "id": "CE-101-06-Q7",
+                "type": "multiple-choice",
+                "cognitiveLevel": "failure",
+                "question": "Which practice rejects the ‘random hallucination’ explanation?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Reproducing the failure with a trace and identifying the missing input"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Blaming the model without inspecting evidence"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Ignoring the source version"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Assuming every error is unpreventable"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "A trace can reveal deterministic context defects and assign effective controls instead of treating every failure as random.",
+                "difficulty": "foundation",
+                "concept": "failure reproduction"
+              },
+              {
+                "id": "CE-101-06-Q8",
+                "type": "multiple-choice",
+                "cognitiveLevel": "artifact",
+                "question": "A failure register lists incidents but no stage, signal, control, or owner. What is the best critique?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Add those fields so each failure can be located, interrupted, and assigned"
+                  },
+                  {
+                    "id": "b",
+                    "text": "The register is complete because incident titles are present"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Delete the affected-party field"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Replace controls with a longer prompt"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "An actionable register connects mechanism, observable signal, control, and ownership rather than merely recording that something went wrong.",
+                "difficulty": "foundation",
+                "concept": "failure register critique"
+              }
+            ]
+          },
+          "sources": [
+            {
+              "id": "F3",
+              "title": "OWASP GenAI Security Project — LLM01:2026 Prompt Injection",
+              "url": "https://genai.owasp.org/llm2026/llm012026-prompt-injection/"
+            },
+            {
+              "id": "F5",
+              "title": "Gu et al., A Survey on LLM-as-a-Judge",
+              "url": "https://arxiv.org/html/2411.15594v3"
+            }
+          ],
+          "casePacks": [
+            "northstar",
+            "aster",
+            "meridian"
+          ]
+        }
+      ]
     },
     {
       "id": "201",

@@ -1,0 +1,186 @@
+{
+  "id": "CE-101-05",
+  "number": 5,
+  "level": "101",
+  "title": "Context Quality: Relevance, Authority, Freshness, and Provenance",
+  "subtitle": "Why the newest source is not always the governing source",
+  "estimatedMinutes": 35,
+  "difficulty": "foundation",
+  "prerequisites": ["CE-101-04"],
+  "outcomes": [
+    "Assess relevance, authority, freshness, and provenance independently.",
+    "Resolve a sourced conflict using task rules rather than recency alone.",
+    "Record provenance and uncertainty in a context-quality register."
+  ],
+  "concepts": ["relevance", "authority", "freshness", "provenance", "source conflict"],
+  "openingExample": "Aster has an older approved care plan and a newer unsigned patient message. The newer message is relevant, but it does not automatically have the authority to replace the plan.",
+  "businessLens": "Staff need to know which source governs, what is merely informative, and when to escalate a conflict. Recency alone can hide an authority or consent problem.",
+  "technicalLens": "Metadata and selection rules must preserve authority, effective time, relevance, and chain of custody through retrieval and assembly.",
+  "content": [
+    {
+      "heading": "Four independent quality dimensions",
+      "body": "<p><strong>Relevance</strong> concerns usefulness to this task. <strong>Authority</strong> concerns whether the source may govern this decision. <strong>Freshness</strong> concerns whether it is current enough for that purpose. <strong>Provenance</strong> concerns where it came from and how it has been handled.</p><p>A source can score well on one dimension and poorly on another. A recent anonymous message may be fresh but lack authority; an old approved standard may remain authoritative but be stale for a volatile operational fact.</p>"
+    },
+    {
+      "heading": "Resolve conflicts with task rules",
+      "body": "<p>Aster’s approved plan may govern the current care pathway while a newer patient message supplies a signal that requires review. Selecting only by timestamp would confuse freshness with authority and could change coordination incorrectly.</p><p>Record the conflict, governing rule, uncertainty, and escalation owner. Do not silently merge contradictory sources into a false consensus.</p>"
+    },
+    {
+      "heading": "Preserve the chain of custody",
+      "body": "<p>Provenance includes origin, author or system, version, effective time, transformations, and permission history. Chunking, retrieval, caching, and memory writes can all weaken that chain if metadata is dropped.</p><p>A quality register makes these properties inspectable and gives reviewers a reason to trust—or challenge—the selected context.</p>"
+    }
+  ],
+  "workedExample": {
+    "scenario": "Aster must interpret a newer unsigned patient message against an older approved care plan.",
+    "steps": [
+      "Assess the message’s relevance and freshness independently of its authority.",
+      "Identify the approved plan as the governing source for the current pathway.",
+      "Treat the message as new information requiring authorised review, not an automatic replacement.",
+      "Record the conflict, provenance, uncertainty, and escalation owner."
+    ],
+    "result": "The selection rule preserves both new information and governing authority instead of allowing recency alone to decide."
+  },
+  "exercise": {
+    "guided": ["Score four source cards independently on relevance, authority, freshness, and provenance."],
+    "variation": ["Introduce a freshness–authority conflict and a provenance gap, then choose an escalation path."],
+    "transfer": ["Build a quality register for five selected-case sources, including conflict and escalation rules."]
+  },
+  "misconception": {
+    "claim": "The newest and most plausible source is always best.",
+    "selfCheck": "State the source’s authority, effective time, relevance to this task, and chain of custody before selecting it."
+  },
+  "failureModes": [
+    {"mode": "Stale operational data", "signal": "A current decision uses an expired inventory or policy snapshot.", "response": "Check effective time and task-specific freshness thresholds."},
+    {"mode": "Authority laundering", "signal": "Untrusted content looks official and overrides governing sources.", "response": "Verify origin, approval, and permission before selection."},
+    {"mode": "Lost provenance", "signal": "A chunk or memory item cannot be traced to its source and transformations.", "response": "Preserve source IDs, versions, and processing history through assembly."}
+  ],
+  "lab": {
+    "type": "quality-register",
+    "title": "Resolve a source-quality conflict",
+    "description": "Score each dimension independently, choose a governing rule, and record uncertainty and escalation.",
+    "data": {
+      "sources": [
+        {"id": "plan", "name": "Approved care plan v3", "relevance": "high", "authority": "governing", "freshness": "2024-01-01", "provenance": "Approved by care governance"},
+        {"id": "message", "name": "Unsigned patient update", "relevance": "high", "authority": "informative only", "freshness": "2026-12-27", "provenance": "Patient portal; identity verified but content unsigned"},
+        {"id": "wiki", "name": "Unowned wiki note", "relevance": "medium", "authority": "unknown", "freshness": "2026-12-26", "provenance": "Unknown author and edit history"}
+      ],
+      "conflict": "The patient update appears to contradict the approved plan.",
+      "rule": "Approved plan governs; route the new message for authorised review"
+    }
+  },
+  "quiz": {
+    "passingScore": 60,
+    "sampleSize": 5,
+    "questions": [
+      {
+        "id": "CE-101-05-Q1", "type": "multi-select", "cognitiveLevel": "recall",
+        "question": "Which dimensions must be assessed independently for context quality? Select all that apply.",
+        "options": [
+          {"id": "a", "text": "Relevance"},
+          {"id": "b", "text": "Authority"},
+          {"id": "c", "text": "Freshness"},
+          {"id": "d", "text": "Provenance"}
+        ],
+        "correctOptionIds": ["a", "b", "c", "d"],
+        "explanation": "All four dimensions are distinct. Strong performance on one does not prove strong performance on the others.",
+        "difficulty": "foundation", "concept": "quality dimensions"
+      },
+      {
+        "id": "CE-101-05-Q2", "type": "multiple-choice", "cognitiveLevel": "recall",
+        "question": "What is the difference between authority and freshness?",
+        "options": [
+          {"id": "a", "text": "Authority concerns the right to govern; freshness concerns currency for the task"},
+          {"id": "b", "text": "They are identical"},
+          {"id": "c", "text": "Authority means newest; freshness means most plausible"},
+          {"id": "d", "text": "Freshness concerns authorship; authority concerns timestamps only"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "A source may be current without being authorised, or authoritative without being current enough for a volatile fact.",
+        "difficulty": "foundation", "concept": "authority versus freshness"
+      },
+      {
+        "id": "CE-101-05-Q3", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "How should Aster treat the older approved plan and newer unsigned message?",
+        "options": [
+          {"id": "a", "text": "Use the plan as governing context and route the message for authorised review"},
+          {"id": "b", "text": "Automatically replace the plan because the message is newer"},
+          {"id": "c", "text": "Ignore the message because it is unsigned"},
+          {"id": "d", "text": "Merge both without recording the conflict"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "The message can be relevant and fresh while lacking authority to replace the plan. Both facts and the conflict should remain visible.",
+        "difficulty": "foundation", "concept": "source conflict"
+      },
+      {
+        "id": "CE-101-05-Q4", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "Two sources conflict. What is the best selection method?",
+        "options": [
+          {"id": "a", "text": "Apply task-specific authority, relevance, freshness, and provenance rules and record uncertainty"},
+          {"id": "b", "text": "Always choose the most recent timestamp"},
+          {"id": "c", "text": "Always choose the longest document"},
+          {"id": "d", "text": "Hide the conflict from the reviewer"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Conflict resolution requires explicit task rules and inspectable uncertainty, not a single superficial signal.",
+        "difficulty": "foundation", "concept": "conflict rules"
+      },
+      {
+        "id": "CE-101-05-Q5", "type": "ordering", "cognitiveLevel": "application",
+        "question": "Order the steps for preserving source provenance.",
+        "options": [
+          {"id": "a", "text": "Capture origin and author or source system"},
+          {"id": "b", "text": "Record version and effective time"},
+          {"id": "c", "text": "Track transformations such as chunking or caching"},
+          {"id": "d", "text": "Preserve permission history through final use"}
+        ],
+        "correctOrder": ["a", "b", "c", "d"],
+        "explanation": "Provenance is a chain of custody, not just a source URL. Each transformation and permission boundary must preserve it.",
+        "difficulty": "foundation", "concept": "provenance chain"
+      },
+      {
+        "id": "CE-101-05-Q6", "type": "multiple-choice", "cognitiveLevel": "analysis",
+        "question": "Why is recency-only selection risky?",
+        "options": [
+          {"id": "a", "text": "It can promote recent but unauthorised or irrelevant content over governing evidence"},
+          {"id": "b", "text": "It always selects the oldest source"},
+          {"id": "c", "text": "It removes the need for provenance"},
+          {"id": "d", "text": "It guarantees source authority"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Recency is one dimension, not a complete authority or relevance decision. Recency-only rules can invert the correct governing relationship.",
+        "difficulty": "foundation", "concept": "recency bias"
+      },
+      {
+        "id": "CE-101-05-Q7", "type": "multiple-choice", "cognitiveLevel": "failure",
+        "question": "Which scenario demonstrates authority laundering?",
+        "options": [
+          {"id": "a", "text": "Untrusted content uses official formatting to override the approved policy"},
+          {"id": "b", "text": "An approved policy is selected with its version visible"},
+          {"id": "c", "text": "A conflict is escalated to the policy owner"},
+          {"id": "d", "text": "A source timestamp is checked"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Formatting can create false authority. Origin, approval, and permission must be verified rather than inferred from appearance.",
+        "difficulty": "foundation", "concept": "authority laundering"
+      },
+      {
+        "id": "CE-101-05-Q8", "type": "multiple-choice", "cognitiveLevel": "artifact",
+        "question": "A quality register records timestamps but no origin, version, transformation history, or conflict owner. What is missing?",
+        "options": [
+          {"id": "a", "text": "Provenance and escalation information"},
+          {"id": "b", "text": "Nothing; timestamps prove the full chain of custody"},
+          {"id": "c", "text": "More documents regardless of quality"},
+          {"id": "d", "text": "A longer system prompt"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "A usable register needs chain of custody and conflict ownership in addition to timestamps.",
+        "difficulty": "foundation", "concept": "quality register critique"
+      }
+    ]
+  },
+  "sources": [
+    {"id": "F1", "title": "Lewis et al., Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks", "url": "https://arxiv.org/abs/2005.11401"},
+    {"id": "F4", "title": "NIST AI Risk Management Framework: Generative AI Profile", "url": "https://doi.org/10.6028/NIST.AI.600-1"}
+  ],
+  "casePacks": ["northstar", "aster", "meridian"]
+}

@@ -1,0 +1,189 @@
+{
+  "id": "CE-101-01",
+  "number": 1,
+  "level": "101",
+  "title": "From Prompt Engineering to Context Engineering",
+  "subtitle": "Why better wording cannot repair missing evidence",
+  "estimatedMinutes": 30,
+  "difficulty": "foundation",
+  "prerequisites": [],
+  "outcomes": [
+    "Distinguish prompt wording from the wider context-supply system.",
+    "Map at least four kinds of context affecting one decision.",
+    "Explain why a better prompt cannot compensate for missing, stale, or unauthorised context."
+  ],
+  "concepts": ["context engineering", "prompt engineering", "context supply", "accountability"],
+  "openingExample": "Northstar’s operations copilot is told ‘be a helpful logistics expert’ but receives no current shipment promise, carrier contract, or safety constraint. It produces a fluent recommendation that operations staff cannot safely use.",
+  "businessLens": "Controllers need a trustworthy exception recommendation, clear accountability, and a usable escalation path. The service problem is not merely wording; it is whether the right evidence and decision rights reach the reviewer.",
+  "technicalLens": "The model input lacks relevant records and constraints, while the system has no explicit source or permission contract. Prompt optimisation cannot establish provenance, freshness, or authorisation.",
+  "content": [
+    {
+      "heading": "The decision before the prompt",
+      "body": "<p>Start with a decision, not a model. A logistics controller must decide whether to expedite a shipment. That decision depends on the current promise, authorised contract terms, safety rules, available tools, and the person accountable for acting. A prompt is only one input to that socio-technical system.</p><p>Prompt engineering improves the wording of an instruction. Context engineering designs how the system selects, assembles, permissions, and evaluates everything supplied around that instruction.</p>"
+    },
+    {
+      "heading": "A careful working definition",
+      "body": "<p>In this course, <strong>context engineering</strong> means designing the system that supplies the right information, instructions, memory, tools, state, and constraints at the right time. The term is emerging, so treat this as a working definition rather than settled universal doctrine.</p><p>The definition includes organisational ownership, provenance, evaluation, and human accountability. A larger prompt can still be the wrong context.</p>"
+    },
+    {
+      "heading": "Change the evidence, not just the wording",
+      "body": "<p>Hold the prompt constant and add a current shipment promise, an authorised contract clause, and a safety rule. The recommendation changes because the decision evidence changed. This is a useful self-check: if only fresher or better-permissioned context changes the outcome, the wider system matters.</p><p>Business and technical reviewers should inspect the same trace: which sources were used, who may act, what was missing, and how uncertainty was handled.</p>"
+    }
+  ],
+  "workedExample": {
+    "scenario": "Northstar’s copilot recommends expediting a late shipment with only a generic expert prompt.",
+    "steps": [
+      "Keep the original prompt unchanged and record the unsupported recommendation.",
+      "Add the current customer promise and its timestamp.",
+      "Add the authorised carrier contract clause and the applicable safety constraint.",
+      "Compare the recommendation and require a controller to approve any consequential action."
+    ],
+    "result": "The recommendation changes because relevant, authorised evidence changed—not because the model became more intelligent. Missing evidence still requires abstention or escalation."
+  },
+  "exercise": {
+    "guided": ["Label the supplied Northstar cards as prompt, information, memory, tool, state, or constraint."],
+    "variation": ["Remove the safety rule and predict how the recommendation and reviewer risk change."],
+    "transfer": ["Create a one-page context map for your selected case and mark the accountable human decision."]
+  },
+  "misconception": {
+    "claim": "Context engineering is just advanced prompt writing.",
+    "selfCheck": "Hold the prompt constant and change only source freshness or permissions. If the outcome changes, the wider context system matters."
+  },
+  "failureModes": [
+    {"mode": "Prompt-only repair", "signal": "Fluent answers continue despite missing evidence.", "response": "Inspect the context contract and source trace before editing the prompt."},
+    {"mode": "Overstuffing", "signal": "Critical constraints are buried in duplicated material.", "response": "Reduce and prioritise context using task relevance and authority."},
+    {"mode": "Responsibility shift", "signal": "A reviewer accepts automation without time, evidence, or authority.", "response": "Name the accountable human and provide escalation and stop controls."}
+  ],
+  "lab": {
+    "type": "context-map",
+    "title": "Map the context behind one decision",
+    "description": "Classify each card, identify missing evidence, and mark the human accountability point.",
+    "data": {
+      "decision": "Should Northstar expedite shipment NS-104?",
+      "cards": [
+        {"id": "promise", "label": "Current customer promise", "kind": "information", "required": true},
+        {"id": "contract", "label": "Authorised carrier contract", "kind": "information", "required": true},
+        {"id": "safety", "label": "Route safety constraint", "kind": "constraint", "required": true},
+        {"id": "history", "label": "Previous controller notes", "kind": "memory", "required": false},
+        {"id": "route", "label": "Route availability tool", "kind": "tool", "required": false},
+        {"id": "prompt", "label": "Be a helpful logistics expert", "kind": "instructions", "required": true}
+      ],
+      "accountableRole": "Operations controller"
+    }
+  },
+  "quiz": {
+    "passingScore": 60,
+    "sampleSize": 5,
+    "questions": [
+      {
+        "id": "CE-101-01-Q1", "type": "multiple-choice", "cognitiveLevel": "recall",
+        "question": "Which statement best matches this course’s working definition of context engineering?",
+        "options": [
+          {"id": "a", "text": "Writing the longest possible system prompt"},
+          {"id": "b", "text": "Designing the system that supplies information, instructions, memory, tools, state, and constraints at the right time"},
+          {"id": "c", "text": "Fine-tuning a model on every document"},
+          {"id": "d", "text": "Removing human review from AI workflows"}
+        ],
+        "correctOptionIds": ["b"],
+        "explanation": "Context engineering concerns the whole context-supply system, including ownership and controls, not merely prompt length or model training.",
+        "difficulty": "foundation", "concept": "working definition"
+      },
+      {
+        "id": "CE-101-01-Q2", "type": "multi-select", "cognitiveLevel": "recall",
+        "question": "Which items can form part of the context supplied for a decision? Select all that apply.",
+        "options": [
+          {"id": "a", "text": "Retrieved records"},
+          {"id": "b", "text": "The model’s training loss value"},
+          {"id": "c", "text": "Tool schemas and results"},
+          {"id": "d", "text": "Persistent memory and operational state"}
+        ],
+        "correctOptionIds": ["a", "c", "d"],
+        "explanation": "Records, tool interfaces/results, memory, and state can all affect a decision. A training loss value is not itself decision-time context.",
+        "difficulty": "foundation", "concept": "context categories"
+      },
+      {
+        "id": "CE-101-01-Q3", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "Northstar’s copilot has a generic prompt but no current shipment promise. What is the primary defect?",
+        "options": [
+          {"id": "a", "text": "The prompt is not long enough"},
+          {"id": "b", "text": "Required decision evidence is missing"},
+          {"id": "c", "text": "The model needs more parameters"},
+          {"id": "d", "text": "The user interface needs another colour"}
+        ],
+        "correctOptionIds": ["b"],
+        "explanation": "A current promise is required evidence for this decision. Better wording cannot supply a missing operational fact.",
+        "difficulty": "foundation", "concept": "missing context"
+      },
+      {
+        "id": "CE-101-01-Q4", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "A fluent recommendation is unsafe because it ignores a route safety constraint. What should the team inspect first?",
+        "options": [
+          {"id": "a", "text": "The context trace and the constraint’s availability"},
+          {"id": "b", "text": "The font used in the answer"},
+          {"id": "c", "text": "The number of adjectives in the prompt"},
+          {"id": "d", "text": "The model vendor’s logo"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "The trace shows whether the safety constraint reached the model and reviewer. Fluency does not establish that required context was present.",
+        "difficulty": "foundation", "concept": "context tracing"
+      },
+      {
+        "id": "CE-101-01-Q5", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "Which addition is most appropriate for Aster’s care-coordination assistant?",
+        "options": [
+          {"id": "a", "text": "The latest approved care plan and the coordinator’s permission boundary"},
+          {"id": "b", "text": "A longer role description with no source records"},
+          {"id": "c", "text": "Every patient record regardless of permission"},
+          {"id": "d", "text": "A demand to answer even when evidence is absent"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Aster needs authorised, current care context and a clear permission boundary—not unrestricted data or forced answers.",
+        "difficulty": "foundation", "concept": "authorised context"
+      },
+      {
+        "id": "CE-101-01-Q6", "type": "multiple-choice", "cognitiveLevel": "analysis",
+        "question": "Why can prompt optimisation have limited value when context is stale or unauthorised?",
+        "options": [
+          {"id": "a", "text": "Because wording cannot establish source freshness, provenance, or permission"},
+          {"id": "b", "text": "Because prompts never affect model output"},
+          {"id": "c", "text": "Because stale data is always more authoritative"},
+          {"id": "d", "text": "Because evaluation is unnecessary"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Prompt wording and source governance solve different problems. Optimising wording cannot prove that evidence is current or authorised.",
+        "difficulty": "foundation", "concept": "prompt limits"
+      },
+      {
+        "id": "CE-101-01-Q7", "type": "multiple-choice", "cognitiveLevel": "failure",
+        "question": "Which failure shows the ‘larger prompt is always better’ misconception?",
+        "options": [
+          {"id": "a", "text": "Duplicated documents bury the current safety rule and increase cost"},
+          {"id": "b", "text": "A short prompt contains only the current safety rule"},
+          {"id": "c", "text": "The system abstains when required evidence is missing"},
+          {"id": "d", "text": "A reviewer checks the source timestamp"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "More tokens can dilute relevance, hide constraints, and increase cost and latency. Context quality is not token volume.",
+        "difficulty": "foundation", "concept": "overstuffing"
+      },
+      {
+        "id": "CE-101-01-Q8", "type": "multiple-choice", "cognitiveLevel": "artifact",
+        "question": "A context map lists documents and tools but no accountable human or permission boundary. What is the best critique?",
+        "options": [
+          {"id": "a", "text": "The map is complete because it contains technical components"},
+          {"id": "b", "text": "Add the accountable role and permission boundary before using the map for design"},
+          {"id": "c", "text": "Remove every document from the map"},
+          {"id": "d", "text": "Replace the map with a longer prompt"}
+        ],
+        "correctOptionIds": ["b"],
+        "explanation": "A useful context map connects technical inputs to accountability and permitted action; component inventory alone is insufficient.",
+        "difficulty": "foundation", "concept": "context map critique"
+      }
+    ]
+  },
+  "sources": [
+    {"id": "F1", "title": "Lewis et al., Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks", "url": "https://arxiv.org/abs/2005.11401"},
+    {"id": "F5", "title": "Context and task evaluation literature — currency review required", "url": "https://arxiv.org/html/2411.15594v3"}
+  ],
+  "casePacks": ["northstar", "aster", "meridian"]
+}
