@@ -1,0 +1,406 @@
+import { escapeHtml, flattenLessons, formatMinutes, getLesson, sanitizeHtml, searchLessons } from './js/course.js';
+import {
+  canAccessLesson,
+  computeProgress,
+  exportProgress,
+  importProgress,
+  loadProgress,
+  recordQuizAttempt,
+  saveProgress,
+} from './js/progress.js';
+import { createNavigator, getAdjacentLessons } from './js/navigation.js';
+
+const course = globalThis.CONTEXT_COURSE;
+if (!course) throw new Error('Course data failed to load.');
+const lessons = flattenLessons(course);
+const extensions = { quiz: null, lab: null, capstone: null };
+let progress = loadProgress(localStorage, lessons);
+let currentLessonId = null;
+
+const byId = (id) => document.getElementById(id);
+const elements = {
+  main: byId('main-content'),
+  nav: byId('lesson-nav'),
+  search: byId('lesson-search'),
+  status: byId('status-message'),
+  article: byId('lesson-article'),
+  kicker: byId('lesson-kicker'),
+  title: byId('lesson-title'),
+  subtitle: byId('lesson-subtitle'),
+  meta: byId('lesson-meta'),
+  outcomes: byId('lesson-outcomes'),
+  content: byId('lesson-content'),
+  business: byId('business-lens'),
+  technical: byId('technical-lens'),
+  worked: byId('worked-example'),
+  exercise: byId('lesson-exercise'),
+  misconception: byId('lesson-misconception'),
+  failures: byId('lesson-failures'),
+  sources: byId('lesson-sources'),
+  labHeading: byId('lab-heading'),
+  lab: byId('lab-root'),
+  quiz: byId('quiz-root'),
+  notesPanel: byId('notes-panel'),
+  notesButton: byId('notes-button'),
+  notesText: byId('notes-text'),
+  capstone: byId('capstone-root'),
+  previous: byId('previous-lesson'),
+  next: byId('next-lesson'),
+  progressText: byId('progress-text'),
+  progressPercent: byId('progress-percent'),
+  progressTrack: byId('progress-track'),
+  progressFill: byId('progress-fill'),
+  theme: byId('theme-toggle'),
+  menu: byId('menu-toggle'),
+  certificate: byId('certificate-button'),
+};
+
+function setStatus(message, isError = false) {
+  elements.status.textContent = message;
+  elements.status.classList.toggle('error', isError);
+}
+
+function updateProgress() {
+  const summary = computeProgress(progress, lessons);
+  elements.progressText.textContent = `${summary.completed} / ${summary.total} lessons`;
+  elements.progressPercent.textContent = `${summary.percent}%`;
+  elements.progressTrack.setAttribute('aria-valuenow', String(summary.percent));
+  elements.progressFill.style.width = `${summary.percent}%`;
+  const complete = summary.total > 0 && summary.completed === summary.total;
+  elements.certificate.disabled = !complete;
+  elements.certificate.textContent = complete ? 'Print certificate' : 'Certificate locked';
+}
+
+function persist() {
+  saveProgress(localStorage, progress);
+  updateProgress();
+}
+
+function canAccess(id) {
+  return canAccessLesson(id, lessons, progress.completedLessons);
+}
+
+function makeElement(tag, className, text) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text !== undefined) element.textContent = text;
+  return element;
+}
+
+function renderSidebar() {
+  const query = elements.search.value;
+  elements.nav.replaceChildren();
+  for (const level of course.levels) {
+    const filtered = searchLessons(level.lessons, query);
+    if (filtered.length === 0) continue;
+    const group = makeElement('section', 'level-group');
+    group.append(makeElement('h2', 'level-heading', `${level.id} · ${level.name} · ${level.passingScore}%`));
+    for (const lesson of filtered) {
+      const accessible = canAccess(lesson.id);
+      const complete = progress.completedLessons.includes(lesson.id);
+      const button = makeElement('button', `lesson-link${accessible ? '' : ' locked'}`);
+      button.type = 'button';
+      button.dataset.lessonId = lesson.id;
+      button.setAttribute('aria-current', String(currentLessonId === lesson.id));
+      button.setAttribute('aria-disabled', String(!accessible));
+      button.disabled = !accessible;
+      button.title = accessible ? lesson.title : `Locked: complete ${lesson.prerequisites.join(', ')} first`;
+      button.append(
+        makeElement('span', 'lesson-number', String(lesson.number).padStart(2, '0')),
+        makeElement('span', 'lesson-link-title', lesson.title),
+        makeElement('span', 'lesson-state', complete ? 'Passed' : accessible ? 'Open' : 'Locked'),
+      );
+      button.addEventListener('click', () => navigator.goTo(lesson.id, 'sidebar'));
+      group.append(button);
+    }
+    elements.nav.append(group);
+  }
+  if (elements.nav.children.length === 0) elements.nav.append(makeElement('p', 'helper-text', 'No lessons match this search.'));
+}
+
+function renderExercise(lesson) {
+  elements.exercise.replaceChildren();
+  for (const [key, label] of [['guided', '01 · Guided'], ['variation', '02 · Variation'], ['transfer', '03 · Transfer']]) {
+    const card = makeElement('div', 'exercise-card');
+    card.append(makeElement('h3', '', label));
+    const list = makeElement('ul');
+    for (const item of lesson.exercise[key]) list.append(makeElement('li', '', item));
+    card.append(list);
+    elements.exercise.append(card);
+  }
+}
+
+function renderFailures(lesson) {
+  const table = makeElement('table');
+  const caption = makeElement('caption', 'sr-only', 'Failure modes, signals, and responses');
+  const thead = makeElement('thead');
+  const header = makeElement('tr');
+  for (const label of ['Failure mode', 'Observable signal', 'Control response']) header.append(makeElement('th', '', label));
+  thead.append(header);
+  const tbody = makeElement('tbody');
+  for (const failure of lesson.failureModes) {
+    const row = makeElement('tr');
+    row.append(makeElement('td', '', failure.mode), makeElement('td', '', failure.signal), makeElement('td', '', failure.response));
+    tbody.append(row);
+  }
+  table.append(caption, thead, tbody);
+  elements.failures.replaceChildren(table);
+}
+
+function renderSources(lesson) {
+  elements.sources.replaceChildren();
+  for (const source of lesson.sources) {
+    const item = makeElement('li');
+    if (source.url && /^https:\/\//i.test(source.url)) {
+      const link = makeElement('a', '', source.title);
+      link.href = source.url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer nofollow';
+      item.append(link);
+    } else {
+      item.textContent = source.title;
+    }
+    if (source.reviewedAt) item.append(makeElement('span', 'helper-text', ` · reviewed ${source.reviewedAt}`));
+    elements.sources.append(item);
+  }
+  elements.sources.append(makeElement('li', 'helper-text', 'Currency rule: reverify fast-moving vendor, market, standards, and regulatory claims before relying on them.'));
+}
+
+function renderCapstone() {
+  const capstone = course.capstone;
+  if (currentLessonId !== 'CE-PHD-30' || !capstone) {
+    elements.capstone.hidden = true;
+    elements.capstone.replaceChildren();
+    return;
+  }
+  elements.capstone.hidden = false;
+  if (extensions.capstone) {
+    extensions.capstone(elements.capstone, capstone, api);
+    return;
+  }
+  elements.capstone.innerHTML = `
+    <p class="eyebrow">Independent assessment</p>
+    <h2 id="capstone-heading">${escapeHtml(capstone.title)}</h2>
+    <p>${escapeHtml(capstone.independenceRule)}</p>
+    <p class="metric warning">Independent human review required · never auto-passed</p>
+    <h3>Dossier requirements</h3>
+    <ol>${capstone.dossierRequirements.map((item) => `<li><strong>${escapeHtml(item.title)}</strong> — ${escapeHtml(item.description)}</li>`).join('')}</ol>
+    <h3>Rubric and pass rule</h3>
+    <div class="table-wrapper"><table><thead><tr><th>ID</th><th>Criterion</th></tr></thead><tbody>
+      ${capstone.rubric.criteria.map((criterion) => `<tr><td>${escapeHtml(criterion.id)}</td><td>${escapeHtml(criterion.title)}${criterion.risk ? ' (risk criterion)' : ''}</td></tr>`).join('')}
+    </tbody></table></div>
+    <p>${escapeHtml(capstone.rubric.passRule.description)}</p>
+    <h3>Defence checklist</h3>
+    <ul>${capstone.defenceChecklist.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>
+  `;
+}
+
+function renderPagination(lesson) {
+  const adjacent = getAdjacentLessons(lessons, lesson.id);
+  for (const [key, button, direction] of [['previous', elements.previous, -1], ['next', elements.next, 1]]) {
+    const target = adjacent[key];
+    button.disabled = !target || !canAccess(target.id);
+    button.textContent = target ? `${direction < 0 ? '←' : ''} ${target.title} ${direction > 0 ? '→' : ''}` : key === 'previous' ? 'Start of course' : 'End of course';
+    button.onclick = target ? () => navigator.goTo(target.id, key) : null;
+  }
+}
+
+function renderLesson(id) {
+  const lesson = getLesson(lessons, id);
+  if (!lesson) {
+    setStatus(`Unknown lesson: ${id}`, true);
+    return;
+  }
+  currentLessonId = id;
+  progress.currentLessonId = id;
+  progress.lastVisited = new Date().toISOString();
+  persist();
+  document.title = `${lesson.title} · Context Engineering`;
+  elements.kicker.textContent = `${lesson.levelId} · Lesson ${lesson.number} / ${lessons.length} · ${lesson.levelName}`;
+  elements.title.textContent = lesson.title;
+  elements.subtitle.textContent = lesson.subtitle;
+  elements.meta.replaceChildren(
+    makeElement('span', '', formatMinutes(lesson.estimatedMinutes)),
+    makeElement('span', '', lesson.difficulty),
+    makeElement('span', '', `${lesson.quiz.passingScore}% to pass`),
+    makeElement('span', '', `${lesson.quiz.questions.length} question bank`),
+  );
+  elements.outcomes.replaceChildren(...lesson.outcomes.map((outcome) => makeElement('li', '', outcome)));
+  elements.content.innerHTML = lesson.content.map((section) => `
+    <section class="lesson-section">
+      <h3>${sanitizeHtml(section.heading)}</h3>
+      <div>${sanitizeHtml(section.body)}</div>
+    </section>
+  `).join('');
+  elements.business.innerHTML = sanitizeHtml(lesson.businessLens);
+  elements.technical.innerHTML = sanitizeHtml(lesson.technicalLens);
+  elements.worked.innerHTML = `
+    <p><strong>Scenario:</strong> ${sanitizeHtml(lesson.workedExample.scenario)}</p>
+    <ol>${lesson.workedExample.steps.map((step) => `<li>${sanitizeHtml(step)}</li>`).join('')}</ol>
+    <p><strong>Result:</strong> ${sanitizeHtml(lesson.workedExample.result)}</p>
+  `;
+  renderExercise(lesson);
+  elements.misconception.innerHTML = `
+    <p class="misconception-claim">“${sanitizeHtml(lesson.misconception.claim)}”</p>
+    <p><strong>Self-check:</strong> ${sanitizeHtml(lesson.misconception.selfCheck)}</p>
+  `;
+  renderFailures(lesson);
+  renderSources(lesson);
+  elements.labHeading.textContent = lesson.lab.title;
+  elements.lab.innerHTML = `<p>${sanitizeHtml(lesson.lab.description)}</p><p class="helper-text">Interactive controls are prepared in the lab module.</p>`;
+  elements.quiz.innerHTML = `<p>${lesson.quiz.questions.length} questions in the bank · ${lesson.quiz.sampleSize} sampled · ${lesson.quiz.passingScore}% required to complete this lesson.</p><p class="helper-text">The assessment module is prepared separately.</p>`;
+  elements.notesText.value = progress.notes[id] ?? '';
+  renderCapstone();
+  renderPagination(lesson);
+  renderSidebar();
+  if (extensions.lab) extensions.lab(elements.lab, lesson, api);
+  if (extensions.quiz) extensions.quiz(elements.quiz, lesson, api);
+  closeNav();
+}
+
+const navigator = createNavigator({
+  lessons,
+  canAccess,
+  render: (id) => {
+    renderLesson(id);
+    elements.main.focus({ preventScroll: true });
+  },
+  getHash: () => window.location.hash,
+  setHash: (value) => window.history.replaceState(null, '', value),
+});
+
+function closeNav() {
+  document.body.classList.remove('nav-open');
+  elements.menu.setAttribute('aria-expanded', 'false');
+}
+
+function setNavOpen(open) {
+  document.body.classList.toggle('nav-open', open);
+  elements.menu.setAttribute('aria-expanded', String(open));
+  if (open) elements.nav.querySelector('button:not(:disabled)')?.focus();
+  else elements.menu.focus();
+}
+
+function applyTheme() {
+  document.documentElement.dataset.theme = progress.theme;
+  elements.theme.setAttribute('aria-pressed', String(progress.theme === 'dark'));
+  elements.theme.textContent = progress.theme === 'dark' ? 'Light theme' : 'Dark theme';
+}
+
+const api = {
+  course,
+  lessons,
+  getProgress: () => progress,
+  canAccess,
+  navigator,
+  setStatus,
+  sanitizeHtml,
+  escapeHtml,
+  recordAttempt(lessonId, attempt) {
+    progress = recordQuizAttempt(progress, lessonId, attempt);
+    persist();
+    renderSidebar();
+    return progress;
+  },
+  refresh() {
+    renderSidebar();
+    if (currentLessonId) renderLesson(currentLessonId);
+  },
+};
+
+window.ContextCourse = {
+  ...api,
+  registerExtension(name, renderer) {
+    if (!['quiz', 'lab', 'capstone'].includes(name)) throw new Error(`Unknown extension: ${name}`);
+    extensions[name] = renderer;
+    if (currentLessonId) renderLesson(currentLessonId);
+  },
+};
+
+elements.search.addEventListener('input', renderSidebar);
+elements.theme.addEventListener('click', () => {
+  progress.theme = progress.theme === 'dark' ? 'light' : 'dark';
+  persist();
+  applyTheme();
+});
+elements.menu.addEventListener('click', () => setNavOpen(!document.body.classList.contains('nav-open')));
+byId('nav-scrim').addEventListener('click', closeNav);
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && document.body.classList.contains('nav-open')) closeNav();
+});
+byId('brand-link').addEventListener('click', (event) => {
+  event.preventDefault();
+  navigator.goTo(lessons[0].id, 'brand');
+});
+
+elements.notesButton.addEventListener('click', () => {
+  const open = elements.notesPanel.hidden;
+  elements.notesPanel.hidden = !open;
+  elements.notesButton.setAttribute('aria-expanded', String(open));
+  if (open) elements.notesText.focus();
+});
+byId('save-note-button').addEventListener('click', () => {
+  if (!currentLessonId) return;
+  progress.notes = { ...progress.notes, [currentLessonId]: elements.notesText.value };
+  persist();
+  setStatus('Note saved in this browser.');
+});
+
+byId('export-button').addEventListener('click', () => {
+  const blob = new Blob([exportProgress(progress, lessons)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'context-engineering-progress.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+  setStatus('Progress export downloaded.');
+});
+byId('import-button').addEventListener('click', () => byId('import-file').click());
+byId('import-file').addEventListener('change', async (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    progress = importProgress(await file.text(), lessons);
+    persist();
+    applyTheme();
+    renderSidebar();
+    navigator.start();
+    setStatus('Progress imported and validated.');
+  } catch (error) {
+    setStatus(`Import rejected: ${error.message}`, true);
+  } finally {
+    event.target.value = '';
+  }
+});
+
+function renderGlossary(filter = '') {
+  const container = byId('glossary-list');
+  container.replaceChildren();
+  const terms = [...new Set(lessons.flatMap((lesson) => lesson.concepts))].sort((a, b) => a.localeCompare(b));
+  for (const term of terms) {
+    if (filter && !term.toLowerCase().includes(filter.toLowerCase())) continue;
+    const wrapper = makeElement('div', 'glossary-term');
+    wrapper.append(makeElement('strong', '', term));
+    const related = lessons.filter((lesson) => lesson.concepts.includes(term)).slice(0, 3).map((lesson) => lesson.title).join(' · ');
+    wrapper.append(makeElement('span', '', related));
+    container.append(wrapper);
+  }
+  if (container.children.length === 0) container.append(makeElement('p', 'helper-text', 'No terms match this filter.'));
+}
+byId('glossary-button').addEventListener('click', () => {
+  renderGlossary();
+  byId('glossary-dialog').showModal();
+  byId('glossary-search').focus();
+});
+byId('glossary-close').addEventListener('click', () => byId('glossary-dialog').close());
+byId('glossary-search').addEventListener('input', (event) => renderGlossary(event.target.value));
+
+elements.certificate.addEventListener('click', () => {
+  if (elements.certificate.disabled) return;
+  setStatus('Certificate print view is prepared in the study-tools module.');
+});
+
+applyTheme();
+renderSidebar();
+navigator.start();

@@ -137,7 +137,10 @@ export function loadCourse(root = process.cwd()) {
   for (const display of listJsonFiles(lessonsDirectory)) {
     if (!listed.has(display)) fail(`Manifest drift: ${display} is not listed in manifest.json.`);
   }
-  return { course: { ...manifest.course }, levels };
+  const result = { course: { ...manifest.course }, levels };
+  const capstonePath = resolve(root, 'capstone.json');
+  if (existsSync(capstonePath)) result.capstone = readJson(capstonePath, 'capstone.json');
+  return result;
 }
 
 export function renderCourseData(course) {

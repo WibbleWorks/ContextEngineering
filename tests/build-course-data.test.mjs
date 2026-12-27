@@ -279,3 +279,14 @@ test('--check rejects stale or missing generated files without rewriting them', 
     assert.equal(existsSync(generatedPath(root)), false);
   });
 });
+
+test('includes capstone.json in the offline bundle when present', (t) => {
+  const root = makeCourseFixture(t);
+  writeFileSync(join(root, 'capstone.json'), JSON.stringify({ id: 'CE-CAPSTONE-01', title: 'Independent dossier' }));
+
+  const result = runBuilder(root);
+
+  assertBuildSucceeds(result);
+  assert.equal(readGeneratedCourse(root).capstone.id, 'CE-CAPSTONE-01');
+  assert.equal(readGeneratedCourse(root).capstone.title, 'Independent dossier');
+});
