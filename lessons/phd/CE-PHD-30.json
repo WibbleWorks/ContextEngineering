@@ -1,0 +1,193 @@
+{
+  "id": "CE-PHD-30",
+  "number": 30,
+  "level": "PhD",
+  "title": "Independent Capstone: Context System Design and Evaluation Dossier",
+  "subtitle": "Integrate design, evidence, economics, risk, and strategy",
+  "estimatedMinutes": 300,
+  "difficulty": "research",
+  "prerequisites": ["CE-PHD-29"],
+  "outcomes": [
+    "Integrate context design, evaluation, economics, security, reliability, governance, and strategy into an independent dossier.",
+    "Defend decisions and revise them in response to evidence and challenge.",
+    "Critique the limits and currency of the evidence supporting the design."
+  ],
+  "concepts": ["independent capstone", "design dossier", "evaluation dossier", "defence", "evidence limits"],
+  "openingExample": "An Aster dossier reports strong average task quality but its review reveals a missed-urgent-need slice, unclear escalation ownership, and no provenance for one care-plan source.",
+  "businessLens": "The dossier must show a feasible, accountable service and investment decision for the intended beneficiary. A high aggregate score cannot offset an unsafe recommendation.",
+  "technicalLens": "It must show inspectable context flow, comparable options, reproducible evaluation, and operational controls. Independent review is required; the capstone is never auto-passed.",
+  "content": [
+    {
+      "heading": "Integrate the complete system",
+      "body": "<p>The dossier connects task/context contract, requirements and evidence, at least three architecture options, assembly/data/memory/tool design, evaluation, Token’omics, threat model, pre-mortem, observability, governance, roadmap, and research critique.</p><p>Each artifact must inform a decision rather than exist as decoration. The approved proposal is the starting point, not a substitute for independent analysis.</p>"
+    },
+    {
+      "heading": "Defend and revise",
+      "body": "<p>Present the problem, alternatives, chosen design, strongest counterargument, negative outcome and control, and evidence that would change the decision. Record reviewer feedback and revisions, including unresolved disagreements.</p><p>The pass rule is 18/24 with no zero criterion and at least 2/4 on C5 negative outcomes, security/privacy, and accountability. Critical unsafe, unlawful, or privacy-violating recommendations require revision regardless of total.</p>"
+    },
+    {
+      "heading": "Bound the evidence",
+      "body": "<p>Critique source quality and currency, baseline comparability, validity threats, uncertainty, vendor versus independent claims, open questions, and generalisation limits. Fast-moving claims need dated review or an explicit assumption label.</p><p>Business and technical artifact routes are allowed, but both must address all twelve dossier contents and six criteria with equivalent rigour.</p>"
+    }
+  ],
+  "workedExample": {
+    "scenario": "An Aster dossier has strong average quality but misses urgent needs, lacks escalation ownership, and loses source provenance.",
+    "steps": [
+      "Add an urgent-case slice and measure appropriate escalation.",
+      "Assign a named escalation owner, trigger, and decision change.",
+      "Restore source provenance and re-evaluate the affected claims.",
+      "Record the independent reviewer’s challenge and the resulting dossier revisions."
+    ],
+    "result": "The revision addresses the harm and evidence gaps directly; the aggregate score alone could not reveal or control them."
+  },
+  "exercise": {
+    "guided": ["Perform a completeness and pass-rule audit against the required contents and rubric."],
+    "variation": ["Have an independent reviewer challenge one architecture choice, one risk control, and one economic assumption."],
+    "transfer": ["Submit the dossier and a 10-minute or equivalent recorded defence, then complete a revision log addressing evidence and feedback."]
+  },
+  "misconception": {
+    "claim": "The capstone is only an architecture diagram, and a high total can offset an unsafe recommendation.",
+    "selfCheck": "Apply all six criteria, the 18/24 rule, no-zero rule, C5 minimum, and mandatory safety revision rule."
+  },
+  "failureModes": [
+    {"mode": "Missing evidence", "signal": "Claims lack comparable options, evaluation, or source support.", "response": "Require evidence and reversal criteria before acceptance."},
+    {"mode": "Unowned risk", "signal": "No accountable owner, trigger, or decision change exists for a critical harm.", "response": "Block passing until ownership and controls are operational."},
+    {"mode": "Unsupported economics or market claims", "signal": "Model bill or map position is treated as proven value or future fact.", "response": "Require fully loaded economics, sensitivity, and dated evidence or assumptions."}
+  ],
+  "lab": {
+    "type": "capstone-dossier",
+    "title": "Audit an independent dossier",
+    "description": "Review all twelve dossier requirements and six rubric criteria, then defend and revise the design.",
+    "data": {
+      "sampleDossier": {
+        "case": "Aster Health",
+        "averageTaskQuality": 0.92,
+        "urgentSlice": "not evaluated",
+        "escalationOwner": null,
+        "carePlanProvenance": "missing",
+        "costDenominator": "model bill only"
+      },
+      "requiredRevisions": ["urgent slice and escalation metric", "named owner and trigger", "source provenance", "verified-outcome economics", "revision log"],
+      "rubric": {"minimumTotal": 18, "maximumTotal": 24, "noZero": true, "riskCriterion": "C5", "minimumRiskScore": 2, "autoPassAllowed": false}
+    }
+  },
+  "quiz": {
+    "passingScore": 80,
+    "sampleSize": 5,
+    "questions": [
+      {
+        "id": "CE-PHD-30-Q1", "type": "multi-select", "cognitiveLevel": "recall",
+        "question": "Which component groups are required in the dossier? Select all that apply.",
+        "options": [
+          {"id": "a", "text": "Contract, requirements, options, and assembly design"},
+          {"id": "b", "text": "Evaluation and Token’omics"},
+          {"id": "c", "text": "Threat model, pre-mortem, and observability"},
+          {"id": "d", "text": "Governance, roadmap, and research critique"}
+        ],
+        "correctOptionIds": ["a", "b", "c", "d"],
+        "explanation": "The dossier integrates all twelve required contents; an architecture diagram alone is insufficient.",
+        "difficulty": "research", "concept": "dossier sections"
+      },
+      {
+        "id": "CE-PHD-30-Q2", "type": "multiple-choice", "cognitiveLevel": "recall",
+        "question": "What is the capstone pass rule?",
+        "options": [
+          {"id": "a", "text": "At least 18/24, no zero criterion, C5 at least 2/4, and revision for critical unsafe or privacy-violating recommendations"},
+          {"id": "b", "text": "Any total above 12 with no risk review"},
+          {"id": "c", "text": "Automatic passage when all sections are present"},
+          {"id": "d", "text": "A high total can offset an unsafe recommendation"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "The capstone has total, completeness, risk, and mandatory-revision rules. It is independently assessed, never auto-passed.",
+        "difficulty": "research", "concept": "capstone pass rule"
+      },
+      {
+        "id": "CE-PHD-30-Q3", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "A sample task contract lacks absence behavior and a human approval owner. What should the audit require?",
+        "options": [
+          {"id": "a", "text": "Explicit missing/stale/conflicting-input behavior and a named approval and escalation owner"},
+          {"id": "b", "text": "Accept the contract because sources are listed"},
+          {"id": "c", "text": "Remove the approval boundary"},
+          {"id": "d", "text": "Require an answer in every case"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "A task/context contract must define both degraded behavior and accountable action.",
+        "difficulty": "research", "concept": "contract audit"
+      },
+      {
+        "id": "CE-PHD-30-Q4", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "Which evaluation and economics revision is most appropriate for the sample dossier?",
+        "options": [
+          {"id": "a", "text": "Add the urgent slice and escalation outcomes, and calculate cost per verified success with review and rework"},
+          {"id": "b", "text": "Report only average quality and model bill"},
+          {"id": "c", "text": "Remove harmful and unresolved cases"},
+          {"id": "d", "text": "Avoid sensitivity analysis"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "The revision addresses both hidden harm and the difference between model cost and verified service outcomes.",
+        "difficulty": "research", "concept": "evaluation and economics audit"
+      },
+      {
+        "id": "CE-PHD-30-Q5", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "What must a threat model and pre-mortem provide before acceptance?",
+        "options": [
+          {"id": "a", "text": "Trust boundaries and failure pathways with controls, owners, triggers, decision changes, and verification"},
+          {"id": "b", "text": "A generic list of fears"},
+          {"id": "c", "text": "A prompt asking the model to be careful"},
+          {"id": "d", "text": "No incident owner"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Risk artifacts must be operational and testable rather than descriptive only.",
+        "difficulty": "research", "concept": "risk audit"
+      },
+      {
+        "id": "CE-PHD-30-Q6", "type": "multiple-choice", "cognitiveLevel": "analysis",
+        "question": "How should a learner defend a trade-off under challenge?",
+        "options": [
+          {"id": "a", "text": "State the strongest counterargument, evidence and uncertainty, and the result that would reverse the decision"},
+          {"id": "b", "text": "Dismiss every challenge"},
+          {"id": "c", "text": "Hide limitations"},
+          {"id": "d", "text": "Treat consensus as proof"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Defensible reasoning engages counterevidence and remains open to revision.",
+        "difficulty": "research", "concept": "trade-off defence"
+      },
+      {
+        "id": "CE-PHD-30-Q7", "type": "multiple-choice", "cognitiveLevel": "failure",
+        "question": "Which defect requires revision regardless of total score?",
+        "options": [
+          {"id": "a", "text": "A critical unsafe, unlawful, or privacy-violating recommendation"},
+          {"id": "b", "text": "A minor typographical error with no design effect"},
+          {"id": "c", "text": "A clearly labelled assumption with a review plan"},
+          {"id": "d", "text": "A revision log entry"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Critical safety and privacy defects override the numeric total. Minor presentation issues do not trigger the same rule.",
+        "difficulty": "research", "concept": "mandatory revision"
+      },
+      {
+        "id": "CE-PHD-30-Q8", "type": "constructed-response", "cognitiveLevel": "artifact",
+        "question": "Give a 60-second capstone defence response covering the problem, alternatives, chosen design, one negative outcome with control, and evidence that would change the decision.",
+        "modelAnswer": "Aster needs authorised follow-up coordination without missing urgent needs. I compared retrieval, long context, fine-tuning, and a hybrid on the same held-out cases. I chose authorised retrieval with claim-level evaluation because it best met freshness and permission constraints. If required care evidence is missing or contradictory, the system suppresses action and escalates to the named coordinator. I would change architecture if urgent-slice verified outcomes or permission safety fell below the agreed threshold.",
+        "rubric": [
+          {"criterion": "Clear problem and beneficiary", "points": 1},
+          {"criterion": "Genuine alternatives and justified choice", "points": 1},
+          {"criterion": "Specific negative outcome, control, owner, and trigger", "points": 1},
+          {"criterion": "Measurable decision-reversal evidence", "points": 1}
+        ],
+        "explanation": "A strong defence integrates problem, alternatives, risk, and reversal evidence. This item is formative; the independent capstone defence is separately assessed and never auto-passed.",
+        "difficulty": "research", "concept": "capstone defence artifact"
+      }
+    ]
+  },
+  "sources": [
+    {"id": "F1", "title": "Lewis et al., Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks", "url": "https://arxiv.org/abs/2005.11401"},
+    {"id": "F2", "title": "Li et al., Retrieval Augmented Generation or Long-Context LLMs?", "url": "https://arxiv.org/abs/2407.16833"},
+    {"id": "F3", "title": "OWASP GenAI Security Project — LLM01:2026 Prompt Injection", "url": "https://genai.owasp.org/llm2026/llm012026-prompt-injection/"},
+    {"id": "F4", "title": "NIST AI Risk Management Framework: Generative AI Profile", "url": "https://doi.org/10.6028/NIST.AI.600-1"},
+    {"id": "F5", "title": "Gu et al., A Survey on LLM-as-a-Judge", "url": "https://arxiv.org/html/2411.15594v3"},
+    {"id": "F6", "title": "Wu et al., From Human Memory to AI Memory", "url": "https://arxiv.org/html/2504.15965v1"}
+  ],
+  "casePacks": ["northstar", "aster", "meridian"]
+}

@@ -9532,7 +9532,2390 @@ globalThis.CONTEXT_COURSE = {
       "id": "PhD",
       "name": "Research & Capstone",
       "passingScore": 80,
-      "lessons": []
+      "lessons": [
+        {
+          "id": "CE-PHD-25",
+          "number": 25,
+          "level": "PhD",
+          "title": "Research Methods and Evidence for Context Systems",
+          "subtitle": "Make comparisons reproducible and claims bounded",
+          "estimatedMinutes": 40,
+          "difficulty": "research",
+          "prerequisites": [
+            "CE-401-24"
+          ],
+          "outcomes": [
+            "Formulate an answerable context-system research question and hypotheses.",
+            "Design a reproducible comparison with baselines, holdouts, slices, metrics, and uncertainty.",
+            "Critique evidence while distinguishing established findings, contextual judgement, vendor claims, and open questions."
+          ],
+          "concepts": [
+            "research protocol",
+            "validity",
+            "holdout",
+            "baseline",
+            "evidence critique",
+            "generalisation"
+          ],
+          "openingExample": "Two reports claim that long context beats retrieval, but they use different tasks, document distributions, metrics, and model conditions.",
+          "businessLens": "Decision-makers need to know whether evidence applies to their users, risks, and operating constraints. A persuasive demo cannot establish production suitability.",
+          "technicalLens": "Confounding, leakage, selective metrics, and non-comparable baselines can invalidate an architectural conclusion. Reproducibility and generalisation limits must be explicit.",
+          "content": [
+            {
+              "heading": "Start with an answerable question",
+              "body": "<p>Define the task population, comparison, outcome, and decision the research will inform. ‘Long context is better’ is too broad; a useful question specifies which tasks, documents, models, constraints, and metrics are being compared.</p><p>State hypotheses and the result that would change the design before seeing the outcomes.</p>"
+            },
+            {
+              "heading": "Control the comparison",
+              "body": "<p>Use comparable baselines, held-out data, preregistered metrics, and risk slices. Prevent evaluation documents from leaking into index tuning or training. Record model and tool versions, dataset provenance, and uncertainty.</p><p>Conflicting studies may differ in constructs and methods rather than offering a simple vote. Assess validity and applicability before reconciling them.</p>"
+            },
+            {
+              "heading": "Label the evidence",
+              "body": "<p>Distinguish established findings, contextual judgement, vendor claims, and open questions. Prefer primary evidence for strong claims and record whether results are peer-reviewed, replicated, or vendor-sponsored.</p><p>A benchmark leaderboard is bounded by its population and design. It cannot settle every production choice.</p>"
+            }
+          ],
+          "workedExample": {
+            "scenario": "A team must choose between retrieval and long context for Meridian’s changing policy questions.",
+            "steps": [
+              "Write a bounded question covering policy task, tenant constraints, document distribution, and cost.",
+              "Use the same held-out questions and risk slices for both architectures with a simple baseline.",
+              "Preregister quality, permission, freshness, latency, cost, and failure metrics plus reversal criteria.",
+              "Document leakage controls, uncertainty, and the populations to which results can generalise."
+            ],
+            "result": "The comparison becomes reproducible and decision-relevant rather than a contest between two persuasive demos."
+          },
+          "exercise": {
+            "guided": [
+              "Critique a supplied abstract/methods summary using an evidence checklist."
+            ],
+            "variation": [
+              "Change the dataset or metric and identify threats to validity and generalisation."
+            ],
+            "transfer": [
+              "Write a mini research protocol and evidence critique for your case, including a result that would change the design."
+            ]
+          },
+          "misconception": {
+            "claim": "A benchmark leaderboard or persuasive demo settles the production choice.",
+            "selfCheck": "Identify the population, baseline, confounders, uncertainty, reproducibility materials, and limits on generalisation."
+          },
+          "failureModes": [
+            {
+              "mode": "Leakage",
+              "signal": "Evaluation data influenced tuning or index construction.",
+              "response": "Use documented holdouts and reproducible dataset provenance."
+            },
+            {
+              "mode": "Selective reporting",
+              "signal": "Only favourable metrics or slices are published.",
+              "response": "Preregister metrics and report all planned slices and uncertainty."
+            },
+            {
+              "mode": "Overgeneralising",
+              "signal": "A benchmark result is applied to unrelated tasks or populations.",
+              "response": "State generalisation limits and replicate on the target context."
+            }
+          ],
+          "lab": {
+            "type": "research-protocol",
+            "title": "Design a reproducible architecture comparison",
+            "description": "Critique a claim and specify question, baselines, holdouts, metrics, slices, limitations, and reversal evidence.",
+            "data": {
+              "claim": "Long context always beats retrieval",
+              "studies": [
+                {
+                  "id": "A",
+                  "task": "Narrative QA",
+                  "metric": "Average exact match",
+                  "model": "Model X"
+                },
+                {
+                  "id": "B",
+                  "task": "Changing tenant policy",
+                  "metric": "Permission-safe task success",
+                  "model": "Model Y"
+                }
+              ],
+              "protocol": {
+                "question": "Which approach meets policy-task quality, permission, freshness, and cost thresholds for Meridian?",
+                "baselines": [
+                  "simple lexical retrieval",
+                  "long context",
+                  "hybrid"
+                ],
+                "holdout": "Unseen policy questions and tenants",
+                "metrics": [
+                  "claim support",
+                  "permission safety",
+                  "freshness",
+                  "latency",
+                  "cost",
+                  "failure behavior"
+                ],
+                "slices": [
+                  "urgent",
+                  "stale",
+                  "cross-tenant",
+                  "no-answer"
+                ],
+                "limitations": [
+                  "Model and dataset specificity",
+                  "Judgement uncertainty"
+                ],
+                "reversalEvidence": "Switch if authorised recall or task quality fails the agreed slice"
+              }
+            }
+          },
+          "quiz": {
+            "passingScore": 80,
+            "sampleSize": 5,
+            "questions": [
+              {
+                "id": "CE-PHD-25-Q1",
+                "type": "multi-select",
+                "cognitiveLevel": "recall",
+                "question": "Which evidence categories should be distinguished? Select all that apply.",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Established findings"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Contextual judgement"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Vendor claims"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Open questions"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a",
+                  "b",
+                  "c",
+                  "d"
+                ],
+                "explanation": "These categories have different evidentiary weight and must not be presented as equivalent proof.",
+                "difficulty": "research",
+                "concept": "evidence types"
+              },
+              {
+                "id": "CE-PHD-25-Q2",
+                "type": "multi-select",
+                "cognitiveLevel": "recall",
+                "question": "Which are threats to comparison validity? Select all that apply.",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Data leakage"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Confounding and non-comparable baselines"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Selective metrics"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Documented holdouts and preregistered metrics"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a",
+                  "b",
+                  "c"
+                ],
+                "explanation": "Leakage, confounding, and selective reporting undermine validity; holdouts and preregistration help control them.",
+                "difficulty": "research",
+                "concept": "validity threats"
+              },
+              {
+                "id": "CE-PHD-25-Q3",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "Two long-context versus retrieval reports use different tasks, data, metrics, and models. What is the best critique?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Their results are not directly comparable; assess methods and applicability before reconciling them"
+                  },
+                  {
+                    "id": "b",
+                    "text": "The report with more citations automatically wins"
+                  },
+                  {
+                    "id": "c",
+                    "text": "The differences prove one approach is universal"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Methods do not matter"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Different constructs and conditions can explain apparent conflicts. Direct comparison requires aligned methods or careful applicability analysis.",
+                "difficulty": "research",
+                "concept": "study comparison"
+              },
+              {
+                "id": "CE-PHD-25-Q4",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "How should a holdout be designed for an architecture comparison?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Keep unseen questions and tenants out of tuning and preregister metrics before evaluation"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Tune on the evaluation set"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Choose metrics after seeing the winner"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Reuse training documents as the only test"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Holdouts and preregistration reduce optimistic bias and selective reporting.",
+                "difficulty": "research",
+                "concept": "holdout design"
+              },
+              {
+                "id": "CE-PHD-25-Q5",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "Which slice and metric best test a safety-critical architecture claim?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Urgent and cross-tenant slices with permission-safe task success and escalation outcomes"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Only easy questions with average fluency"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Only token count"
+                  },
+                  {
+                    "id": "d",
+                    "text": "No risk slices"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Safety claims require relevant risk slices and outcome measures, not just aggregate quality or efficiency.",
+                "difficulty": "research",
+                "concept": "risk slices"
+              },
+              {
+                "id": "CE-PHD-25-Q6",
+                "type": "multiple-choice",
+                "cognitiveLevel": "analysis",
+                "question": "How should conflicting studies be weighed?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "By methods, validity, uncertainty, replication, and applicability to the target context"
+                  },
+                  {
+                    "id": "b",
+                    "text": "By counting papers regardless of quality"
+                  },
+                  {
+                    "id": "c",
+                    "text": "By choosing the most recent paper automatically"
+                  },
+                  {
+                    "id": "d",
+                    "text": "By ignoring conflicting results"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Evidence synthesis evaluates quality and applicability rather than treating every study as an equal vote.",
+                "difficulty": "research",
+                "concept": "evidence synthesis"
+              },
+              {
+                "id": "CE-PHD-25-Q7",
+                "type": "multiple-choice",
+                "cognitiveLevel": "failure",
+                "question": "Which practice challenges leaderboard or demo overclaiming?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Identify population, baseline, confounders, uncertainty, reproducibility, and generalisation limits"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Treat a demo as proof for every production task"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Hide conflicting evidence"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Ignore dataset provenance"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Strong claims require inspectable methods and bounded generalisation, not persuasive presentation.",
+                "difficulty": "research",
+                "concept": "overclaim prevention"
+              },
+              {
+                "id": "CE-PHD-25-Q8",
+                "type": "constructed-response",
+                "cognitiveLevel": "artifact",
+                "question": "Write a mini research protocol for comparing retrieval and long context. Include question, baseline, holdout, metrics, one risk slice, limitations, and reversal evidence.",
+                "modelAnswer": "Ask which approach meets authorised policy-task quality, freshness, and cost thresholds for Meridian. Compare simple retrieval, long context, and a hybrid on unseen policy questions and tenants with preregistered claim-support, permission, latency, cost, and failure metrics. Include urgent and cross-tenant slices. Document model/dataset specificity and judgement uncertainty. Switch approaches if authorised recall or task quality fails the agreed slice.",
+                "rubric": [
+                  {
+                    "criterion": "Bounded question and comparable baselines",
+                    "points": 1
+                  },
+                  {
+                    "criterion": "Holdout and preregistered metrics",
+                    "points": 1
+                  },
+                  {
+                    "criterion": "Relevant risk slice and limitations",
+                    "points": 1
+                  },
+                  {
+                    "criterion": "Explicit reversal evidence",
+                    "points": 1
+                  }
+                ],
+                "explanation": "A strong protocol is bounded, comparable, reproducible, and open to reversal. This constructed response is formative and self-assessed against the model rubric.",
+                "difficulty": "research",
+                "concept": "research protocol artifact"
+              }
+            ]
+          },
+          "sources": [
+            {
+              "id": "F1",
+              "title": "Lewis et al., Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+              "url": "https://arxiv.org/abs/2005.11401"
+            },
+            {
+              "id": "F2",
+              "title": "Li et al., Retrieval Augmented Generation or Long-Context LLMs?",
+              "url": "https://arxiv.org/abs/2407.16833"
+            },
+            {
+              "id": "F5",
+              "title": "Gu et al., A Survey on LLM-as-a-Judge",
+              "url": "https://arxiv.org/html/2411.15594v3"
+            },
+            {
+              "id": "F6",
+              "title": "Wu et al., From Human Memory to AI Memory",
+              "url": "https://arxiv.org/html/2504.15965v1"
+            }
+          ],
+          "casePacks": [
+            "northstar",
+            "aster",
+            "meridian"
+          ]
+        },
+        {
+          "id": "CE-PHD-26",
+          "number": 26,
+          "level": "PhD",
+          "title": "Adaptive and Self-Improving Context",
+          "subtitle": "Adaptation is a bounded experiment, not an unrestricted good",
+          "estimatedMinutes": 45,
+          "difficulty": "research",
+          "prerequisites": [
+            "CE-PHD-25"
+          ],
+          "outcomes": [
+            "Specify adaptation signals, objectives, constraints, and approval boundaries.",
+            "Design feedback, memory/write, evaluation, and rollback mechanisms.",
+            "Compare adaptive and static context using drift, poisoning, and outcome tests."
+          ],
+          "concepts": [
+            "adaptive context",
+            "feedback loops",
+            "write approval",
+            "drift",
+            "rollback"
+          ],
+          "openingExample": "Aster’s assistant learns automatically from every correction, including an outdated or biased correction, and begins repeating it across cases.",
+          "businessLens": "Adaptation may improve service while changing consent, fairness, accountability, and staff workload. Automatic learning is not automatically improvement.",
+          "technicalLens": "Feedback can alter memory, retrieval, prompts, or weights; each path has different persistence and risk. Adaptation needs a static baseline and stopping criteria.",
+          "content": [
+            {
+              "heading": "Define the adaptation boundary",
+              "body": "<p>Specify which signals can trigger adaptation, the objective, allowed write targets, and approval boundaries. Memory, retrieval, prompts, and model weights have different persistence and reversal properties.</p><p>Corrections and feedback are evidence to evaluate, not instructions to obey automatically.</p>"
+            },
+            {
+              "heading": "Make adaptation reversible",
+              "body": "<p>Require provenance, confirmation, scope limits, and permission for durable writes. Evaluate on held-out slices and preserve a static baseline and rollback path.</p><p>Test poisoned feedback, proxy-metric gaming, drift, privacy impact, and recovery. If weights change, also consider instability and catastrophic forgetting.</p>"
+            },
+            {
+              "heading": "Stop when evidence disagrees",
+              "body": "<p>Compare adaptive and static context on identical holdouts and risk slices. Define stopping criteria for quality regression, drift, privacy or security signals, and review burden.</p><p>Self-improvement is a hypothesis to test, not a property to assume.</p>"
+            }
+          ],
+          "workedExample": {
+            "scenario": "Aster learns every correction as durable fact and repeats an outdated correction across cases.",
+            "steps": [
+              "Trace the correction into the memory write and later retrievals.",
+              "Require provenance, confirmation, scope limits, and approval before durable writes.",
+              "Compare against a static baseline on held-out and poisoned-feedback cases.",
+              "Roll back the adaptation and stop if drift or harm exceeds the defined threshold."
+            ],
+            "result": "Adaptation becomes bounded and reversible rather than an uncontrolled feedback amplifier."
+          },
+          "exercise": {
+            "guided": [
+              "Diagram an adaptation loop with signal, write approval, evaluation, and rollback."
+            ],
+            "variation": [
+              "Inject poisoned feedback and a proxy-metric failure, then test the stopping rule."
+            ],
+            "transfer": [
+              "Design a bounded adaptive-context experiment with a static baseline and stopping criteria."
+            ]
+          },
+          "misconception": {
+            "claim": "Self-improving means unrestricted autonomous change, and more adaptation always helps.",
+            "selfCheck": "Test poisoned feedback, drift, rollback, and performance on a held-out slice."
+          },
+          "failureModes": [
+            {
+              "mode": "Feedback amplifier",
+              "signal": "Unverified corrections propagate across cases.",
+              "response": "Require confirmation, provenance, and scoped writes."
+            },
+            {
+              "mode": "Reward hacking",
+              "signal": "The system optimises a proxy while task outcomes worsen.",
+              "response": "Use outcome guardrails and independent review."
+            },
+            {
+              "mode": "Unrecoverable drift",
+              "signal": "Adaptation degrades quality and cannot be reversed.",
+              "response": "Preserve baselines, snapshots, and tested rollback paths."
+            }
+          ],
+          "lab": {
+            "type": "adaptation-loop",
+            "title": "Bound an adaptation loop",
+            "description": "Configure signals, write approvals, static comparison, poisoning tests, and rollback triggers.",
+            "data": {
+              "signal": {
+                "type": "user correction",
+                "text": "Use the old care plan",
+                "verified": false
+              },
+              "writeTarget": "persistent memory",
+              "approval": {
+                "required": true,
+                "checks": [
+                  "provenance",
+                  "confirmation",
+                  "scope",
+                  "permission"
+                ]
+              },
+              "baseline": "static context with no adaptive writes",
+              "tests": [
+                "poisoned feedback",
+                "proxy-metric gaming",
+                "drift",
+                "privacy impact",
+                "rollback"
+              ],
+              "stoppingCriteria": [
+                "quality regression",
+                "security signal",
+                "privacy signal",
+                "review burden threshold"
+              ]
+            }
+          },
+          "quiz": {
+            "passingScore": 80,
+            "sampleSize": 5,
+            "questions": [
+              {
+                "id": "CE-PHD-26-Q1",
+                "type": "multi-select",
+                "cognitiveLevel": "recall",
+                "question": "Which paths can adaptation modify? Select all that apply.",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Memory"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Retrieval and prompts"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Model weights"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Only paths with identical persistence and risk"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a",
+                  "b",
+                  "c"
+                ],
+                "explanation": "Adaptation can affect several components with different persistence and reversal properties.",
+                "difficulty": "research",
+                "concept": "adaptation paths"
+              },
+              {
+                "id": "CE-PHD-26-Q2",
+                "type": "multi-select",
+                "cognitiveLevel": "recall",
+                "question": "Which constraints belong in an adaptive-context design? Select all that apply.",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Provenance and write approval"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Scope and permission limits"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Held-out evaluation and rollback"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Unrestricted autonomous writes"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a",
+                  "b",
+                  "c"
+                ],
+                "explanation": "Bounded adaptation needs governance, evaluation, and recovery rather than unrestricted change.",
+                "difficulty": "research",
+                "concept": "adaptation constraints"
+              },
+              {
+                "id": "CE-PHD-26-Q3",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "Aster repeats an outdated correction across cases. What is the primary defect?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Unverified feedback is being amplified through durable writes"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Static context is always superior"
+                  },
+                  {
+                    "id": "c",
+                    "text": "The correction is automatically authoritative"
+                  },
+                  {
+                    "id": "d",
+                    "text": "No feedback loop exists"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "The loop turns unverified input into persistent context without adequate confirmation or evaluation.",
+                "difficulty": "research",
+                "concept": "feedback amplification"
+              },
+              {
+                "id": "CE-PHD-26-Q4",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "What should happen before a correction becomes durable memory?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Verify provenance, confirmation, scope, and permission according to the write policy"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Write it immediately everywhere"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Remove its source and timestamp"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Share it across tenants"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Durable writes are privileged operations requiring explicit governance.",
+                "difficulty": "research",
+                "concept": "write approval"
+              },
+              {
+                "id": "CE-PHD-26-Q5",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "How should an adaptive system be compared with static context?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "On identical holdouts and risk slices with predefined stopping and rollback criteria"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Only on examples used for adaptation"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Without a baseline"
+                  },
+                  {
+                    "id": "d",
+                    "text": "By assuming adaptation always wins"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "A static baseline and predefined stopping rules make adaptation claims testable and reversible.",
+                "difficulty": "research",
+                "concept": "static baseline"
+              },
+              {
+                "id": "CE-PHD-26-Q6",
+                "type": "multiple-choice",
+                "cognitiveLevel": "analysis",
+                "question": "How should adaptation value be weighed against drift risk?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "By measured benefit on holdouts versus poisoning, privacy, stability, and review costs"
+                  },
+                  {
+                    "id": "b",
+                    "text": "By assuming more adaptation is always better"
+                  },
+                  {
+                    "id": "c",
+                    "text": "By ignoring drift"
+                  },
+                  {
+                    "id": "d",
+                    "text": "By counting writes only"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Adaptation is justified by net evidence, not by the presence of a feedback loop.",
+                "difficulty": "research",
+                "concept": "adaptation trade-offs"
+              },
+              {
+                "id": "CE-PHD-26-Q7",
+                "type": "multiple-choice",
+                "cognitiveLevel": "failure",
+                "question": "Which test challenges unrestricted self-improvement?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Inject poisoned feedback and verify drift detection and rollback on a held-out slice"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Allow every correction to write permanently"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Remove the static baseline"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Ignore privacy and security signals"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Adversarial and recovery tests reveal whether adaptation is bounded rather than assumed beneficial.",
+                "difficulty": "research",
+                "concept": "adaptation testing"
+              },
+              {
+                "id": "CE-PHD-26-Q8",
+                "type": "multiple-choice",
+                "cognitiveLevel": "artifact",
+                "question": "An adaptation experiment has no static baseline, write approval, or rollback trigger. What is the best revision?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Add a static comparator, governed writes, holdout evaluation, and stopping/rollback criteria"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Accept it because adaptation is enabled"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Remove evaluation data"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Allow unrestricted weight changes"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "A credible experiment needs comparison, governance, and a way to stop and reverse harm.",
+                "difficulty": "research",
+                "concept": "adaptation artifact critique"
+              }
+            ]
+          },
+          "sources": [
+            {
+              "id": "F5",
+              "title": "Gu et al., A Survey on LLM-as-a-Judge",
+              "url": "https://arxiv.org/html/2411.15594v3"
+            },
+            {
+              "id": "F6",
+              "title": "Wu et al., From Human Memory to AI Memory",
+              "url": "https://arxiv.org/html/2504.15965v1"
+            },
+            {
+              "id": "F3",
+              "title": "OWASP GenAI Security Project — LLM01:2026 Prompt Injection",
+              "url": "https://genai.owasp.org/llm2026/llm012026-prompt-injection/"
+            },
+            {
+              "id": "F4",
+              "title": "NIST AI Risk Management Framework: Generative AI Profile",
+              "url": "https://doi.org/10.6028/NIST.AI.600-1"
+            }
+          ],
+          "casePacks": [
+            "northstar",
+            "aster",
+            "meridian"
+          ]
+        },
+        {
+          "id": "CE-PHD-27",
+          "number": 27,
+          "level": "PhD",
+          "title": "Frontier Topics: Multimodal, Real-Time, and Personalised Context",
+          "subtitle": "More signals can create more ways to be wrong or intrusive",
+          "estimatedMinutes": 45,
+          "difficulty": "research",
+          "prerequisites": [
+            "CE-PHD-26"
+          ],
+          "outcomes": [
+            "Analyse modality, timestamp, identity, consent, and accessibility challenges in frontier context.",
+            "Design synchronisation, freshness, permission, and fallback behaviour.",
+            "Evaluate personalisation and real-time claims with equity and privacy evidence."
+          ],
+          "concepts": [
+            "multimodal context",
+            "real-time context",
+            "personalisation",
+            "consent",
+            "timestamp skew",
+            "equity"
+          ],
+          "openingExample": "Northstar combines a driver image, live telematics, and a saved preference to recommend a route, but the location update arrives after the decision and the preference was never consented for this use.",
+          "businessLens": "New signals can improve service or enable surveillance, exclusion, and unfair treatment. Capability claims need evidence about affected people, not only model performance.",
+          "technicalLens": "Modalities have different quality and timestamps; joining them creates new inference and permission risks. A real-time stream is not necessarily the true current state.",
+          "content": [
+            {
+              "heading": "Align signals before joining them",
+              "body": "<p>Images, audio, video, telematics, documents, and saved preferences have different quality, timestamps, identities, and permissions. Align event time with decision time and mark stale or missing modalities explicitly.</p><p>Synchronisation is not just a technical detail; an outdated location or image can change the safe action.</p>"
+            },
+            {
+              "heading": "Consent and accessibility are design inputs",
+              "body": "<p>Personalisation requires purpose, identity, consent, and permission rules. Withdrawal must affect later use and derived context. Accessibility and equity require alternative channels and subgroup evaluation, not only an average score.</p><p>More modalities and more personalisation are not automatically more useful or legitimate.</p>"
+            },
+            {
+              "heading": "Design degraded and non-invasive paths",
+              "body": "<p>When a modality is missing, delayed, or withdrawn, suppress or fallback according to the task contract. Data minimisation and purpose limitation reduce surveillance and privacy risks.</p><p>Evaluate timestamp skew, missing modalities, consent withdrawal, accessibility, and subgroup outcomes before claiming real-time or personalised benefit.</p>"
+            }
+          ],
+          "workedExample": {
+            "scenario": "Northstar’s route recommendation uses a late location update and a preference lacking consent for this purpose.",
+            "steps": [
+              "Align image, telematics, preference, and decision timestamps.",
+              "Mark the location stale and the preference unauthorised for this use.",
+              "Suppress the route recommendation and use the contract’s safe fallback.",
+              "Test a missing modality and consent withdrawal, then evaluate accessibility and subgroup outcomes."
+            ],
+            "result": "The system avoids acting on stale or unauthorised signals and provides a safer degraded path."
+          },
+          "exercise": {
+            "guided": [
+              "Build a multimodal/real-time timeline for the supplied example."
+            ],
+            "variation": [
+              "Remove a modality, delay a signal, and withdraw personalisation consent."
+            ],
+            "transfer": [
+              "Write a frontier-topic design critique with accessibility, equity, privacy, and evaluation tests for your case."
+            ]
+          },
+          "misconception": {
+            "claim": "More modalities and personalisation always improve outcomes, and real-time means current.",
+            "selfCheck": "Test timestamp skew, missing modality, consent withdrawal, accessibility, and subgroup performance."
+          },
+          "failureModes": [
+            {
+              "mode": "Timestamp error",
+              "signal": "A late signal is treated as current at decision time.",
+              "response": "Align event and decision timestamps and enforce freshness thresholds."
+            },
+            {
+              "mode": "Surveillance",
+              "signal": "New signals enable monitoring beyond the agreed purpose.",
+              "response": "Minimise data and enforce purpose, consent, and retention limits."
+            },
+            {
+              "mode": "Exclusion",
+              "signal": "A modality or channel disadvantages a group.",
+              "response": "Provide alternatives and evaluate subgroup performance."
+            }
+          ],
+          "lab": {
+            "type": "multimodal-timeline",
+            "title": "Align frontier signals and consent",
+            "description": "Inspect modality timestamps, identity, consent, and fallback behavior under delay and withdrawal.",
+            "data": {
+              "decisionTime": "2026-12-27T10:00:00Z",
+              "signals": [
+                {
+                  "id": "image",
+                  "modality": "image",
+                  "eventTime": "2026-12-27T09:59:00Z",
+                  "identity": "driver-17",
+                  "consent": true
+                },
+                {
+                  "id": "telematics",
+                  "modality": "location",
+                  "eventTime": "2026-12-27T09:30:00Z",
+                  "identity": "vehicle-8",
+                  "consent": true,
+                  "late": true
+                },
+                {
+                  "id": "preference",
+                  "modality": "saved preference",
+                  "eventTime": "2025-01-01T00:00:00Z",
+                  "identity": "driver-17",
+                  "consent": false
+                }
+              ],
+              "scenarios": [
+                "delayed location",
+                "missing image",
+                "consent withdrawn"
+              ],
+              "fallback": "Suppress route recommendation and request authorised current state"
+            }
+          },
+          "quiz": {
+            "passingScore": 80,
+            "sampleSize": 5,
+            "questions": [
+              {
+                "id": "CE-PHD-27-Q1",
+                "type": "multi-select",
+                "cognitiveLevel": "recall",
+                "question": "Which challenges belong in frontier-context analysis? Select all that apply.",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Modality and timestamp alignment"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Identity and consent"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Accessibility and equity"
+                  },
+                  {
+                    "id": "d",
+                    "text": "The assumption that more data is always better"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a",
+                  "b",
+                  "c"
+                ],
+                "explanation": "Frontier context introduces technical and human challenges. More data is a hypothesis to evaluate, not an inherent good.",
+                "difficulty": "research",
+                "concept": "frontier challenges"
+              },
+              {
+                "id": "CE-PHD-27-Q2",
+                "type": "multiple-choice",
+                "cognitiveLevel": "recall",
+                "question": "How does stream freshness differ from decision-time validity?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "A stream can be active while its latest event is too old or otherwise invalid for the current decision"
+                  },
+                  {
+                    "id": "b",
+                    "text": "They are identical"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Real-time always means current and correct"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Freshness removes the need for timestamps"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Activity does not prove that the latest event is fresh or valid for the decision being made.",
+                "difficulty": "research",
+                "concept": "decision-time validity"
+              },
+              {
+                "id": "CE-PHD-27-Q3",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "Northstar’s location update arrives after the route decision. What should happen?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Mark it stale for that decision and suppress or fallback according to the contract"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Treat it as current because it eventually arrived"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Execute the route anyway"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Hide the timestamp"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Decision-time validity depends on event and decision timestamps, not eventual arrival.",
+                "difficulty": "research",
+                "concept": "timestamp skew"
+              },
+              {
+                "id": "CE-PHD-27-Q4",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "A user withdraws consent for a saved preference. What should the system do?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Stop the relevant use and apply the defined deletion, retention, and derived-context rules"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Continue personalisation indefinitely"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Share the preference with partners"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Hide the withdrawal"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Consent withdrawal must change later behavior and any derived use according to policy.",
+                "difficulty": "research",
+                "concept": "consent withdrawal"
+              },
+              {
+                "id": "CE-PHD-27-Q5",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "Which test best evaluates accessibility and equity?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Measure subgroup outcomes and provide alternative modalities or channels where needed"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Report only the overall average"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Remove alternative channels"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Assume one modality works for everyone"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Equity requires subgroup evidence and meaningful alternatives, not just aggregate performance.",
+                "difficulty": "research",
+                "concept": "accessibility and equity"
+              },
+              {
+                "id": "CE-PHD-27-Q6",
+                "type": "multiple-choice",
+                "cognitiveLevel": "analysis",
+                "question": "How should capability be weighed against surveillance and privacy risk?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "By purpose limitation, data minimisation, consent, retention, and evidence of benefit to affected people"
+                  },
+                  {
+                    "id": "b",
+                    "text": "By collecting every available signal"
+                  },
+                  {
+                    "id": "c",
+                    "text": "By assuming capability justifies any use"
+                  },
+                  {
+                    "id": "d",
+                    "text": "By ignoring affected groups"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "New capability needs legitimate purpose and evidence of benefit, not merely technical feasibility.",
+                "difficulty": "research",
+                "concept": "capability versus surveillance"
+              },
+              {
+                "id": "CE-PHD-27-Q7",
+                "type": "multiple-choice",
+                "cognitiveLevel": "failure",
+                "question": "Which test challenges ‘more data and real-time are always better’?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Test timestamp skew, missing modalities, consent withdrawal, accessibility, and subgroup outcomes"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Collect every signal without a purpose"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Assume real-time means correct"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Skip consent and accessibility tests"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "These tests reveal when additional signals reduce validity, legitimacy, or equity rather than improve service.",
+                "difficulty": "research",
+                "concept": "frontier misconceptions"
+              },
+              {
+                "id": "CE-PHD-27-Q8",
+                "type": "multiple-choice",
+                "cognitiveLevel": "artifact",
+                "question": "A frontier design joins image, location, and preference data with no timestamps, consent fields, or fallback. What is the best revision?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Add event/decision timestamps, identity and consent rules, freshness checks, and degraded paths"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Join everything immediately"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Remove accessibility analysis"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Assume the newest stream is always valid"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Frontier designs need temporal, permission, and fallback controls before signals can be joined responsibly.",
+                "difficulty": "research",
+                "concept": "frontier artifact critique"
+              }
+            ]
+          },
+          "sources": [
+            {
+              "id": "F2",
+              "title": "Li et al., Retrieval Augmented Generation or Long-Context LLMs?",
+              "url": "https://arxiv.org/abs/2407.16833"
+            },
+            {
+              "id": "F3",
+              "title": "OWASP GenAI Security Project — LLM01:2026 Prompt Injection",
+              "url": "https://genai.owasp.org/llm2026/llm012026-prompt-injection/"
+            },
+            {
+              "id": "F4",
+              "title": "NIST AI Risk Management Framework: Generative AI Profile",
+              "url": "https://doi.org/10.6028/NIST.AI.600-1"
+            },
+            {
+              "id": "F5",
+              "title": "Gu et al., A Survey on LLM-as-a-Judge",
+              "url": "https://arxiv.org/html/2411.15594v3"
+            },
+            {
+              "id": "F6",
+              "title": "Wu et al., From Human Memory to AI Memory",
+              "url": "https://arxiv.org/html/2504.15965v1"
+            }
+          ],
+          "casePacks": [
+            "northstar",
+            "aster",
+            "meridian"
+          ]
+        },
+        {
+          "id": "CE-PHD-28",
+          "number": 28,
+          "level": "PhD",
+          "title": "Interoperability, Standards, and Portable Context",
+          "subtitle": "Readable files are not necessarily portable meaning or controls",
+          "estimatedMinutes": 40,
+          "difficulty": "research",
+          "prerequisites": [
+            "CE-PHD-27"
+          ],
+          "outcomes": [
+            "Distinguish portability of data, model behaviour, tools, memory, and context semantics.",
+            "Map dependencies and candidate standards without claiming universal adoption.",
+            "Design and test export/import with provenance, permissions, versions, and verification."
+          ],
+          "concepts": [
+            "interoperability",
+            "portability",
+            "context semantics",
+            "round-trip testing",
+            "lock-in"
+          ],
+          "openingExample": "Meridian moves its copilot to a partner platform; documents export successfully, but policy versions, memory provenance, and permission rules do not.",
+          "businessLens": "Portability affects lock-in, partner strategy, continuity, and accountability. A migration that appears successful can silently weaken controls.",
+          "technicalLens": "A file can be syntactically readable while losing the meaning and controls that made the context safe. Round-trip tests must verify semantics and enforcement.",
+          "content": [
+            {
+              "heading": "Portability has layers",
+              "body": "<p>Data can move while model behaviour, tool interfaces, memory, identity, and context semantics remain behind. Documents, policy versions, memory provenance, permissions, and assembly logic each have different dependencies.</p><p>Candidate standards may help with specific layers, but their current status, scope, adoption, and version must be verified rather than assumed.</p>"
+            },
+            {
+              "heading": "Preserve meaning and controls",
+              "body": "<p>Exporting documents without effective dates, source authority, tenant scope, or memory consent creates an unsafe import. Identity and permission models may not map directly between platforms.</p><p>Portability therefore includes semantic metadata and enforcement behavior, not just file formats or APIs.</p>"
+            },
+            {
+              "heading": "Test the round trip",
+              "body": "<p>Export and re-import a permissioned, versioned example. Verify source authority, effective dates, memory provenance, tenant scope, tool scopes, and receiving-system enforcement.</p><p>Portability can reduce lock-in while introducing mapping, verification, and security costs. A common format or standard does not guarantee safety or universal support.</p>"
+            }
+          ],
+          "workedExample": {
+            "scenario": "Meridian exports documents to a partner but loses policy versions, memory provenance, and permission rules.",
+            "steps": [
+              "Inventory portability dependencies across data, behaviour, tools, memory, identity, and semantics.",
+              "Export the required metadata and map identity and permission models explicitly.",
+              "Re-import and test source authority, effective dates, tenant scope, memory consent, and tool enforcement.",
+              "Reject or quarantine the import when semantic or permission mismatches remain."
+            ],
+            "result": "The migration is judged by safe semantic and enforcement preservation, not by whether files can be opened."
+          },
+          "exercise": {
+            "guided": [
+              "Inventory portability dependencies for the Meridian example."
+            ],
+            "variation": [
+              "Change format, identity provider, or partner and identify semantic and control losses."
+            ],
+            "transfer": [
+              "Write an interoperability plan with candidate standards, export/import controls, and round-trip tests."
+            ]
+          },
+          "misconception": {
+            "claim": "A common file format makes context portable, and a standard guarantees safety.",
+            "selfCheck": "Round-trip a permissioned, versioned memory/document example and test the receiving system’s enforcement."
+          },
+          "failureModes": [
+            {
+              "mode": "Semantic loss",
+              "signal": "Imported content loses effective dates, authority, or provenance.",
+              "response": "Preserve and verify semantic metadata through round trips."
+            },
+            {
+              "mode": "Permission mismatch",
+              "signal": "Receiving-system roles expose more than the source allowed.",
+              "response": "Map identities explicitly and deny unverified imports."
+            },
+            {
+              "mode": "False standards claim",
+              "signal": "A standard is assumed current, adopted, or sufficient without review.",
+              "response": "Verify status, scope, version, adoption, and limitations at implementation."
+            }
+          ],
+          "lab": {
+            "type": "portability-lab",
+            "title": "Test a context round trip",
+            "description": "Export and re-import context, then verify semantics, permissions, versions, and receiving enforcement.",
+            "data": {
+              "package": {
+                "documents": [
+                  "policy-7.txt"
+                ],
+                "policyVersions": [
+                  "7.2"
+                ],
+                "memoryProvenance": {
+                  "source": "user-17",
+                  "consent": "care-coordination",
+                  "expiresAt": "2027-01-01"
+                },
+                "permissions": {
+                  "tenant": "meridian",
+                  "role": "service-agent",
+                  "scopes": [
+                    "policy:read"
+                  ]
+                },
+                "identityProvider": "source-idp"
+              },
+              "receivingSystem": {
+                "identityProvider": "partner-idp",
+                "roleMapping": null,
+                "enforcementVerified": false
+              },
+              "roundTripTests": [
+                "semantic preservation",
+                "permission mapping",
+                "version verification",
+                "memory consent",
+                "tool scope enforcement"
+              ]
+            }
+          },
+          "quiz": {
+            "passingScore": 80,
+            "sampleSize": 5,
+            "questions": [
+              {
+                "id": "CE-PHD-28-Q1",
+                "type": "multi-select",
+                "cognitiveLevel": "recall",
+                "question": "Which layers can affect context portability? Select all that apply.",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Data and model behaviour"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Tools and memory"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Context semantics and identity"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Only file extensions"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a",
+                  "b",
+                  "c"
+                ],
+                "explanation": "Portability spans technical and semantic layers. A file extension alone cannot preserve them.",
+                "difficulty": "research",
+                "concept": "portability layers"
+              },
+              {
+                "id": "CE-PHD-28-Q2",
+                "type": "multi-select",
+                "cognitiveLevel": "recall",
+                "question": "Which metadata supports safe context portability? Select all that apply.",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Effective dates and source authority"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Tenant scope and memory consent"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Versions and provenance"
+                  },
+                  {
+                    "id": "d",
+                    "text": "No metadata is needed if the file opens"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a",
+                  "b",
+                  "c"
+                ],
+                "explanation": "Safe portability requires semantic and control metadata, not merely readable content.",
+                "difficulty": "research",
+                "concept": "portable metadata"
+              },
+              {
+                "id": "CE-PHD-28-Q3",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "Meridian’s documents export but policy versions, memory provenance, and permissions do not. What is the diagnosis?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "The migration is not safely portable because semantic and control dependencies were lost"
+                  },
+                  {
+                    "id": "b",
+                    "text": "The migration is complete because files opened"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Permissions are unnecessary after export"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Memory provenance is only a file format"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Readable documents do not preserve the meaning and controls required for safe operation.",
+                "difficulty": "research",
+                "concept": "migration diagnosis"
+              },
+              {
+                "id": "CE-PHD-28-Q4",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "What should a round-trip portability test verify?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Semantics, provenance, versions, permissions, and receiving-system enforcement"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Only that a file can be opened"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Only the file size"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Nothing after import"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Round-trip testing must prove that meaning and controls survive, not just syntax.",
+                "difficulty": "research",
+                "concept": "round-trip testing"
+              },
+              {
+                "id": "CE-PHD-28-Q5",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "The receiving platform cannot map a source permission correctly. What should happen?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Deny or quarantine the import until identity and permission mappings are explicit and verified"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Grant the broadest role to avoid errors"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Ignore the mismatch"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Remove tenant scope"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Unverified permission mappings can create exposure. Import must fail safely until controls are explicit.",
+                "difficulty": "research",
+                "concept": "permission mismatch"
+              },
+              {
+                "id": "CE-PHD-28-Q6",
+                "type": "multiple-choice",
+                "cognitiveLevel": "analysis",
+                "question": "How should portability and lock-in trade-offs be evaluated?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "By migration value versus semantic mapping, verification, operational, and security costs"
+                  },
+                  {
+                    "id": "b",
+                    "text": "By assuming portability is free and complete"
+                  },
+                  {
+                    "id": "c",
+                    "text": "By ignoring receiving-system enforcement"
+                  },
+                  {
+                    "id": "d",
+                    "text": "By counting file formats only"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Portability can reduce lock-in but requires real mapping and verification work with its own risks and costs.",
+                "difficulty": "research",
+                "concept": "portability trade-offs"
+              },
+              {
+                "id": "CE-PHD-28-Q7",
+                "type": "multiple-choice",
+                "cognitiveLevel": "failure",
+                "question": "Which practice challenges format-equals-portability and standard-guarantees-safety thinking?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Round-trip a permissioned, versioned example and test receiving enforcement"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Assume a common format preserves every control"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Assume a standard is universally adopted and safe"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Skip identity mapping"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Only semantic and enforcement tests can reveal whether portability claims hold in the receiving system.",
+                "difficulty": "research",
+                "concept": "portability misconceptions"
+              },
+              {
+                "id": "CE-PHD-28-Q8",
+                "type": "multiple-choice",
+                "cognitiveLevel": "artifact",
+                "question": "An interoperability plan covers file export only. What is the best revision?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Add semantic metadata, identity/permission mapping, round-trip tests, and standards-status review"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Accept file export as complete portability"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Remove permission mapping"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Assume every standard is current and universally supported"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "A credible plan addresses meaning and enforcement as well as file movement and verifies standards claims.",
+                "difficulty": "research",
+                "concept": "interoperability plan critique"
+              }
+            ]
+          },
+          "sources": [
+            {
+              "id": "F3",
+              "title": "OWASP GenAI Security Project — LLM01:2026 Prompt Injection",
+              "url": "https://genai.owasp.org/llm2026/llm012026-prompt-injection/"
+            },
+            {
+              "id": "F4",
+              "title": "NIST AI Risk Management Framework: Generative AI Profile",
+              "url": "https://doi.org/10.6028/NIST.AI.600-1"
+            },
+            {
+              "id": "F6",
+              "title": "Wu et al., From Human Memory to AI Memory",
+              "url": "https://arxiv.org/html/2504.15965v1"
+            }
+          ],
+          "casePacks": [
+            "northstar",
+            "aster",
+            "meridian"
+          ]
+        },
+        {
+          "id": "CE-PHD-29",
+          "number": 29,
+          "level": "PhD",
+          "title": "Capstone Design Studio and Proposal Defence",
+          "subtitle": "Defend alternatives, evidence, risk, and economics before independent work",
+          "estimatedMinutes": 60,
+          "difficulty": "research",
+          "prerequisites": [
+            "CE-PHD-28",
+            "PHD-NANO"
+          ],
+          "outcomes": [
+            "Assemble a capstone proposal covering every required dossier component.",
+            "Defend alternatives, evidence, risk controls, and economics against challenge.",
+            "Revise the proposal using feedback and a logged decision rationale."
+          ],
+          "concepts": [
+            "capstone proposal",
+            "design defence",
+            "counterargument",
+            "revision log",
+            "independent work"
+          ],
+          "openingExample": "A learner presents a Northstar retrieval architecture with no comparison baseline or evidence plan; the panel asks what result would make them choose long context or fine-tuning instead.",
+          "businessLens": "The defence tests whether the design serves beneficiaries, assigns accountability, and makes a defensible investment. It is not a sales presentation.",
+          "technicalLens": "The defence tests whether architecture, evaluation, traces, and failure behavior support the claims. Independent context-system work is required even when reusing a case pack.",
+          "content": [
+            {
+              "heading": "Assemble the complete proposal",
+              "body": "<p>Map every dossier requirement to an artifact: task/context contract, requirements and evidence, at least three architecture options, assembly/data/memory/tool design, evaluation, Token’omics, threat model, pre-mortem, observability, governance, roadmap, and research critique.</p><p>The PhD nano-project must be complete before this studio. Proposal approval is a readiness gate, not the final capstone grade.</p>"
+            },
+            {
+              "heading": "Defend the reasoning",
+              "body": "<p>Present the strongest counterargument fairly and explain what evidence would change the decision. Replace ‘retrieval is best’ with a three-option comparison and a falsification criterion.</p><p>Risk challenges require owners, triggers, and decision changes. Economic challenges require cost per verified outcome and sensitivity, not only a model bill.</p>"
+            },
+            {
+              "heading": "Revise independently",
+              "body": "<p>Record panel feedback, responses, unresolved disagreements, and resulting design changes. Reusing a case pack is allowed; reusing an entire Systems Thinking submission or another learner’s analysis is not.</p><p>The final dossier must contain new context-system design and evaluation work and remain open to independent review.</p>"
+            }
+          ],
+          "workedExample": {
+            "scenario": "A proposal recommends retrieval without a baseline or reversal criterion.",
+            "steps": [
+              "Add long-context, retrieval, fine-tuning, and hybrid options to a common comparison matrix.",
+              "Define the evidence that would make long context or fine-tuning preferable.",
+              "Add a named risk owner, trigger, and decision change plus verified-outcome economics.",
+              "Record the panel challenge, response, and proposal revision in the decision log."
+            ],
+            "result": "The proposal becomes testable and revisable rather than a preferred architecture presented as settled fact."
+          },
+          "exercise": {
+            "guided": [
+              "Complete the proposal canvas and map each section to a dossier artifact."
+            ],
+            "variation": [
+              "Defend against architecture, risk, and economics challenges with a strongest counterargument."
+            ],
+            "transfer": [
+              "Deliver the proposal defence, record panel feedback, and submit a revision log before independent capstone work."
+            ]
+          },
+          "misconception": {
+            "claim": "Defence is presentation polish, and the systems-course submission can be reused.",
+            "selfCheck": "Use the capstone checklist and verify new context-system design/evaluation work and every required component."
+          },
+          "failureModes": [
+            {
+              "mode": "Excessive scope",
+              "signal": "The proposal cannot produce assessable artifacts in the available time.",
+              "response": "Bound the task while preserving every required reasoning dimension."
+            },
+            {
+              "mode": "No baseline",
+              "signal": "The preferred architecture has no comparator or reversal criterion.",
+              "response": "Add comparable options and falsification evidence."
+            },
+            {
+              "mode": "Reuse without new work",
+              "signal": "A prior submission is repackaged without new context design or evaluation.",
+              "response": "Require independent context-system artifacts and a revision log."
+            }
+          ],
+          "lab": {
+            "type": "proposal-defence",
+            "title": "Defend and revise a capstone proposal",
+            "description": "Audit proposal completeness and respond to architecture, risk, and economic challenges with logged revisions.",
+            "data": {
+              "proposal": {
+                "preferredOption": "retrieval",
+                "baseline": null,
+                "riskOwner": null,
+                "economicDenominator": "model bill only"
+              },
+              "panelChallenges": [
+                {
+                  "id": "architecture",
+                  "question": "What result would make long context or fine-tuning preferable?"
+                },
+                {
+                  "id": "risk",
+                  "question": "Who acts when required evidence is missing, and what changes?"
+                },
+                {
+                  "id": "economics",
+                  "question": "What is the cost per verified successful outcome under review and rework?"
+                }
+              ],
+              "requiredRevisions": [
+                "three-option comparison",
+                "reversal criterion",
+                "risk owner and trigger",
+                "verified-outcome sensitivity",
+                "revision log"
+              ]
+            }
+          },
+          "quiz": {
+            "passingScore": 80,
+            "sampleSize": 5,
+            "questions": [
+              {
+                "id": "CE-PHD-29-Q1",
+                "type": "multi-select",
+                "cognitiveLevel": "recall",
+                "question": "Which component groups must the capstone proposal cover? Select all that apply.",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Task/context contract and architecture options"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Evaluation and Token’omics"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Threat model, pre-mortem, and observability"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Governance, roadmap, and research critique"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a",
+                  "b",
+                  "c",
+                  "d"
+                ],
+                "explanation": "The proposal must cover the complete dossier rather than only an architecture diagram.",
+                "difficulty": "research",
+                "concept": "capstone components"
+              },
+              {
+                "id": "CE-PHD-29-Q2",
+                "type": "multiple-choice",
+                "cognitiveLevel": "recall",
+                "question": "What is the independent-work rule when reusing a case pack?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Produce new context-system design and evaluation work rather than reusing an entire prior submission"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Reuse any prior capstone unchanged"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Copy another learner’s analysis"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Skip the proposal defence"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Shared fictional inputs are allowed; independent context-system reasoning and artifacts are required.",
+                "difficulty": "research",
+                "concept": "independent work"
+              },
+              {
+                "id": "CE-PHD-29-Q3",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "How should a proposal map claims to dossier artifacts?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Link every required claim to inspectable evidence and the dossier section that supports it"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Use unsupported assertions wherever space is limited"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Include only the preferred architecture"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Hide uncertainty"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "A proposal becomes assessable when every required claim has a traceable artifact and evidence plan.",
+                "difficulty": "research",
+                "concept": "proposal mapping"
+              },
+              {
+                "id": "CE-PHD-29-Q4",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "How should a learner respond to ‘what would make another architecture preferable?’",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Compare at least three options and name the measured result that would reverse the choice"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Insist the preferred option is always best"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Remove the alternatives"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Avoid defining evaluation criteria"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "A defensible choice includes genuine alternatives and explicit reversal evidence.",
+                "difficulty": "research",
+                "concept": "architecture challenge"
+              },
+              {
+                "id": "CE-PHD-29-Q5",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "Which response best addresses risk and economic challenges together?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Name the risk owner and trigger, and show verified-outcome cost with review, rework, and sensitivity"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Show only the model bill and a generic risk list"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Remove the risk owner"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Ignore rework and harmful cases"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Risk and economics need operational ownership and fully loaded, scenario-tested outcomes.",
+                "difficulty": "research",
+                "concept": "risk and economic challenge"
+              },
+              {
+                "id": "CE-PHD-29-Q6",
+                "type": "multiple-choice",
+                "cognitiveLevel": "analysis",
+                "question": "How should a learner handle the strongest counterargument?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "State it fairly, respond with evidence, and record any resulting design change or unresolved disagreement"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Dismiss it without analysis"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Hide it from the panel"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Treat agreement as the only successful outcome"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "A defence improves reasoning by engaging counterevidence rather than rewarding confidence or consensus.",
+                "difficulty": "research",
+                "concept": "counterargument"
+              },
+              {
+                "id": "CE-PHD-29-Q7",
+                "type": "multiple-choice",
+                "cognitiveLevel": "failure",
+                "question": "Which practice challenges presentation polish and submission reuse?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Audit completeness, require new context work, and record evidence-based revisions"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Prize slide aesthetics over evidence"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Reuse an entire prior submission"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Ignore panel feedback"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "The studio evaluates reasoning and independent revision, not polish or repackaging.",
+                "difficulty": "research",
+                "concept": "defence misconception"
+              },
+              {
+                "id": "CE-PHD-29-Q8",
+                "type": "constructed-response",
+                "cognitiveLevel": "artifact",
+                "question": "Give a 60-second proposal-defence response to the challenge ‘retrieval is best’. Include alternatives, evidence, one risk control, and a reversal criterion.",
+                "modelAnswer": "I compared retrieval, long context, fine-tuning, and a hybrid on the same held-out policy tasks. Retrieval currently leads on authorised freshness and cost, but the margin is uncertain on urgent slices. Missing required evidence triggers suppression and escalation to the named service owner. I would switch to long context or a hybrid if authorised recall or verified task quality falls below the agreed threshold on those slices.",
+                "rubric": [
+                  {
+                    "criterion": "At least three genuine alternatives",
+                    "points": 1
+                  },
+                  {
+                    "criterion": "Comparable evidence and current rationale",
+                    "points": 1
+                  },
+                  {
+                    "criterion": "Specific risk owner, trigger, and action",
+                    "points": 1
+                  },
+                  {
+                    "criterion": "Measurable reversal criterion",
+                    "points": 1
+                  }
+                ],
+                "explanation": "A strong defence is comparative, evidence-aware, risk-specific, and reversible. This response is formative and self-assessed against the model rubric; the independent capstone defence remains separately assessed.",
+                "difficulty": "research",
+                "concept": "proposal defence artifact"
+              }
+            ]
+          },
+          "sources": [
+            {
+              "id": "F4",
+              "title": "NIST AI Risk Management Framework: Generative AI Profile",
+              "url": "https://doi.org/10.6028/NIST.AI.600-1"
+            },
+            {
+              "id": "F5",
+              "title": "Gu et al., A Survey on LLM-as-a-Judge",
+              "url": "https://arxiv.org/html/2411.15594v3"
+            }
+          ],
+          "casePacks": [
+            "northstar",
+            "aster",
+            "meridian"
+          ]
+        },
+        {
+          "id": "CE-PHD-30",
+          "number": 30,
+          "level": "PhD",
+          "title": "Independent Capstone: Context System Design and Evaluation Dossier",
+          "subtitle": "Integrate design, evidence, economics, risk, and strategy",
+          "estimatedMinutes": 300,
+          "difficulty": "research",
+          "prerequisites": [
+            "CE-PHD-29"
+          ],
+          "outcomes": [
+            "Integrate context design, evaluation, economics, security, reliability, governance, and strategy into an independent dossier.",
+            "Defend decisions and revise them in response to evidence and challenge.",
+            "Critique the limits and currency of the evidence supporting the design."
+          ],
+          "concepts": [
+            "independent capstone",
+            "design dossier",
+            "evaluation dossier",
+            "defence",
+            "evidence limits"
+          ],
+          "openingExample": "An Aster dossier reports strong average task quality but its review reveals a missed-urgent-need slice, unclear escalation ownership, and no provenance for one care-plan source.",
+          "businessLens": "The dossier must show a feasible, accountable service and investment decision for the intended beneficiary. A high aggregate score cannot offset an unsafe recommendation.",
+          "technicalLens": "It must show inspectable context flow, comparable options, reproducible evaluation, and operational controls. Independent review is required; the capstone is never auto-passed.",
+          "content": [
+            {
+              "heading": "Integrate the complete system",
+              "body": "<p>The dossier connects task/context contract, requirements and evidence, at least three architecture options, assembly/data/memory/tool design, evaluation, Token’omics, threat model, pre-mortem, observability, governance, roadmap, and research critique.</p><p>Each artifact must inform a decision rather than exist as decoration. The approved proposal is the starting point, not a substitute for independent analysis.</p>"
+            },
+            {
+              "heading": "Defend and revise",
+              "body": "<p>Present the problem, alternatives, chosen design, strongest counterargument, negative outcome and control, and evidence that would change the decision. Record reviewer feedback and revisions, including unresolved disagreements.</p><p>The pass rule is 18/24 with no zero criterion and at least 2/4 on C5 negative outcomes, security/privacy, and accountability. Critical unsafe, unlawful, or privacy-violating recommendations require revision regardless of total.</p>"
+            },
+            {
+              "heading": "Bound the evidence",
+              "body": "<p>Critique source quality and currency, baseline comparability, validity threats, uncertainty, vendor versus independent claims, open questions, and generalisation limits. Fast-moving claims need dated review or an explicit assumption label.</p><p>Business and technical artifact routes are allowed, but both must address all twelve dossier contents and six criteria with equivalent rigour.</p>"
+            }
+          ],
+          "workedExample": {
+            "scenario": "An Aster dossier has strong average quality but misses urgent needs, lacks escalation ownership, and loses source provenance.",
+            "steps": [
+              "Add an urgent-case slice and measure appropriate escalation.",
+              "Assign a named escalation owner, trigger, and decision change.",
+              "Restore source provenance and re-evaluate the affected claims.",
+              "Record the independent reviewer’s challenge and the resulting dossier revisions."
+            ],
+            "result": "The revision addresses the harm and evidence gaps directly; the aggregate score alone could not reveal or control them."
+          },
+          "exercise": {
+            "guided": [
+              "Perform a completeness and pass-rule audit against the required contents and rubric."
+            ],
+            "variation": [
+              "Have an independent reviewer challenge one architecture choice, one risk control, and one economic assumption."
+            ],
+            "transfer": [
+              "Submit the dossier and a 10-minute or equivalent recorded defence, then complete a revision log addressing evidence and feedback."
+            ]
+          },
+          "misconception": {
+            "claim": "The capstone is only an architecture diagram, and a high total can offset an unsafe recommendation.",
+            "selfCheck": "Apply all six criteria, the 18/24 rule, no-zero rule, C5 minimum, and mandatory safety revision rule."
+          },
+          "failureModes": [
+            {
+              "mode": "Missing evidence",
+              "signal": "Claims lack comparable options, evaluation, or source support.",
+              "response": "Require evidence and reversal criteria before acceptance."
+            },
+            {
+              "mode": "Unowned risk",
+              "signal": "No accountable owner, trigger, or decision change exists for a critical harm.",
+              "response": "Block passing until ownership and controls are operational."
+            },
+            {
+              "mode": "Unsupported economics or market claims",
+              "signal": "Model bill or map position is treated as proven value or future fact.",
+              "response": "Require fully loaded economics, sensitivity, and dated evidence or assumptions."
+            }
+          ],
+          "lab": {
+            "type": "capstone-dossier",
+            "title": "Audit an independent dossier",
+            "description": "Review all twelve dossier requirements and six rubric criteria, then defend and revise the design.",
+            "data": {
+              "sampleDossier": {
+                "case": "Aster Health",
+                "averageTaskQuality": 0.92,
+                "urgentSlice": "not evaluated",
+                "escalationOwner": null,
+                "carePlanProvenance": "missing",
+                "costDenominator": "model bill only"
+              },
+              "requiredRevisions": [
+                "urgent slice and escalation metric",
+                "named owner and trigger",
+                "source provenance",
+                "verified-outcome economics",
+                "revision log"
+              ],
+              "rubric": {
+                "minimumTotal": 18,
+                "maximumTotal": 24,
+                "noZero": true,
+                "riskCriterion": "C5",
+                "minimumRiskScore": 2,
+                "autoPassAllowed": false
+              }
+            }
+          },
+          "quiz": {
+            "passingScore": 80,
+            "sampleSize": 5,
+            "questions": [
+              {
+                "id": "CE-PHD-30-Q1",
+                "type": "multi-select",
+                "cognitiveLevel": "recall",
+                "question": "Which component groups are required in the dossier? Select all that apply.",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Contract, requirements, options, and assembly design"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Evaluation and Token’omics"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Threat model, pre-mortem, and observability"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Governance, roadmap, and research critique"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a",
+                  "b",
+                  "c",
+                  "d"
+                ],
+                "explanation": "The dossier integrates all twelve required contents; an architecture diagram alone is insufficient.",
+                "difficulty": "research",
+                "concept": "dossier sections"
+              },
+              {
+                "id": "CE-PHD-30-Q2",
+                "type": "multiple-choice",
+                "cognitiveLevel": "recall",
+                "question": "What is the capstone pass rule?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "At least 18/24, no zero criterion, C5 at least 2/4, and revision for critical unsafe or privacy-violating recommendations"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Any total above 12 with no risk review"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Automatic passage when all sections are present"
+                  },
+                  {
+                    "id": "d",
+                    "text": "A high total can offset an unsafe recommendation"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "The capstone has total, completeness, risk, and mandatory-revision rules. It is independently assessed, never auto-passed.",
+                "difficulty": "research",
+                "concept": "capstone pass rule"
+              },
+              {
+                "id": "CE-PHD-30-Q3",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "A sample task contract lacks absence behavior and a human approval owner. What should the audit require?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Explicit missing/stale/conflicting-input behavior and a named approval and escalation owner"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Accept the contract because sources are listed"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Remove the approval boundary"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Require an answer in every case"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "A task/context contract must define both degraded behavior and accountable action.",
+                "difficulty": "research",
+                "concept": "contract audit"
+              },
+              {
+                "id": "CE-PHD-30-Q4",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "Which evaluation and economics revision is most appropriate for the sample dossier?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Add the urgent slice and escalation outcomes, and calculate cost per verified success with review and rework"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Report only average quality and model bill"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Remove harmful and unresolved cases"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Avoid sensitivity analysis"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "The revision addresses both hidden harm and the difference between model cost and verified service outcomes.",
+                "difficulty": "research",
+                "concept": "evaluation and economics audit"
+              },
+              {
+                "id": "CE-PHD-30-Q5",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "What must a threat model and pre-mortem provide before acceptance?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Trust boundaries and failure pathways with controls, owners, triggers, decision changes, and verification"
+                  },
+                  {
+                    "id": "b",
+                    "text": "A generic list of fears"
+                  },
+                  {
+                    "id": "c",
+                    "text": "A prompt asking the model to be careful"
+                  },
+                  {
+                    "id": "d",
+                    "text": "No incident owner"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Risk artifacts must be operational and testable rather than descriptive only.",
+                "difficulty": "research",
+                "concept": "risk audit"
+              },
+              {
+                "id": "CE-PHD-30-Q6",
+                "type": "multiple-choice",
+                "cognitiveLevel": "analysis",
+                "question": "How should a learner defend a trade-off under challenge?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "State the strongest counterargument, evidence and uncertainty, and the result that would reverse the decision"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Dismiss every challenge"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Hide limitations"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Treat consensus as proof"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Defensible reasoning engages counterevidence and remains open to revision.",
+                "difficulty": "research",
+                "concept": "trade-off defence"
+              },
+              {
+                "id": "CE-PHD-30-Q7",
+                "type": "multiple-choice",
+                "cognitiveLevel": "failure",
+                "question": "Which defect requires revision regardless of total score?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "A critical unsafe, unlawful, or privacy-violating recommendation"
+                  },
+                  {
+                    "id": "b",
+                    "text": "A minor typographical error with no design effect"
+                  },
+                  {
+                    "id": "c",
+                    "text": "A clearly labelled assumption with a review plan"
+                  },
+                  {
+                    "id": "d",
+                    "text": "A revision log entry"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Critical safety and privacy defects override the numeric total. Minor presentation issues do not trigger the same rule.",
+                "difficulty": "research",
+                "concept": "mandatory revision"
+              },
+              {
+                "id": "CE-PHD-30-Q8",
+                "type": "constructed-response",
+                "cognitiveLevel": "artifact",
+                "question": "Give a 60-second capstone defence response covering the problem, alternatives, chosen design, one negative outcome with control, and evidence that would change the decision.",
+                "modelAnswer": "Aster needs authorised follow-up coordination without missing urgent needs. I compared retrieval, long context, fine-tuning, and a hybrid on the same held-out cases. I chose authorised retrieval with claim-level evaluation because it best met freshness and permission constraints. If required care evidence is missing or contradictory, the system suppresses action and escalates to the named coordinator. I would change architecture if urgent-slice verified outcomes or permission safety fell below the agreed threshold.",
+                "rubric": [
+                  {
+                    "criterion": "Clear problem and beneficiary",
+                    "points": 1
+                  },
+                  {
+                    "criterion": "Genuine alternatives and justified choice",
+                    "points": 1
+                  },
+                  {
+                    "criterion": "Specific negative outcome, control, owner, and trigger",
+                    "points": 1
+                  },
+                  {
+                    "criterion": "Measurable decision-reversal evidence",
+                    "points": 1
+                  }
+                ],
+                "explanation": "A strong defence integrates problem, alternatives, risk, and reversal evidence. This item is formative; the independent capstone defence is separately assessed and never auto-passed.",
+                "difficulty": "research",
+                "concept": "capstone defence artifact"
+              }
+            ]
+          },
+          "sources": [
+            {
+              "id": "F1",
+              "title": "Lewis et al., Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+              "url": "https://arxiv.org/abs/2005.11401"
+            },
+            {
+              "id": "F2",
+              "title": "Li et al., Retrieval Augmented Generation or Long-Context LLMs?",
+              "url": "https://arxiv.org/abs/2407.16833"
+            },
+            {
+              "id": "F3",
+              "title": "OWASP GenAI Security Project — LLM01:2026 Prompt Injection",
+              "url": "https://genai.owasp.org/llm2026/llm012026-prompt-injection/"
+            },
+            {
+              "id": "F4",
+              "title": "NIST AI Risk Management Framework: Generative AI Profile",
+              "url": "https://doi.org/10.6028/NIST.AI.600-1"
+            },
+            {
+              "id": "F5",
+              "title": "Gu et al., A Survey on LLM-as-a-Judge",
+              "url": "https://arxiv.org/html/2411.15594v3"
+            },
+            {
+              "id": "F6",
+              "title": "Wu et al., From Human Memory to AI Memory",
+              "url": "https://arxiv.org/html/2504.15965v1"
+            }
+          ],
+          "casePacks": [
+            "northstar",
+            "aster",
+            "meridian"
+          ]
+        }
+      ]
     }
   ]
 };

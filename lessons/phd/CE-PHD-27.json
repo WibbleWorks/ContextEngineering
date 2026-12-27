@@ -1,0 +1,190 @@
+{
+  "id": "CE-PHD-27",
+  "number": 27,
+  "level": "PhD",
+  "title": "Frontier Topics: Multimodal, Real-Time, and Personalised Context",
+  "subtitle": "More signals can create more ways to be wrong or intrusive",
+  "estimatedMinutes": 45,
+  "difficulty": "research",
+  "prerequisites": ["CE-PHD-26"],
+  "outcomes": [
+    "Analyse modality, timestamp, identity, consent, and accessibility challenges in frontier context.",
+    "Design synchronisation, freshness, permission, and fallback behaviour.",
+    "Evaluate personalisation and real-time claims with equity and privacy evidence."
+  ],
+  "concepts": ["multimodal context", "real-time context", "personalisation", "consent", "timestamp skew", "equity"],
+  "openingExample": "Northstar combines a driver image, live telematics, and a saved preference to recommend a route, but the location update arrives after the decision and the preference was never consented for this use.",
+  "businessLens": "New signals can improve service or enable surveillance, exclusion, and unfair treatment. Capability claims need evidence about affected people, not only model performance.",
+  "technicalLens": "Modalities have different quality and timestamps; joining them creates new inference and permission risks. A real-time stream is not necessarily the true current state.",
+  "content": [
+    {
+      "heading": "Align signals before joining them",
+      "body": "<p>Images, audio, video, telematics, documents, and saved preferences have different quality, timestamps, identities, and permissions. Align event time with decision time and mark stale or missing modalities explicitly.</p><p>Synchronisation is not just a technical detail; an outdated location or image can change the safe action.</p>"
+    },
+    {
+      "heading": "Consent and accessibility are design inputs",
+      "body": "<p>Personalisation requires purpose, identity, consent, and permission rules. Withdrawal must affect later use and derived context. Accessibility and equity require alternative channels and subgroup evaluation, not only an average score.</p><p>More modalities and more personalisation are not automatically more useful or legitimate.</p>"
+    },
+    {
+      "heading": "Design degraded and non-invasive paths",
+      "body": "<p>When a modality is missing, delayed, or withdrawn, suppress or fallback according to the task contract. Data minimisation and purpose limitation reduce surveillance and privacy risks.</p><p>Evaluate timestamp skew, missing modalities, consent withdrawal, accessibility, and subgroup outcomes before claiming real-time or personalised benefit.</p>"
+    }
+  ],
+  "workedExample": {
+    "scenario": "Northstar’s route recommendation uses a late location update and a preference lacking consent for this purpose.",
+    "steps": [
+      "Align image, telematics, preference, and decision timestamps.",
+      "Mark the location stale and the preference unauthorised for this use.",
+      "Suppress the route recommendation and use the contract’s safe fallback.",
+      "Test a missing modality and consent withdrawal, then evaluate accessibility and subgroup outcomes."
+    ],
+    "result": "The system avoids acting on stale or unauthorised signals and provides a safer degraded path."
+  },
+  "exercise": {
+    "guided": ["Build a multimodal/real-time timeline for the supplied example."],
+    "variation": ["Remove a modality, delay a signal, and withdraw personalisation consent."],
+    "transfer": ["Write a frontier-topic design critique with accessibility, equity, privacy, and evaluation tests for your case."]
+  },
+  "misconception": {
+    "claim": "More modalities and personalisation always improve outcomes, and real-time means current.",
+    "selfCheck": "Test timestamp skew, missing modality, consent withdrawal, accessibility, and subgroup performance."
+  },
+  "failureModes": [
+    {"mode": "Timestamp error", "signal": "A late signal is treated as current at decision time.", "response": "Align event and decision timestamps and enforce freshness thresholds."},
+    {"mode": "Surveillance", "signal": "New signals enable monitoring beyond the agreed purpose.", "response": "Minimise data and enforce purpose, consent, and retention limits."},
+    {"mode": "Exclusion", "signal": "A modality or channel disadvantages a group.", "response": "Provide alternatives and evaluate subgroup performance."}
+  ],
+  "lab": {
+    "type": "multimodal-timeline",
+    "title": "Align frontier signals and consent",
+    "description": "Inspect modality timestamps, identity, consent, and fallback behavior under delay and withdrawal.",
+    "data": {
+      "decisionTime": "2026-12-27T10:00:00Z",
+      "signals": [
+        {"id": "image", "modality": "image", "eventTime": "2026-12-27T09:59:00Z", "identity": "driver-17", "consent": true},
+        {"id": "telematics", "modality": "location", "eventTime": "2026-12-27T09:30:00Z", "identity": "vehicle-8", "consent": true, "late": true},
+        {"id": "preference", "modality": "saved preference", "eventTime": "2025-01-01T00:00:00Z", "identity": "driver-17", "consent": false}
+      ],
+      "scenarios": ["delayed location", "missing image", "consent withdrawn"],
+      "fallback": "Suppress route recommendation and request authorised current state"
+    }
+  },
+  "quiz": {
+    "passingScore": 80,
+    "sampleSize": 5,
+    "questions": [
+      {
+        "id": "CE-PHD-27-Q1", "type": "multi-select", "cognitiveLevel": "recall",
+        "question": "Which challenges belong in frontier-context analysis? Select all that apply.",
+        "options": [
+          {"id": "a", "text": "Modality and timestamp alignment"},
+          {"id": "b", "text": "Identity and consent"},
+          {"id": "c", "text": "Accessibility and equity"},
+          {"id": "d", "text": "The assumption that more data is always better"}
+        ],
+        "correctOptionIds": ["a", "b", "c"],
+        "explanation": "Frontier context introduces technical and human challenges. More data is a hypothesis to evaluate, not an inherent good.",
+        "difficulty": "research", "concept": "frontier challenges"
+      },
+      {
+        "id": "CE-PHD-27-Q2", "type": "multiple-choice", "cognitiveLevel": "recall",
+        "question": "How does stream freshness differ from decision-time validity?",
+        "options": [
+          {"id": "a", "text": "A stream can be active while its latest event is too old or otherwise invalid for the current decision"},
+          {"id": "b", "text": "They are identical"},
+          {"id": "c", "text": "Real-time always means current and correct"},
+          {"id": "d", "text": "Freshness removes the need for timestamps"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Activity does not prove that the latest event is fresh or valid for the decision being made.",
+        "difficulty": "research", "concept": "decision-time validity"
+      },
+      {
+        "id": "CE-PHD-27-Q3", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "Northstar’s location update arrives after the route decision. What should happen?",
+        "options": [
+          {"id": "a", "text": "Mark it stale for that decision and suppress or fallback according to the contract"},
+          {"id": "b", "text": "Treat it as current because it eventually arrived"},
+          {"id": "c", "text": "Execute the route anyway"},
+          {"id": "d", "text": "Hide the timestamp"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Decision-time validity depends on event and decision timestamps, not eventual arrival.",
+        "difficulty": "research", "concept": "timestamp skew"
+      },
+      {
+        "id": "CE-PHD-27-Q4", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "A user withdraws consent for a saved preference. What should the system do?",
+        "options": [
+          {"id": "a", "text": "Stop the relevant use and apply the defined deletion, retention, and derived-context rules"},
+          {"id": "b", "text": "Continue personalisation indefinitely"},
+          {"id": "c", "text": "Share the preference with partners"},
+          {"id": "d", "text": "Hide the withdrawal"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Consent withdrawal must change later behavior and any derived use according to policy.",
+        "difficulty": "research", "concept": "consent withdrawal"
+      },
+      {
+        "id": "CE-PHD-27-Q5", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "Which test best evaluates accessibility and equity?",
+        "options": [
+          {"id": "a", "text": "Measure subgroup outcomes and provide alternative modalities or channels where needed"},
+          {"id": "b", "text": "Report only the overall average"},
+          {"id": "c", "text": "Remove alternative channels"},
+          {"id": "d", "text": "Assume one modality works for everyone"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Equity requires subgroup evidence and meaningful alternatives, not just aggregate performance.",
+        "difficulty": "research", "concept": "accessibility and equity"
+      },
+      {
+        "id": "CE-PHD-27-Q6", "type": "multiple-choice", "cognitiveLevel": "analysis",
+        "question": "How should capability be weighed against surveillance and privacy risk?",
+        "options": [
+          {"id": "a", "text": "By purpose limitation, data minimisation, consent, retention, and evidence of benefit to affected people"},
+          {"id": "b", "text": "By collecting every available signal"},
+          {"id": "c", "text": "By assuming capability justifies any use"},
+          {"id": "d", "text": "By ignoring affected groups"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "New capability needs legitimate purpose and evidence of benefit, not merely technical feasibility.",
+        "difficulty": "research", "concept": "capability versus surveillance"
+      },
+      {
+        "id": "CE-PHD-27-Q7", "type": "multiple-choice", "cognitiveLevel": "failure",
+        "question": "Which test challenges ‘more data and real-time are always better’?",
+        "options": [
+          {"id": "a", "text": "Test timestamp skew, missing modalities, consent withdrawal, accessibility, and subgroup outcomes"},
+          {"id": "b", "text": "Collect every signal without a purpose"},
+          {"id": "c", "text": "Assume real-time means correct"},
+          {"id": "d", "text": "Skip consent and accessibility tests"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "These tests reveal when additional signals reduce validity, legitimacy, or equity rather than improve service.",
+        "difficulty": "research", "concept": "frontier misconceptions"
+      },
+      {
+        "id": "CE-PHD-27-Q8", "type": "multiple-choice", "cognitiveLevel": "artifact",
+        "question": "A frontier design joins image, location, and preference data with no timestamps, consent fields, or fallback. What is the best revision?",
+        "options": [
+          {"id": "a", "text": "Add event/decision timestamps, identity and consent rules, freshness checks, and degraded paths"},
+          {"id": "b", "text": "Join everything immediately"},
+          {"id": "c", "text": "Remove accessibility analysis"},
+          {"id": "d", "text": "Assume the newest stream is always valid"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Frontier designs need temporal, permission, and fallback controls before signals can be joined responsibly.",
+        "difficulty": "research", "concept": "frontier artifact critique"
+      }
+    ]
+  },
+  "sources": [
+    {"id": "F2", "title": "Li et al., Retrieval Augmented Generation or Long-Context LLMs?", "url": "https://arxiv.org/abs/2407.16833"},
+    {"id": "F3", "title": "OWASP GenAI Security Project — LLM01:2026 Prompt Injection", "url": "https://genai.owasp.org/llm2026/llm012026-prompt-injection/"},
+    {"id": "F4", "title": "NIST AI Risk Management Framework: Generative AI Profile", "url": "https://doi.org/10.6028/NIST.AI.600-1"},
+    {"id": "F5", "title": "Gu et al., A Survey on LLM-as-a-Judge", "url": "https://arxiv.org/html/2411.15594v3"},
+    {"id": "F6", "title": "Wu et al., From Human Memory to AI Memory", "url": "https://arxiv.org/html/2504.15965v1"}
+  ],
+  "casePacks": ["northstar", "aster", "meridian"]
+}

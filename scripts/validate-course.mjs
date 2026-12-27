@@ -10,6 +10,8 @@ const LEVEL_PASSING_SCORES = Object.freeze({
   PhD: 80,
 });
 const LEVEL_ORDER = ['101', '201', '301', '401', 'PhD'];
+const NANO_PROJECT_MILESTONE = 'PHD-NANO';
+const NANO_PROJECT_LESSON = 'CE-PHD-29';
 const QUESTION_TYPES = new Set([
   'multiple-choice',
   'multi-select',
@@ -570,6 +572,8 @@ export function validateCourse(course, { final = false } = {}) {
       const path = `lessons[${index}].prerequisites[${prerequisiteIndex}]`;
       if (prerequisite === lesson.id) {
         addError(errors, path, 'a lesson cannot be its own prerequisite.');
+      } else if (prerequisite === NANO_PROJECT_MILESTONE && lesson.id === NANO_PROJECT_LESSON) {
+        // The blueprint requires the non-lesson PhD nano-project only before Lesson 29.
       } else if (!lessonIndices.has(prerequisite)) {
         addError(errors, path, `unknown prerequisite "${prerequisite}".`);
       } else if (lessonIndices.get(prerequisite) >= index) {

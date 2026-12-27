@@ -61,7 +61,14 @@
       "id": "PhD",
       "name": "Research & Capstone",
       "passingScore": 80,
-      "lessons": []
+      "lessons": [
+        "phd/CE-PHD-25.json",
+        "phd/CE-PHD-26.json",
+        "phd/CE-PHD-27.json",
+        "phd/CE-PHD-28.json",
+        "phd/CE-PHD-29.json",
+        "phd/CE-PHD-30.json"
+      ]
     }
   ]
 }

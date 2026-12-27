@@ -1,0 +1,189 @@
+{
+  "id": "CE-PHD-28",
+  "number": 28,
+  "level": "PhD",
+  "title": "Interoperability, Standards, and Portable Context",
+  "subtitle": "Readable files are not necessarily portable meaning or controls",
+  "estimatedMinutes": 40,
+  "difficulty": "research",
+  "prerequisites": ["CE-PHD-27"],
+  "outcomes": [
+    "Distinguish portability of data, model behaviour, tools, memory, and context semantics.",
+    "Map dependencies and candidate standards without claiming universal adoption.",
+    "Design and test export/import with provenance, permissions, versions, and verification."
+  ],
+  "concepts": ["interoperability", "portability", "context semantics", "round-trip testing", "lock-in"],
+  "openingExample": "Meridian moves its copilot to a partner platform; documents export successfully, but policy versions, memory provenance, and permission rules do not.",
+  "businessLens": "Portability affects lock-in, partner strategy, continuity, and accountability. A migration that appears successful can silently weaken controls.",
+  "technicalLens": "A file can be syntactically readable while losing the meaning and controls that made the context safe. Round-trip tests must verify semantics and enforcement.",
+  "content": [
+    {
+      "heading": "Portability has layers",
+      "body": "<p>Data can move while model behaviour, tool interfaces, memory, identity, and context semantics remain behind. Documents, policy versions, memory provenance, permissions, and assembly logic each have different dependencies.</p><p>Candidate standards may help with specific layers, but their current status, scope, adoption, and version must be verified rather than assumed.</p>"
+    },
+    {
+      "heading": "Preserve meaning and controls",
+      "body": "<p>Exporting documents without effective dates, source authority, tenant scope, or memory consent creates an unsafe import. Identity and permission models may not map directly between platforms.</p><p>Portability therefore includes semantic metadata and enforcement behavior, not just file formats or APIs.</p>"
+    },
+    {
+      "heading": "Test the round trip",
+      "body": "<p>Export and re-import a permissioned, versioned example. Verify source authority, effective dates, memory provenance, tenant scope, tool scopes, and receiving-system enforcement.</p><p>Portability can reduce lock-in while introducing mapping, verification, and security costs. A common format or standard does not guarantee safety or universal support.</p>"
+    }
+  ],
+  "workedExample": {
+    "scenario": "Meridian exports documents to a partner but loses policy versions, memory provenance, and permission rules.",
+    "steps": [
+      "Inventory portability dependencies across data, behaviour, tools, memory, identity, and semantics.",
+      "Export the required metadata and map identity and permission models explicitly.",
+      "Re-import and test source authority, effective dates, tenant scope, memory consent, and tool enforcement.",
+      "Reject or quarantine the import when semantic or permission mismatches remain."
+    ],
+    "result": "The migration is judged by safe semantic and enforcement preservation, not by whether files can be opened."
+  },
+  "exercise": {
+    "guided": ["Inventory portability dependencies for the Meridian example."],
+    "variation": ["Change format, identity provider, or partner and identify semantic and control losses."],
+    "transfer": ["Write an interoperability plan with candidate standards, export/import controls, and round-trip tests."]
+  },
+  "misconception": {
+    "claim": "A common file format makes context portable, and a standard guarantees safety.",
+    "selfCheck": "Round-trip a permissioned, versioned memory/document example and test the receiving system’s enforcement."
+  },
+  "failureModes": [
+    {"mode": "Semantic loss", "signal": "Imported content loses effective dates, authority, or provenance.", "response": "Preserve and verify semantic metadata through round trips."},
+    {"mode": "Permission mismatch", "signal": "Receiving-system roles expose more than the source allowed.", "response": "Map identities explicitly and deny unverified imports."},
+    {"mode": "False standards claim", "signal": "A standard is assumed current, adopted, or sufficient without review.", "response": "Verify status, scope, version, adoption, and limitations at implementation."}
+  ],
+  "lab": {
+    "type": "portability-lab",
+    "title": "Test a context round trip",
+    "description": "Export and re-import context, then verify semantics, permissions, versions, and receiving enforcement.",
+    "data": {
+      "package": {
+        "documents": ["policy-7.txt"],
+        "policyVersions": ["7.2"],
+        "memoryProvenance": {"source": "user-17", "consent": "care-coordination", "expiresAt": "2027-01-01"},
+        "permissions": {"tenant": "meridian", "role": "service-agent", "scopes": ["policy:read"]},
+        "identityProvider": "source-idp"
+      },
+      "receivingSystem": {"identityProvider": "partner-idp", "roleMapping": null, "enforcementVerified": false},
+      "roundTripTests": ["semantic preservation", "permission mapping", "version verification", "memory consent", "tool scope enforcement"]
+    }
+  },
+  "quiz": {
+    "passingScore": 80,
+    "sampleSize": 5,
+    "questions": [
+      {
+        "id": "CE-PHD-28-Q1", "type": "multi-select", "cognitiveLevel": "recall",
+        "question": "Which layers can affect context portability? Select all that apply.",
+        "options": [
+          {"id": "a", "text": "Data and model behaviour"},
+          {"id": "b", "text": "Tools and memory"},
+          {"id": "c", "text": "Context semantics and identity"},
+          {"id": "d", "text": "Only file extensions"}
+        ],
+        "correctOptionIds": ["a", "b", "c"],
+        "explanation": "Portability spans technical and semantic layers. A file extension alone cannot preserve them.",
+        "difficulty": "research", "concept": "portability layers"
+      },
+      {
+        "id": "CE-PHD-28-Q2", "type": "multi-select", "cognitiveLevel": "recall",
+        "question": "Which metadata supports safe context portability? Select all that apply.",
+        "options": [
+          {"id": "a", "text": "Effective dates and source authority"},
+          {"id": "b", "text": "Tenant scope and memory consent"},
+          {"id": "c", "text": "Versions and provenance"},
+          {"id": "d", "text": "No metadata is needed if the file opens"}
+        ],
+        "correctOptionIds": ["a", "b", "c"],
+        "explanation": "Safe portability requires semantic and control metadata, not merely readable content.",
+        "difficulty": "research", "concept": "portable metadata"
+      },
+      {
+        "id": "CE-PHD-28-Q3", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "Meridian’s documents export but policy versions, memory provenance, and permissions do not. What is the diagnosis?",
+        "options": [
+          {"id": "a", "text": "The migration is not safely portable because semantic and control dependencies were lost"},
+          {"id": "b", "text": "The migration is complete because files opened"},
+          {"id": "c", "text": "Permissions are unnecessary after export"},
+          {"id": "d", "text": "Memory provenance is only a file format"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Readable documents do not preserve the meaning and controls required for safe operation.",
+        "difficulty": "research", "concept": "migration diagnosis"
+      },
+      {
+        "id": "CE-PHD-28-Q4", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "What should a round-trip portability test verify?",
+        "options": [
+          {"id": "a", "text": "Semantics, provenance, versions, permissions, and receiving-system enforcement"},
+          {"id": "b", "text": "Only that a file can be opened"},
+          {"id": "c", "text": "Only the file size"},
+          {"id": "d", "text": "Nothing after import"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Round-trip testing must prove that meaning and controls survive, not just syntax.",
+        "difficulty": "research", "concept": "round-trip testing"
+      },
+      {
+        "id": "CE-PHD-28-Q5", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "The receiving platform cannot map a source permission correctly. What should happen?",
+        "options": [
+          {"id": "a", "text": "Deny or quarantine the import until identity and permission mappings are explicit and verified"},
+          {"id": "b", "text": "Grant the broadest role to avoid errors"},
+          {"id": "c", "text": "Ignore the mismatch"},
+          {"id": "d", "text": "Remove tenant scope"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Unverified permission mappings can create exposure. Import must fail safely until controls are explicit.",
+        "difficulty": "research", "concept": "permission mismatch"
+      },
+      {
+        "id": "CE-PHD-28-Q6", "type": "multiple-choice", "cognitiveLevel": "analysis",
+        "question": "How should portability and lock-in trade-offs be evaluated?",
+        "options": [
+          {"id": "a", "text": "By migration value versus semantic mapping, verification, operational, and security costs"},
+          {"id": "b", "text": "By assuming portability is free and complete"},
+          {"id": "c", "text": "By ignoring receiving-system enforcement"},
+          {"id": "d", "text": "By counting file formats only"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Portability can reduce lock-in but requires real mapping and verification work with its own risks and costs.",
+        "difficulty": "research", "concept": "portability trade-offs"
+      },
+      {
+        "id": "CE-PHD-28-Q7", "type": "multiple-choice", "cognitiveLevel": "failure",
+        "question": "Which practice challenges format-equals-portability and standard-guarantees-safety thinking?",
+        "options": [
+          {"id": "a", "text": "Round-trip a permissioned, versioned example and test receiving enforcement"},
+          {"id": "b", "text": "Assume a common format preserves every control"},
+          {"id": "c", "text": "Assume a standard is universally adopted and safe"},
+          {"id": "d", "text": "Skip identity mapping"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Only semantic and enforcement tests can reveal whether portability claims hold in the receiving system.",
+        "difficulty": "research", "concept": "portability misconceptions"
+      },
+      {
+        "id": "CE-PHD-28-Q8", "type": "multiple-choice", "cognitiveLevel": "artifact",
+        "question": "An interoperability plan covers file export only. What is the best revision?",
+        "options": [
+          {"id": "a", "text": "Add semantic metadata, identity/permission mapping, round-trip tests, and standards-status review"},
+          {"id": "b", "text": "Accept file export as complete portability"},
+          {"id": "c", "text": "Remove permission mapping"},
+          {"id": "d", "text": "Assume every standard is current and universally supported"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "A credible plan addresses meaning and enforcement as well as file movement and verifies standards claims.",
+        "difficulty": "research", "concept": "interoperability plan critique"
+      }
+    ]
+  },
+  "sources": [
+    {"id": "F3", "title": "OWASP GenAI Security Project — LLM01:2026 Prompt Injection", "url": "https://genai.owasp.org/llm2026/llm012026-prompt-injection/"},
+    {"id": "F4", "title": "NIST AI Risk Management Framework: Generative AI Profile", "url": "https://doi.org/10.6028/NIST.AI.600-1"},
+    {"id": "F6", "title": "Wu et al., From Human Memory to AI Memory", "url": "https://arxiv.org/html/2504.15965v1"}
+  ],
+  "casePacks": ["northstar", "aster", "meridian"]
+}

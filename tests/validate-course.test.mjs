@@ -412,3 +412,19 @@ test('question type optional fields always follow their schema types', async (t)
     });
   }
 });
+
+test('PHD-NANO is accepted only as the Lesson 29 nano-project milestone', () => {
+  const course = makeCourse(29);
+  course.lessons[28].prerequisites = ['CE-PHD-28', 'PHD-NANO'];
+  assert.equal(validateCourse(course.lessons).valid, true);
+});
+
+test('PHD-NANO is rejected on other lessons and unknown milestones remain rejected', () => {
+  const wrongLesson = makeCourse(29);
+  wrongLesson.lessons[27].prerequisites = ['CE-PHD-27', 'PHD-NANO'];
+  assertError(validateCourse(wrongLesson.lessons), /unknown prerequisite "PHD-NANO"/);
+
+  const unknownMilestone = makeCourse(29);
+  unknownMilestone.lessons[28].prerequisites = ['CE-PHD-28', 'PHD-OTHER'];
+  assertError(validateCourse(unknownMilestone.lessons), /unknown prerequisite "PHD-OTHER"/);
+});

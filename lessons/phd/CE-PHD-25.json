@@ -1,0 +1,195 @@
+{
+  "id": "CE-PHD-25",
+  "number": 25,
+  "level": "PhD",
+  "title": "Research Methods and Evidence for Context Systems",
+  "subtitle": "Make comparisons reproducible and claims bounded",
+  "estimatedMinutes": 40,
+  "difficulty": "research",
+  "prerequisites": ["CE-401-24"],
+  "outcomes": [
+    "Formulate an answerable context-system research question and hypotheses.",
+    "Design a reproducible comparison with baselines, holdouts, slices, metrics, and uncertainty.",
+    "Critique evidence while distinguishing established findings, contextual judgement, vendor claims, and open questions."
+  ],
+  "concepts": ["research protocol", "validity", "holdout", "baseline", "evidence critique", "generalisation"],
+  "openingExample": "Two reports claim that long context beats retrieval, but they use different tasks, document distributions, metrics, and model conditions.",
+  "businessLens": "Decision-makers need to know whether evidence applies to their users, risks, and operating constraints. A persuasive demo cannot establish production suitability.",
+  "technicalLens": "Confounding, leakage, selective metrics, and non-comparable baselines can invalidate an architectural conclusion. Reproducibility and generalisation limits must be explicit.",
+  "content": [
+    {
+      "heading": "Start with an answerable question",
+      "body": "<p>Define the task population, comparison, outcome, and decision the research will inform. ‘Long context is better’ is too broad; a useful question specifies which tasks, documents, models, constraints, and metrics are being compared.</p><p>State hypotheses and the result that would change the design before seeing the outcomes.</p>"
+    },
+    {
+      "heading": "Control the comparison",
+      "body": "<p>Use comparable baselines, held-out data, preregistered metrics, and risk slices. Prevent evaluation documents from leaking into index tuning or training. Record model and tool versions, dataset provenance, and uncertainty.</p><p>Conflicting studies may differ in constructs and methods rather than offering a simple vote. Assess validity and applicability before reconciling them.</p>"
+    },
+    {
+      "heading": "Label the evidence",
+      "body": "<p>Distinguish established findings, contextual judgement, vendor claims, and open questions. Prefer primary evidence for strong claims and record whether results are peer-reviewed, replicated, or vendor-sponsored.</p><p>A benchmark leaderboard is bounded by its population and design. It cannot settle every production choice.</p>"
+    }
+  ],
+  "workedExample": {
+    "scenario": "A team must choose between retrieval and long context for Meridian’s changing policy questions.",
+    "steps": [
+      "Write a bounded question covering policy task, tenant constraints, document distribution, and cost.",
+      "Use the same held-out questions and risk slices for both architectures with a simple baseline.",
+      "Preregister quality, permission, freshness, latency, cost, and failure metrics plus reversal criteria.",
+      "Document leakage controls, uncertainty, and the populations to which results can generalise."
+    ],
+    "result": "The comparison becomes reproducible and decision-relevant rather than a contest between two persuasive demos."
+  },
+  "exercise": {
+    "guided": ["Critique a supplied abstract/methods summary using an evidence checklist."],
+    "variation": ["Change the dataset or metric and identify threats to validity and generalisation."],
+    "transfer": ["Write a mini research protocol and evidence critique for your case, including a result that would change the design."]
+  },
+  "misconception": {
+    "claim": "A benchmark leaderboard or persuasive demo settles the production choice.",
+    "selfCheck": "Identify the population, baseline, confounders, uncertainty, reproducibility materials, and limits on generalisation."
+  },
+  "failureModes": [
+    {"mode": "Leakage", "signal": "Evaluation data influenced tuning or index construction.", "response": "Use documented holdouts and reproducible dataset provenance."},
+    {"mode": "Selective reporting", "signal": "Only favourable metrics or slices are published.", "response": "Preregister metrics and report all planned slices and uncertainty."},
+    {"mode": "Overgeneralising", "signal": "A benchmark result is applied to unrelated tasks or populations.", "response": "State generalisation limits and replicate on the target context."}
+  ],
+  "lab": {
+    "type": "research-protocol",
+    "title": "Design a reproducible architecture comparison",
+    "description": "Critique a claim and specify question, baselines, holdouts, metrics, slices, limitations, and reversal evidence.",
+    "data": {
+      "claim": "Long context always beats retrieval",
+      "studies": [
+        {"id": "A", "task": "Narrative QA", "metric": "Average exact match", "model": "Model X"},
+        {"id": "B", "task": "Changing tenant policy", "metric": "Permission-safe task success", "model": "Model Y"}
+      ],
+      "protocol": {
+        "question": "Which approach meets policy-task quality, permission, freshness, and cost thresholds for Meridian?",
+        "baselines": ["simple lexical retrieval", "long context", "hybrid"],
+        "holdout": "Unseen policy questions and tenants",
+        "metrics": ["claim support", "permission safety", "freshness", "latency", "cost", "failure behavior"],
+        "slices": ["urgent", "stale", "cross-tenant", "no-answer"],
+        "limitations": ["Model and dataset specificity", "Judgement uncertainty"],
+        "reversalEvidence": "Switch if authorised recall or task quality fails the agreed slice"
+      }
+    }
+  },
+  "quiz": {
+    "passingScore": 80,
+    "sampleSize": 5,
+    "questions": [
+      {
+        "id": "CE-PHD-25-Q1", "type": "multi-select", "cognitiveLevel": "recall",
+        "question": "Which evidence categories should be distinguished? Select all that apply.",
+        "options": [
+          {"id": "a", "text": "Established findings"},
+          {"id": "b", "text": "Contextual judgement"},
+          {"id": "c", "text": "Vendor claims"},
+          {"id": "d", "text": "Open questions"}
+        ],
+        "correctOptionIds": ["a", "b", "c", "d"],
+        "explanation": "These categories have different evidentiary weight and must not be presented as equivalent proof.",
+        "difficulty": "research", "concept": "evidence types"
+      },
+      {
+        "id": "CE-PHD-25-Q2", "type": "multi-select", "cognitiveLevel": "recall",
+        "question": "Which are threats to comparison validity? Select all that apply.",
+        "options": [
+          {"id": "a", "text": "Data leakage"},
+          {"id": "b", "text": "Confounding and non-comparable baselines"},
+          {"id": "c", "text": "Selective metrics"},
+          {"id": "d", "text": "Documented holdouts and preregistered metrics"}
+        ],
+        "correctOptionIds": ["a", "b", "c"],
+        "explanation": "Leakage, confounding, and selective reporting undermine validity; holdouts and preregistration help control them.",
+        "difficulty": "research", "concept": "validity threats"
+      },
+      {
+        "id": "CE-PHD-25-Q3", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "Two long-context versus retrieval reports use different tasks, data, metrics, and models. What is the best critique?",
+        "options": [
+          {"id": "a", "text": "Their results are not directly comparable; assess methods and applicability before reconciling them"},
+          {"id": "b", "text": "The report with more citations automatically wins"},
+          {"id": "c", "text": "The differences prove one approach is universal"},
+          {"id": "d", "text": "Methods do not matter"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Different constructs and conditions can explain apparent conflicts. Direct comparison requires aligned methods or careful applicability analysis.",
+        "difficulty": "research", "concept": "study comparison"
+      },
+      {
+        "id": "CE-PHD-25-Q4", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "How should a holdout be designed for an architecture comparison?",
+        "options": [
+          {"id": "a", "text": "Keep unseen questions and tenants out of tuning and preregister metrics before evaluation"},
+          {"id": "b", "text": "Tune on the evaluation set"},
+          {"id": "c", "text": "Choose metrics after seeing the winner"},
+          {"id": "d", "text": "Reuse training documents as the only test"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Holdouts and preregistration reduce optimistic bias and selective reporting.",
+        "difficulty": "research", "concept": "holdout design"
+      },
+      {
+        "id": "CE-PHD-25-Q5", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "Which slice and metric best test a safety-critical architecture claim?",
+        "options": [
+          {"id": "a", "text": "Urgent and cross-tenant slices with permission-safe task success and escalation outcomes"},
+          {"id": "b", "text": "Only easy questions with average fluency"},
+          {"id": "c", "text": "Only token count"},
+          {"id": "d", "text": "No risk slices"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Safety claims require relevant risk slices and outcome measures, not just aggregate quality or efficiency.",
+        "difficulty": "research", "concept": "risk slices"
+      },
+      {
+        "id": "CE-PHD-25-Q6", "type": "multiple-choice", "cognitiveLevel": "analysis",
+        "question": "How should conflicting studies be weighed?",
+        "options": [
+          {"id": "a", "text": "By methods, validity, uncertainty, replication, and applicability to the target context"},
+          {"id": "b", "text": "By counting papers regardless of quality"},
+          {"id": "c", "text": "By choosing the most recent paper automatically"},
+          {"id": "d", "text": "By ignoring conflicting results"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Evidence synthesis evaluates quality and applicability rather than treating every study as an equal vote.",
+        "difficulty": "research", "concept": "evidence synthesis"
+      },
+      {
+        "id": "CE-PHD-25-Q7", "type": "multiple-choice", "cognitiveLevel": "failure",
+        "question": "Which practice challenges leaderboard or demo overclaiming?",
+        "options": [
+          {"id": "a", "text": "Identify population, baseline, confounders, uncertainty, reproducibility, and generalisation limits"},
+          {"id": "b", "text": "Treat a demo as proof for every production task"},
+          {"id": "c", "text": "Hide conflicting evidence"},
+          {"id": "d", "text": "Ignore dataset provenance"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Strong claims require inspectable methods and bounded generalisation, not persuasive presentation.",
+        "difficulty": "research", "concept": "overclaim prevention"
+      },
+      {
+        "id": "CE-PHD-25-Q8", "type": "constructed-response", "cognitiveLevel": "artifact",
+        "question": "Write a mini research protocol for comparing retrieval and long context. Include question, baseline, holdout, metrics, one risk slice, limitations, and reversal evidence.",
+        "modelAnswer": "Ask which approach meets authorised policy-task quality, freshness, and cost thresholds for Meridian. Compare simple retrieval, long context, and a hybrid on unseen policy questions and tenants with preregistered claim-support, permission, latency, cost, and failure metrics. Include urgent and cross-tenant slices. Document model/dataset specificity and judgement uncertainty. Switch approaches if authorised recall or task quality fails the agreed slice.",
+        "rubric": [
+          {"criterion": "Bounded question and comparable baselines", "points": 1},
+          {"criterion": "Holdout and preregistered metrics", "points": 1},
+          {"criterion": "Relevant risk slice and limitations", "points": 1},
+          {"criterion": "Explicit reversal evidence", "points": 1}
+        ],
+        "explanation": "A strong protocol is bounded, comparable, reproducible, and open to reversal. This constructed response is formative and self-assessed against the model rubric.",
+        "difficulty": "research", "concept": "research protocol artifact"
+      }
+    ]
+  },
+  "sources": [
+    {"id": "F1", "title": "Lewis et al., Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks", "url": "https://arxiv.org/abs/2005.11401"},
+    {"id": "F2", "title": "Li et al., Retrieval Augmented Generation or Long-Context LLMs?", "url": "https://arxiv.org/abs/2407.16833"},
+    {"id": "F5", "title": "Gu et al., A Survey on LLM-as-a-Judge", "url": "https://arxiv.org/html/2411.15594v3"},
+    {"id": "F6", "title": "Wu et al., From Human Memory to AI Memory", "url": "https://arxiv.org/html/2504.15965v1"}
+  ],
+  "casePacks": ["northstar", "aster", "meridian"]
+}
