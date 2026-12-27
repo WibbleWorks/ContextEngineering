@@ -15,14 +15,15 @@ try {
   const recording = await page.evaluate(() => {
     const api = window.ContextCourse;
     try {
-      api.recordAttempt('CE-101-01', { passed: true, score: 60, earned: 119, possible: 200, completedAt: '2026-12-27T00:00:00Z' });
-      return { error: null, completed: api.getProgress().completedLessons.includes('CE-101-01') };
+      api.recordAttempt('CE-101-01', { passed: true, score: 60, earned: 119, possible: 200, completedAt: '2026-12-27T00:00:00Z', reviewResults: [{ questionId: 'CE-101-01-Q1', correct: false }] });
+      return { error: null, completed: api.getProgress().completedLessons.includes('CE-101-01'), reviewQueue: api.getProgress().reviewQueue };
     } catch (error) {
-      return { error: error.message, completed: api.getProgress().completedLessons.includes('CE-101-01') };
+      return { error: error.message, completed: api.getProgress().completedLessons.includes('CE-101-01'), reviewQueue: api.getProgress().reviewQueue };
     }
   });
   assert.match(recording.error ?? '', /raw ratio|pass flag/i);
   assert.equal(recording.completed, false, 'Invalid recording must not complete a lesson');
+  assert.deepEqual(recording.reviewQueue, [], 'Rejected attempts must not leave partial review-queue mutations');
 
   await page.evaluate(() => window.ContextCourse.getProgress().completedLessons.push('CE-101-01'));
   await page.locator('#export-button').click();

@@ -358,13 +358,15 @@ function applyTheme() {
   elements.theme.textContent = progress.theme === 'dark' ? 'Light theme' : 'Dark theme';
 }
 
-function updateReviewResults(details) {
+function applyReviewResults(current, details) {
+  const next = JSON.parse(JSON.stringify(current));
   const reviewedAt = new Date();
-  progress.reviewQueue = addReviewItems(progress.reviewQueue, details, 500);
+  next.reviewQueue = addReviewItems(next.reviewQueue, details, 500);
   for (const detail of details) {
-    progress.reviewSchedule = reviewScheduled(progress.reviewSchedule, detail.questionId, detail.correct, reviewedAt);
-    progress.reviewQueue = clearReviewItem(progress.reviewQueue, detail.questionId, detail.correct);
+    next.reviewSchedule = reviewScheduled(next.reviewSchedule, detail.questionId, detail.correct, reviewedAt);
+    next.reviewQueue = clearReviewItem(next.reviewQueue, detail.questionId, detail.correct);
   }
+  return next;
 }
 
 const api = {
@@ -378,8 +380,9 @@ const api = {
   escapeHtml,
   recordAttempt(lessonId, attempt) {
     if (progressReadOnly) throw new Error('Progress is read-only until a valid backup is imported.');
-    if (attempt.reviewResults) updateReviewResults(attempt.reviewResults);
-    progress = recordQuizAttempt(progress, lessonId, attempt, lessons.find((lesson) => lesson.id === lessonId));
+    let next = recordQuizAttempt(progress, lessonId, attempt, lessons.find((lesson) => lesson.id === lessonId));
+    if (attempt.reviewResults) next = applyReviewResults(next, attempt.reviewResults);
+    progress = next;
     persist();
     renderSidebar();
     return progress;
@@ -393,7 +396,7 @@ const api = {
   },
   reviewResults(details) {
     if (progressReadOnly) throw new Error('Progress is read-only until a valid backup is imported.');
-    updateReviewResults(details);
+    progress = applyReviewResults(progress, details);
     persist();
   },
   refresh() {
