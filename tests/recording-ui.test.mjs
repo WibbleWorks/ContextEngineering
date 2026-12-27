@@ -24,6 +24,12 @@ try {
   assert.match(recording.error ?? '', /raw ratio|pass flag/i);
   assert.equal(recording.completed, false, 'Invalid recording must not complete a lesson');
   assert.deepEqual(recording.reviewQueue, [], 'Rejected attempts must not leave partial review-queue mutations');
+  const storedReview = await page.evaluate(() => {
+    window.ContextCourse.reviewResults([]);
+    const stored = JSON.parse(localStorage.getItem('contextEngineeringCourseProgress'));
+    return { queue: stored.reviewQueue, schedule: stored.reviewSchedule };
+  });
+  assert.deepEqual(storedReview, { queue: [], schedule: {} }, 'Later valid actions must not persist residual review state');
 
   await page.evaluate(() => window.ContextCourse.getProgress().completedLessons.push('CE-101-01'));
   await page.locator('#export-button').click();
