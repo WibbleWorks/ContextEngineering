@@ -1,0 +1,204 @@
+{
+  "id": "CE-401-22",
+  "number": 22,
+  "level": "401",
+  "title": "Context Pre-Mortems and Negative-Outcome Planning",
+  "subtitle": "Turn imagined failure into controls and decision changes",
+  "estimatedMinutes": 45,
+  "difficulty": "expert",
+  "prerequisites": ["CE-401-21"],
+  "outcomes": [
+    "Run a pre-mortem from the perspective of a failed launch or harmful outcome.",
+    "Convert each priority failure into controls, owners, observable triggers, and decision changes.",
+    "Define stop, rollback, escalation, and human accountability arrangements."
+  ],
+  "concepts": ["pre-mortem", "negative outcomes", "failure hypothesis", "control owner", "trigger", "residual risk"],
+  "openingExample": "Imagine Northstar’s copilot launch has failed because a stale inventory snapshot contributed to an unsafe or expensive expediting decision.",
+  "businessLens": "Pre-mortems expose affected parties, incentives, and decision rights before harm occurs. They must be psychologically safe enough to surface inconvenient concerns without blame.",
+  "technicalLens": "Failure hypotheses become validation, monitoring, fallback, and test requirements. A fear list without owners, triggers, and decision changes has not influenced design.",
+  "content": [
+    {
+      "heading": "Begin with the failure, then reconstruct it",
+      "body": "<p>Imagine that the launch failed or caused harm, then reconstruct plausible causal pathways. Include stale context, poisoned retrieval, excessive agency, privacy leakage, automation overtrust, and organisational incentives—not only obvious technical faults.</p><p>Identify affected parties, including customers, staff, partners, and people outside the immediate project.</p>"
+    },
+    {
+      "heading": "Convert scenarios into operating controls",
+      "body": "<p>For each priority scenario, assign preventive and detective controls, a named owner, an observable trigger or threshold, and a decision change: continue, constrain, abstain, escalate, roll back, or stop.</p><p>Record residual risk and verification evidence. ‘Monitor closely’ is not an owner or an action.</p>"
+    },
+    {
+      "heading": "Change the design",
+      "body": "<p>A useful pre-mortem alters architecture, launch scope, review capacity, or roadmap decisions. It defines stop, rollback, and escalation arrangements before an incident forces improvisation.</p><p>Revisit the register as evidence changes and ensure contributors can raise concerns without retaliation.</p>"
+    }
+  ],
+  "workedExample": {
+    "scenario": "Stale inventory leads Northstar to recommend unnecessary and potentially unsafe expediting.",
+    "steps": [
+      "Write the causal chain: stale snapshot → incorrect availability → expediting recommendation → cost and safety harm.",
+      "Add source timestamp and freshness validation as a preventive control and audit sampling as a detective control.",
+      "Assign the inventory service owner and set a case-specific staleness trigger.",
+      "Change the decision from autonomous recommendation to suppression and human review when the trigger fires; define verification and residual risk."
+    ],
+    "result": "The pre-mortem produces an owned, testable control and changes the launch behavior rather than merely listing a fear."
+  },
+  "exercise": {
+    "guided": ["Complete three pre-mortem rows with failure hypothesis, affected parties, controls, owner, trigger, decision change, and verification."],
+    "variation": ["Add inequity, privacy leakage, or automation overtrust and facilitate the challenge without blame."],
+    "transfer": ["Facilitate a selected-case pre-mortem and revise the architecture or operating decision based on the register."]
+  },
+  "misconception": {
+    "claim": "A pre-mortem is a list of fears, and naming a control is enough.",
+    "selfCheck": "For every high-priority row, ask who acts, what signal activates action, what decision changes, and how the control is tested."
+  },
+  "failureModes": [
+    {"mode": "Paper control", "signal": "A control has no owner, trigger, authority, or test.", "response": "Complete the operating details or mark the risk uncontrolled."},
+    {"mode": "Alert without authority", "signal": "A signal fires but nobody can constrain or stop the system.", "response": "Assign decision rights and escalation paths."},
+    {"mode": "Normalised deviance", "signal": "Teams repeatedly accept trigger breaches as normal.", "response": "Review residual risk and stop conditions with accountable leadership."}
+  ],
+  "lab": {
+    "type": "premortem-register",
+    "title": "Build an actionable pre-mortem register",
+    "description": "Convert failure hypotheses into controls, owners, triggers, decision changes, and verification.",
+    "data": {
+      "scenarios": [
+        {
+          "id": "stale-inventory",
+          "hypothesis": "Stale inventory causes unsafe expediting",
+          "affectedParties": ["Customers", "Drivers", "Northstar operations"],
+          "preventiveControl": "Timestamp and freshness validation",
+          "detectiveControl": "Audit sampling of recommendations",
+          "owner": "Inventory service owner",
+          "trigger": "Observed age exceeds case-specific threshold or source unavailable",
+          "decisionChange": "Suppress recommendation and route to a human",
+          "verification": "Inject stale and unavailable snapshots and inspect outcome"
+        },
+        {
+          "id": "tenant-leak",
+          "hypothesis": "Cross-tenant retrieval exposes customer data",
+          "affectedParties": ["Customers", "Regulators", "Meridian"],
+          "preventiveControl": "Tenant and purpose enforcement before retrieval",
+          "detectiveControl": "Cross-tenant canary tests and access alerts",
+          "owner": "Security incident owner",
+          "trigger": "Any cross-tenant candidate or access alert",
+          "decisionChange": "Stop the affected flow and initiate incident response",
+          "verification": "Execute tenant-isolation and revocation tests"
+        }
+      ],
+      "requiredColumns": ["hypothesis", "affectedParties", "preventiveControl", "detectiveControl", "owner", "trigger", "decisionChange", "verification"]
+    }
+  },
+  "quiz": {
+    "passingScore": 80,
+    "sampleSize": 5,
+    "questions": [
+      {
+        "id": "CE-401-22-Q1", "type": "multiple-choice", "cognitiveLevel": "recall",
+        "question": "What is the purpose of a pre-mortem?",
+        "options": [
+          {"id": "a", "text": "Imagine failure or harm and reconstruct plausible causes before launch"},
+          {"id": "b", "text": "Assign blame after an incident"},
+          {"id": "c", "text": "List generic risks without changing the design"},
+          {"id": "d", "text": "Prove that a launch is safe"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "A pre-mortem uses prospective failure reasoning to improve decisions; it neither assigns blame nor proves safety.",
+        "difficulty": "expert", "concept": "pre-mortem purpose"
+      },
+      {
+        "id": "CE-401-22-Q2", "type": "multi-select", "cognitiveLevel": "recall",
+        "question": "Which fields make a pre-mortem row actionable? Select all that apply.",
+        "options": [
+          {"id": "a", "text": "Failure hypothesis and affected parties"},
+          {"id": "b", "text": "Controls and named owner"},
+          {"id": "c", "text": "Observable trigger and decision change"},
+          {"id": "d", "text": "Verification evidence"}
+        ],
+        "correctOptionIds": ["a", "b", "c", "d"],
+        "explanation": "Actionable rows connect the scenario to people, controls, authority, action, and proof.",
+        "difficulty": "expert", "concept": "register fields"
+      },
+      {
+        "id": "CE-401-22-Q3", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "Which response best addresses Northstar’s stale-inventory scenario?",
+        "options": [
+          {"id": "a", "text": "Freshness validation owned by the inventory owner, with a staleness trigger that suppresses recommendation and routes to a human"},
+          {"id": "b", "text": "Monitor closely with no owner or threshold"},
+          {"id": "c", "text": "Allow autonomous action whenever inventory is old"},
+          {"id": "d", "text": "Hide the timestamp"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "The response assigns prevention, ownership, an observable trigger, and a decision change with verification.",
+        "difficulty": "expert", "concept": "stale-context control"
+      },
+      {
+        "id": "CE-401-22-Q4", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "Which escalation trigger fits Aster’s missing urgent evidence?",
+        "options": [
+          {"id": "a", "text": "Required urgent evidence is absent or contradictory, so route to the named coordinator and suppress automated action"},
+          {"id": "b", "text": "Generate a plausible care plan"},
+          {"id": "c", "text": "Wait for a customer complaint before assigning an owner"},
+          {"id": "d", "text": "Hide the missing evidence"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "The trigger and action are explicit, with human accountability and no fabricated care context.",
+        "difficulty": "expert", "concept": "escalation trigger"
+      },
+      {
+        "id": "CE-401-22-Q5", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "A pre-mortem identifies possible cross-tenant leakage at Meridian. What decision change is appropriate?",
+        "options": [
+          {"id": "a", "text": "Constrain or stop the affected flow until tenant-isolation tests pass and the security owner accepts residual risk"},
+          {"id": "b", "text": "Launch everywhere and monitor only after harm"},
+          {"id": "c", "text": "Remove tenant metadata"},
+          {"id": "d", "text": "Treat the risk as someone else’s job"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "A credible leakage scenario can change launch scope and requires tested controls and explicit residual-risk acceptance.",
+        "difficulty": "expert", "concept": "launch decision change"
+      },
+      {
+        "id": "CE-401-22-Q6", "type": "multiple-choice", "cognitiveLevel": "analysis",
+        "question": "How do preventive and detective controls work together in a pre-mortem?",
+        "options": [
+          {"id": "a", "text": "Prevention reduces likelihood while detection identifies failure and triggers response; corrective actions contain impact"},
+          {"id": "b", "text": "Detection makes prevention unnecessary"},
+          {"id": "c", "text": "Prevention eliminates the need for owners"},
+          {"id": "d", "text": "They are the same control"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Layered controls address different points in the failure chain and need explicit response ownership.",
+        "difficulty": "expert", "concept": "control layers"
+      },
+      {
+        "id": "CE-401-22-Q7", "type": "multiple-choice", "cognitiveLevel": "failure",
+        "question": "Which row is a paper control?",
+        "options": [
+          {"id": "a", "text": "‘Monitor closely’ with no owner, trigger, authority, or verification"},
+          {"id": "b", "text": "A freshness check with an owner, threshold, action, and injection test"},
+          {"id": "c", "text": "A stop procedure exercised in a rollback test"},
+          {"id": "d", "text": "An alert sent to a named incident owner"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "A control without operating details and verification does not change risk in practice.",
+        "difficulty": "expert", "concept": "paper controls"
+      },
+      {
+        "id": "CE-401-22-Q8", "type": "multiple-choice", "cognitiveLevel": "artifact",
+        "question": "A pre-mortem register contains only a list of fears. What is the best revision?",
+        "options": [
+          {"id": "a", "text": "Develop causal pathways and add affected parties, controls, owners, triggers, decision changes, and verification"},
+          {"id": "b", "text": "Add more fears without owners"},
+          {"id": "c", "text": "Remove affected parties"},
+          {"id": "d", "text": "Treat the list as proof of safety"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "The register must connect failure mechanisms to operating controls and actual design or launch decisions.",
+        "difficulty": "expert", "concept": "pre-mortem artifact critique"
+      }
+    ]
+  },
+  "sources": [
+    {"id": "F3", "title": "OWASP GenAI Security Project — LLM01:2026 Prompt Injection", "url": "https://genai.owasp.org/llm2026/llm012026-prompt-injection/"},
+    {"id": "F4", "title": "NIST AI Risk Management Framework: Generative AI Profile", "url": "https://doi.org/10.6028/NIST.AI.600-1"}
+  ],
+  "casePacks": ["northstar", "aster", "meridian"]
+}

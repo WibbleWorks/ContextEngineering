@@ -48,7 +48,14 @@
       "id": "401",
       "name": "Expert Delivery",
       "passingScore": 80,
-      "lessons": []
+      "lessons": [
+        "401/CE-401-19.json",
+        "401/CE-401-20.json",
+        "401/CE-401-21.json",
+        "401/CE-401-22.json",
+        "401/CE-401-23.json",
+        "401/CE-401-24.json"
+      ]
     },
     {
       "id": "PhD",

@@ -1,0 +1,188 @@
+{
+  "id": "CE-401-21",
+  "number": 21,
+  "level": "401",
+  "title": "Governance, Versioning, Audit, and Compliance",
+  "subtitle": "Reconstruct who changed which context, and why",
+  "estimatedMinutes": 45,
+  "difficulty": "expert",
+  "prerequisites": ["CE-401-20"],
+  "outcomes": [
+    "Assign approval and ownership across the context lifecycle.",
+    "Version sources, prompts, indexes, memory rules, tools, and assembly logic.",
+    "Produce an audit trail and map controls to applicable obligations with qualified review."
+  ],
+  "concepts": ["governance", "versioning", "audit trail", "approval", "rollback", "compliance"],
+  "openingExample": "Aster updates approved guidance, but the assistant continues using an old indexed version and nobody can reconstruct which version informed a draft.",
+  "businessLens": "Governance establishes who may change context, who accepts risk, and how the organisation demonstrates compliance. Actual obligations require qualified review, not a course template.",
+  "technicalLens": "Versions and audit events must span the whole assembly path, not just the model. Rollback must not restore an unsafe state.",
+  "content": [
+    {
+      "heading": "Govern every mutable component",
+      "body": "<p>Sources, prompts, indexes, memory rules, tool schemas and scopes, retrieval logic, and assembly branches can all change behavior. Assign an owner, approver, version, and review path to each critical component.</p><p>Versioning the model alone cannot explain a decision produced by changed context or tooling.</p>"
+    },
+    {
+      "heading": "Make decisions reconstructable",
+      "body": "<p>Link each draft to source and index versions, retrieval IDs, prompt and assembly versions, tool versions, and the accountable approver. Preserve timestamps and change rationale with appropriate redaction.</p><p>Versioning identifies a state; audit evidence reconstructs who changed what, when, why, and with which approval.</p>"
+    },
+    {
+      "heading": "Control emergency change and rollback",
+      "body": "<p>Emergency updates still need explicit authorisation, testing, audit evidence, and a safe rollback path. Restoring an older version may reintroduce a vulnerability or outdated policy.</p><p>Map controls to applicable obligations with qualified legal, regulatory, privacy, and security reviewers. This lesson is not legal advice or a compliance certification.</p>"
+    }
+  ],
+  "workedExample": {
+    "scenario": "Aster updates approved guidance, but the assistant continues using an old indexed version.",
+    "steps": [
+      "Link the draft to guidance version, index version, retrieval IDs, prompt/assembly versions, and approver.",
+      "Identify the stale index and assign the index owner an update and revalidation task.",
+      "Test the emergency update and record its approval and audit evidence.",
+      "Verify rollback does not restore the unsafe or outdated state."
+    ],
+    "result": "The old-context failure becomes visible, owned, and reversible with evidence across the full assembly path."
+  },
+  "exercise": {
+    "guided": ["Complete a version/approval register for the Aster example."],
+    "variation": ["Perform an emergency update and rollback, then inspect the audit trail and safety result."],
+    "transfer": ["Create a governance RACI, versioning scheme, audit evidence list, and compliance-review plan for your case."]
+  },
+  "misconception": {
+    "claim": "Compliance is one policy document, and versioning the model is enough.",
+    "selfCheck": "Reconstruct a decision and identify every mutable context component and its approver."
+  },
+  "failureModes": [
+    {"mode": "Unapproved change", "signal": "A prompt, index, or tool changes without an owner or review.", "response": "Enforce approval and versioning at every mutable boundary."},
+    {"mode": "Audit gap", "signal": "The team cannot reconstruct which context informed a draft.", "response": "Link source, index, assembly, tool, and approver versions to the decision."},
+    {"mode": "Unsafe rollback", "signal": "Rollback restores an outdated or vulnerable state.", "response": "Test rollback against current safety and policy requirements."}
+  ],
+  "lab": {
+    "type": "governance-register",
+    "title": "Reconstruct and control a context change",
+    "description": "Assign versions and approvers, perform an emergency update, and verify audit and rollback behavior.",
+    "data": {
+      "artifacts": [
+        {"id": "guidance", "type": "source", "version": "4.0", "owner": "Care governance", "approver": "Clinical safety officer"},
+        {"id": "index", "type": "retrieval index", "version": "18", "owner": "Search team", "approver": "Search lead"},
+        {"id": "prompt", "type": "assembly prompt", "version": "9", "owner": "AI product team", "approver": "Service owner"},
+        {"id": "memory", "type": "memory rule", "version": "2", "owner": "Data governance", "approver": "Privacy officer"},
+        {"id": "tool", "type": "tool schema/scope", "version": "5", "owner": "Platform team", "approver": "Security officer"},
+        {"id": "assembly", "type": "orchestration logic", "version": "7", "owner": "AI product team", "approver": "Service owner"}
+      ],
+      "emergencyChange": {"artifact": "guidance", "newVersion": "4.1", "reason": "Urgent safety correction", "requiredEvidence": ["approval", "test", "audit", "safe rollback"]}
+    }
+  },
+  "quiz": {
+    "passingScore": 80,
+    "sampleSize": 5,
+    "questions": [
+      {
+        "id": "CE-401-21-Q1", "type": "multi-select", "cognitiveLevel": "recall",
+        "question": "Which artifacts should be governed and versioned? Select all that apply.",
+        "options": [
+          {"id": "a", "text": "Sources and prompts"},
+          {"id": "b", "text": "Indexes and memory rules"},
+          {"id": "c", "text": "Tools and assembly logic"},
+          {"id": "d", "text": "Only the model weights"}
+        ],
+        "correctOptionIds": ["a", "b", "c"],
+        "explanation": "Behavior can change across the entire context path, not only in model weights. Every mutable critical component needs governance.",
+        "difficulty": "expert", "concept": "governed artifacts"
+      },
+      {
+        "id": "CE-401-21-Q2", "type": "multiple-choice", "cognitiveLevel": "recall",
+        "question": "How does audit evidence differ from versioning?",
+        "options": [
+          {"id": "a", "text": "Versioning identifies a state; audit evidence reconstructs who changed what, when, why, and with which approval"},
+          {"id": "b", "text": "They are identical"},
+          {"id": "c", "text": "Audit evidence is only a version number"},
+          {"id": "d", "text": "Versioning replaces approval records"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "A version label alone cannot reconstruct authority, rationale, or the complete decision path.",
+        "difficulty": "expert", "concept": "versioning versus audit"
+      },
+      {
+        "id": "CE-401-21-Q3", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "Aster’s draft used old indexed guidance. What should the team link to the draft?",
+        "options": [
+          {"id": "a", "text": "Guidance, index, retrieval, prompt/assembly, tool versions, and approver"},
+          {"id": "b", "text": "Only the final answer text"},
+          {"id": "c", "text": "Only the model name"},
+          {"id": "d", "text": "No version information"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "The full assembly path is needed to identify the stale component and reconstruct the decision.",
+        "difficulty": "expert", "concept": "decision reconstruction"
+      },
+      {
+        "id": "CE-401-21-Q4", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "What should an emergency context update require?",
+        "options": [
+          {"id": "a", "text": "Explicit authorisation, testing, audit evidence, and a safe rollback path"},
+          {"id": "b", "text": "No approval because it is urgent"},
+          {"id": "c", "text": "No tests or audit"},
+          {"id": "d", "text": "Automatic restoration of any older version"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Urgency does not eliminate governance. Emergency change needs controlled approval, evidence, and safe recovery.",
+        "difficulty": "expert", "concept": "emergency change"
+      },
+      {
+        "id": "CE-401-21-Q5", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "Which audit evidence is most useful while limiting sensitive exposure?",
+        "options": [
+          {"id": "a", "text": "Source/index/tool versions, retrieval IDs, approver, timestamp, rationale, and redacted trace metadata"},
+          {"id": "b", "text": "Every raw customer document in a public log"},
+          {"id": "c", "text": "Only an unlabelled screenshot"},
+          {"id": "d", "text": "No approver or timestamp"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Structured metadata supports reconstruction while redaction limits unnecessary sensitive exposure.",
+        "difficulty": "expert", "concept": "audit evidence"
+      },
+      {
+        "id": "CE-401-21-Q6", "type": "multiple-choice", "cognitiveLevel": "analysis",
+        "question": "How should central and federated approval models be compared?",
+        "options": [
+          {"id": "a", "text": "By ownership clarity, domain authority, risk, scale, and escalation effectiveness"},
+          {"id": "b", "text": "By assuming central is always best"},
+          {"id": "c", "text": "By assuming federation removes accountability"},
+          {"id": "d", "text": "By counting committees only"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "The appropriate model depends on domain authority and operational risk. Both need clear ownership and escalation.",
+        "difficulty": "expert", "concept": "approval models"
+      },
+      {
+        "id": "CE-401-21-Q7", "type": "multiple-choice", "cognitiveLevel": "failure",
+        "question": "Which practice challenges model-only versioning and document-only compliance?",
+        "options": [
+          {"id": "a", "text": "Reconstruct the decision across every mutable component and its approver"},
+          {"id": "b", "text": "Version only the model and ignore indexes"},
+          {"id": "c", "text": "Treat a policy PDF as proof of compliance"},
+          {"id": "d", "text": "Skip rollback testing"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Governance requires full-path reconstruction and qualified obligation review, not a single artifact.",
+        "difficulty": "expert", "concept": "governance misconception"
+      },
+      {
+        "id": "CE-401-21-Q8", "type": "multiple-choice", "cognitiveLevel": "artifact",
+        "question": "A governance register lists artifact names but no versions, approvers, audit links, or rollback owner. What is the best revision?",
+        "options": [
+          {"id": "a", "text": "Add versions, approvals, audit evidence, and rollback ownership and tests"},
+          {"id": "b", "text": "Accept it because the artifacts are named"},
+          {"id": "c", "text": "Remove approval fields"},
+          {"id": "d", "text": "Version only the model"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "A usable register connects each artifact to its state, authority, evidence, and recovery responsibility.",
+        "difficulty": "expert", "concept": "governance register critique"
+      }
+    ]
+  },
+  "sources": [
+    {"id": "F4", "title": "NIST AI Risk Management Framework: Generative AI Profile", "url": "https://doi.org/10.6028/NIST.AI.600-1"},
+    {"id": "F3", "title": "OWASP GenAI Security Project — LLM01:2026 Prompt Injection", "url": "https://genai.owasp.org/llm2026/llm012026-prompt-injection/"}
+  ],
+  "casePacks": ["northstar", "aster", "meridian"]
+}

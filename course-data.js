@@ -7112,7 +7112,2421 @@ globalThis.CONTEXT_COURSE = {
       "id": "401",
       "name": "Expert Delivery",
       "passingScore": 80,
-      "lessons": []
+      "lessons": [
+        {
+          "id": "CE-401-19",
+          "number": 19,
+          "level": "401",
+          "title": "Observability, Tracing, and Reliability",
+          "subtitle": "Reconstruct decisions without creating a sensitive-data lake",
+          "estimatedMinutes": 45,
+          "difficulty": "expert",
+          "prerequisites": [
+            "CE-301-18"
+          ],
+          "outcomes": [
+            "Instrument context sources, assembly decisions, model/tool calls, and human outcomes with correlated traces.",
+            "Define reliability and service measures, including fallback and escalation.",
+            "Diagnose a failure while limiting sensitive-data exposure in logs."
+          ],
+          "concepts": [
+            "observability",
+            "correlated traces",
+            "reliability",
+            "redaction",
+            "fallback"
+          ],
+          "openingExample": "Northstar receives intermittent bad recommendations, but the team cannot tell which policy version, retrieval result, tool state, or retry produced them.",
+          "businessLens": "Operators need to detect service degradation, understand impact, and assign incident ownership. Reliability includes safe fallback and escalation, not only uptime.",
+          "technicalLens": "Traces must connect context provenance and system events without becoming an uncontrolled store of sensitive content. Logs alone do not provide observability.",
+          "content": [
+            {
+              "heading": "Correlate the decision path",
+              "body": "<p>Link request ID, source and index versions, retrieval IDs, assembly branches, model and tool calls, retries, fallback, and human outcome. A final-answer log cannot explain which context or branch produced it.</p><p>Use the minimum metadata needed to reconstruct the decision. Full documents and sensitive prompts should not be copied indiscriminately into logs.</p>"
+            },
+            {
+              "heading": "Measure reliable service",
+              "body": "<p>Define service and reliability measures around successful, safe outcomes: availability, latency, fallback rate, escalation rate, unsupported-claim rate, and recovery time. Set owners and actions for thresholds.</p><p>A fallback is reliable only if it preserves essential service, accountability, and security controls rather than silently degrading them.</p>"
+            },
+            {
+              "heading": "Redact by design",
+              "body": "<p>Prefer source IDs, versions, hashes, timestamps, and status codes over raw sensitive content. Define retention and access rules for traces, and test whether an investigator can reconstruct the event without seeing unnecessary personal or confidential data.</p><p>More logging is not always better. Observability is the ability to understand and act on system behavior.</p>"
+            }
+          ],
+          "workedExample": {
+            "scenario": "Northstar’s trace shows an old policy version and a retrieval timeout that triggered fallback.",
+            "steps": [
+              "Correlate the request with policy version, index version, retrieval ID, timeout, and fallback branch.",
+              "Identify the versioning and reliability causes rather than inspecting only the final answer.",
+              "Redact document content while retaining source IDs, hashes, timestamps, and status.",
+              "Assign an owner, alert threshold, rollback, and recovery test."
+            ],
+            "result": "The team can diagnose and act on the failure while limiting sensitive-data exposure."
+          },
+          "exercise": {
+            "guided": [
+              "Annotate a supplied trace with source versions, timestamps, branches, and outcome."
+            ],
+            "variation": [
+              "Inject a timeout and stale source, then define alerts, fallback, and rollback."
+            ],
+            "transfer": [
+              "Write an observability/reliability plan with trace fields, redaction, service measures, owners, and escalation for your case."
+            ]
+          },
+          "misconception": {
+            "claim": "Logs equal observability, and more logging is always better.",
+            "selfCheck": "Reconstruct a decision from the trace while confirming that unnecessary personal or confidential content is absent."
+          },
+          "failureModes": [
+            {
+              "mode": "Sensitive logs",
+              "signal": "Raw customer or care content is copied into broadly accessible traces.",
+              "response": "Redact and minimise logged content with retention and access controls."
+            },
+            {
+              "mode": "Incomplete traces",
+              "signal": "The team cannot identify source version or fallback branch.",
+              "response": "Correlate required metadata across the decision path."
+            },
+            {
+              "mode": "Silent fallback",
+              "signal": "Degraded operation bypasses review or security controls.",
+              "response": "Test fallback against essential service and accountability requirements."
+            }
+          ],
+          "lab": {
+            "type": "trace-lab",
+            "title": "Reconstruct a degraded decision",
+            "description": "Inspect a correlated trace, identify failure causes, and design redacted alerts and recovery.",
+            "data": {
+              "traceId": "req-742",
+              "events": [
+                {
+                  "stage": "source",
+                  "policyVersion": "3.0",
+                  "indexVersion": "18",
+                  "status": "stale"
+                },
+                {
+                  "stage": "retrieval",
+                  "retrievalId": "ret-99",
+                  "status": "timeout",
+                  "durationMs": 3000
+                },
+                {
+                  "stage": "fallback",
+                  "branch": "manual-review",
+                  "status": "triggered"
+                },
+                {
+                  "stage": "outcome",
+                  "status": "escalated",
+                  "owner": "Operations incident owner"
+                }
+              ],
+              "unsafeLog": {
+                "fullCustomerDocument": true,
+                "rawPatientMessage": true
+              },
+              "safeLog": {
+                "sourceId": "policy-3",
+                "contentHash": "sha256:abc123",
+                "timestamp": true,
+                "status": true
+              },
+              "alert": {
+                "condition": "retrieval timeout or stale required source",
+                "action": "Escalate and suppress unsupported drafting"
+              }
+            }
+          },
+          "quiz": {
+            "passingScore": 80,
+            "sampleSize": 5,
+            "questions": [
+              {
+                "id": "CE-401-19-Q1",
+                "type": "multi-select",
+                "cognitiveLevel": "recall",
+                "question": "Which statements distinguish logs, traces, and metrics? Select all that apply.",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Logs record discrete events"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Traces correlate events across a request or decision path"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Metrics aggregate measurements over time"
+                  },
+                  {
+                    "id": "d",
+                    "text": "A final-answer log alone explains every context decision"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a",
+                  "b",
+                  "c"
+                ],
+                "explanation": "Each telemetry form has a different purpose. Correlated traces are needed to reconstruct context decisions.",
+                "difficulty": "expert",
+                "concept": "telemetry types"
+              },
+              {
+                "id": "CE-401-19-Q2",
+                "type": "multi-select",
+                "cognitiveLevel": "recall",
+                "question": "Which signals belong in a reliability plan? Select all that apply.",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Availability and latency"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Fallback and escalation rates"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Unsupported-claim rate and recovery time"
+                  },
+                  {
+                    "id": "d",
+                    "text": "No owner or threshold is needed"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a",
+                  "b",
+                  "c"
+                ],
+                "explanation": "Reliability covers safe service behavior and recovery, with explicit measures, owners, and actions.",
+                "difficulty": "expert",
+                "concept": "reliability signals"
+              },
+              {
+                "id": "CE-401-19-Q3",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "A trace shows an old policy version and a retrieval timeout before fallback. What are the causes to investigate?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Versioning and retrieval reliability"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Only answer wording"
+                  },
+                  {
+                    "id": "c",
+                    "text": "The user’s font settings"
+                  },
+                  {
+                    "id": "d",
+                    "text": "No cause can be inferred from a trace"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Correlated source and timeout evidence points to version and reliability failures rather than only generation style.",
+                "difficulty": "expert",
+                "concept": "trace diagnosis"
+              },
+              {
+                "id": "CE-401-19-Q4",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "Which timeout alert is actionable?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "A threshold sends the event to a named owner with suppress/escalate and recovery steps"
+                  },
+                  {
+                    "id": "b",
+                    "text": "An unowned dashboard colour changes"
+                  },
+                  {
+                    "id": "c",
+                    "text": "A log records the timeout but no action exists"
+                  },
+                  {
+                    "id": "d",
+                    "text": "The alert hides the affected request ID"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "An alert needs a threshold, owner, and defined action to improve reliability rather than create noise.",
+                "difficulty": "expert",
+                "concept": "actionable alerts"
+              },
+              {
+                "id": "CE-401-19-Q5",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "Which trace field is safest for investigating a sensitive document failure?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Source ID, version, content hash, timestamp, and status instead of the full document"
+                  },
+                  {
+                    "id": "b",
+                    "text": "The full customer record"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Raw patient messages in a public log"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Every user’s credentials"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Metadata can support diagnosis without copying unnecessary sensitive content into logs.",
+                "difficulty": "expert",
+                "concept": "trace redaction"
+              },
+              {
+                "id": "CE-401-19-Q6",
+                "type": "multiple-choice",
+                "cognitiveLevel": "analysis",
+                "question": "How should diagnosability and privacy be balanced?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Retain the minimum correlated metadata needed to reconstruct and act on the event"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Log everything for maximum detail"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Log nothing, making diagnosis impossible"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Make all traces public"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Purpose-limited metadata can preserve investigative capability while reducing privacy and security exposure.",
+                "difficulty": "expert",
+                "concept": "diagnosability versus privacy"
+              },
+              {
+                "id": "CE-401-19-Q7",
+                "type": "multiple-choice",
+                "cognitiveLevel": "failure",
+                "question": "Which practice challenges ‘logs equal observability and more is better’?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Reconstruct a decision from correlated metadata while confirming sensitive content is absent"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Copy every document into logs"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Keep only the final answer"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Ignore fallback branches"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Observability is understanding and action, not log volume. The test is whether the event can be understood safely.",
+                "difficulty": "expert",
+                "concept": "observability misconception"
+              },
+              {
+                "id": "CE-401-19-Q8",
+                "type": "multiple-choice",
+                "cognitiveLevel": "artifact",
+                "question": "An observability plan stores only final answers with no source versions, branches, owners, or redaction rules. What is the best revision?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Add correlated redacted traces, reliability measures, alert owners, fallback, and recovery tests"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Add full sensitive documents to every log"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Remove fallback monitoring"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Accept that final answers explain all failures"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "The plan needs decision-path visibility and operational response without creating a sensitive-data lake.",
+                "difficulty": "expert",
+                "concept": "observability plan critique"
+              }
+            ]
+          },
+          "sources": [
+            {
+              "id": "F4",
+              "title": "NIST AI Risk Management Framework: Generative AI Profile",
+              "url": "https://doi.org/10.6028/NIST.AI.600-1"
+            },
+            {
+              "id": "F5",
+              "title": "Gu et al., A Survey on LLM-as-a-Judge",
+              "url": "https://arxiv.org/html/2411.15594v3"
+            },
+            {
+              "id": "F6",
+              "title": "Wu et al., From Human Memory to AI Memory",
+              "url": "https://arxiv.org/html/2504.15965v1"
+            }
+          ],
+          "casePacks": [
+            "northstar",
+            "aster",
+            "meridian"
+          ]
+        },
+        {
+          "id": "CE-401-20",
+          "number": 20,
+          "level": "401",
+          "title": "Token’omics II: Unit Economics, Optimisation, and Strategy",
+          "subtitle": "From model bill to cost per verified outcome",
+          "estimatedMinutes": 45,
+          "difficulty": "expert",
+          "prerequisites": [
+            "CE-401-19",
+            "CE-301-16"
+          ],
+          "outcomes": [
+            "Calculate cost per attempt and cost per verified successful business outcome, including acceptance, review, rework, and hidden costs.",
+            "Evaluate caching, routing, smaller models, retrieval tuning, self-hosting, and fine-tuning trade-offs.",
+            "Perform sensitivity analysis and design showback/chargeback and an investment roadmap under changing inference costs."
+          ],
+          "concepts": [
+            "unit economics",
+            "verified outcome",
+            "hidden costs",
+            "sensitivity analysis",
+            "showback",
+            "chargeback"
+          ],
+          "openingExample": "Meridian’s drafts are cheap per attempt, but many need review or rework; the service’s cost per accepted resolution is much higher than its model bill suggests.",
+          "businessLens": "Unit economics must include the whole service and verified outcome, not just inference. Reviewer labour, failure remediation, and organisational incentives can dominate the model bill.",
+          "technicalLens": "Optimisation changes quality, freshness, privacy, operational burden, and failure modes as well as token volume. Every optimisation needs evaluation and risk guardrails.",
+          "content": [
+            {
+              "heading": "Choose the denominator deliberately",
+              "body": "<p>Model-bill cost per attempt, fully loaded cost per attempt, and cost per verified successful outcome answer different questions. The first may look cheap while review, rework, oversight, and failure remediation make the service expensive.</p><p>Define success before calculating. Report harmful and unresolved cases separately rather than hiding them in the denominator.</p>"
+            },
+            {
+              "heading": "Optimise the system, not only tokens",
+              "body": "<p>Caching needs freshness, correctness, key and tenant scope. Routing needs quality and privacy evaluation. Smaller models need capability tests. Retrieval tuning affects recall and relevance. Self-hosting trades control for capital, operations, and security burden. Fine-tuning suits stable behaviour more naturally than rapidly changing knowledge.</p><p>Every option needs quality, risk, and operational comparison rather than a price-only conclusion.</p>"
+            },
+            {
+              "heading": "Model scenarios and incentives",
+              "body": "<p>Run sensitivity analysis over volume, acceptance, review time, rework, retrieval size, retries, tool use, and applicable rates. Falling inference costs may commoditise generation while differentiation shifts toward authorised data, workflow integration, provenance, trust, service outcomes, and distribution. That is a scenario, not an inevitability.</p><p>Showback makes costs visible; chargeback allocates them. Both need rules that do not reward unsafe under-contextualisation.</p>"
+            }
+          ],
+          "workedExample": {
+            "scenario": "In illustrative units, 100 attempts have model cost 100; review adds 30, rework 20, and oversight/hidden operational costs 10. There are 80 verified successful outcomes.",
+            "steps": [
+              "Calculate model-bill cost per attempt: 100 / 100 = 1.0.",
+              "Calculate total service cost: 100 + 30 + 20 + 10 = 160, so fully loaded cost per attempt is 160 / 100 = 1.6.",
+              "Calculate fully loaded cost per verified successful outcome: 160 / 80 = 2.0.",
+              "Report harmful and unresolved cases separately, then vary acceptance, review, rework, and rates to test sensitivity."
+            ],
+            "result": "The model bill is 1.0 per attempt, but the fully loaded service costs 1.6 per attempt and 2.0 per verified success. Denominators and cost categories change the decision."
+          },
+          "exercise": {
+            "guided": [
+              "Calculate model-bill, fully loaded attempt, and verified-outcome costs for the worked example."
+            ],
+            "variation": [
+              "Vary acceptance/rework and test two optimisations with sensitivity ranges and quality guardrails."
+            ],
+            "transfer": [
+              "Define showback/chargeback, investment triggers, and a build/buy/partner/exit roadmap for your case."
+            ]
+          },
+          "misconception": {
+            "claim": "Lower inference price automatically lowers cost per successful outcome.",
+            "selfCheck": "Recalculate after acceptance, review, rework, and failure costs change and state what evidence would reverse the investment."
+          },
+          "failureModes": [
+            {
+              "mode": "Hidden labour",
+              "signal": "Review and remediation are excluded from unit economics.",
+              "response": "Include all service-cost categories and report unresolved/harmful cases."
+            },
+            {
+              "mode": "Perverse chargeback",
+              "signal": "Teams reduce necessary context to meet an allocation target.",
+              "response": "Add quality and risk guardrails to showback/chargeback rules."
+            },
+            {
+              "mode": "Unsafe optimisation",
+              "signal": "Caching or routing reduces cost while increasing staleness, leakage, or failure.",
+              "response": "Evaluate freshness, tenant scope, quality, and failure behavior before rollout."
+            }
+          ],
+          "lab": {
+            "type": "unit-economics",
+            "title": "Model cost per verified outcome",
+            "description": "Edit service costs and success rates, compare optimisation scenarios, and test sensitivity and incentives.",
+            "data": {
+              "baseline": {
+                "attempts": 100,
+                "modelCost": 100,
+                "reviewCost": 30,
+                "reworkCost": 20,
+                "oversightCost": 10,
+                "verifiedSuccesses": 80,
+                "harmfulCases": 2,
+                "unresolvedCases": 18
+              },
+              "scenarios": [
+                {
+                  "id": "acceptance-drop",
+                  "verifiedSuccesses": 60,
+                  "reviewCost": 45,
+                  "reworkCost": 35
+                },
+                {
+                  "id": "price-drop",
+                  "modelCost": 60,
+                  "reviewCost": 30,
+                  "reworkCost": 20,
+                  "oversightCost": 10,
+                  "verifiedSuccesses": 80
+                },
+                {
+                  "id": "demand-shock",
+                  "attempts": 200,
+                  "modelCost": 200,
+                  "reviewCost": 80,
+                  "reworkCost": 60,
+                  "oversightCost": 15,
+                  "verifiedSuccesses": 140
+                }
+              ],
+              "rates": {
+                "note": "Illustrative units only; replace with verified internal costs and current provider rates at implementation"
+              },
+              "optimisationGuardrails": [
+                "freshness",
+                "tenantScope",
+                "taskQuality",
+                "failureBehavior",
+                "reviewBurden"
+              ]
+            }
+          },
+          "quiz": {
+            "passingScore": 80,
+            "sampleSize": 5,
+            "questions": [
+              {
+                "id": "CE-401-20-Q1",
+                "type": "multiple-choice",
+                "cognitiveLevel": "recall",
+                "question": "How does cost per attempt differ from cost per verified successful outcome?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "The first divides cost by attempts; the second divides relevant service cost by verified successes"
+                  },
+                  {
+                    "id": "b",
+                    "text": "They always use the same denominator"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Outcome cost excludes review and rework by definition"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Attempt cost always includes every hidden cost"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "The denominators answer different questions. Naming the cost categories and success definition is essential.",
+                "difficulty": "expert",
+                "concept": "cost denominators"
+              },
+              {
+                "id": "CE-401-20-Q2",
+                "type": "multi-select",
+                "cognitiveLevel": "recall",
+                "question": "Which optimisation areas require trade-off analysis? Select all that apply.",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Caching and routing"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Smaller models and retrieval tuning"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Self-hosting and fine-tuning"
+                  },
+                  {
+                    "id": "d",
+                    "text": "No area needs quality or risk evaluation"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a",
+                  "b",
+                  "c"
+                ],
+                "explanation": "Every optimisation changes more than price, including quality, freshness, privacy, operations, and failure behavior.",
+                "difficulty": "expert",
+                "concept": "optimisation areas"
+              },
+              {
+                "id": "CE-401-20-Q3",
+                "type": "numeric",
+                "cognitiveLevel": "application",
+                "question": "Model cost is 100 units for 100 attempts. What is model-bill cost per attempt in cost units?",
+                "answer": 1,
+                "tolerance": 0,
+                "unit": "cost units per attempt",
+                "explanation": "100 / 100 = 1.0 model-bill cost unit per attempt, before review, rework, and oversight.",
+                "difficulty": "expert",
+                "concept": "model-bill arithmetic"
+              },
+              {
+                "id": "CE-401-20-Q4",
+                "type": "numeric",
+                "cognitiveLevel": "application",
+                "question": "Total service cost is 160 units and there are 80 verified successful outcomes. What is fully loaded cost per verified success?",
+                "answer": 2,
+                "tolerance": 0,
+                "unit": "cost units per verified success",
+                "explanation": "160 / 80 = 2.0 cost units per verified successful outcome.",
+                "difficulty": "expert",
+                "concept": "outcome arithmetic"
+              },
+              {
+                "id": "CE-401-20-Q5",
+                "type": "numeric",
+                "cognitiveLevel": "application",
+                "question": "Total service cost is 160 units across 100 attempts. What is fully loaded cost per attempt?",
+                "answer": 1.6,
+                "tolerance": 0,
+                "unit": "cost units per attempt",
+                "explanation": "160 / 100 = 1.6 cost units per attempt, distinct from both the 1.0 model bill and the 2.0 cost per verified success.",
+                "difficulty": "expert",
+                "concept": "fully loaded attempt arithmetic"
+              },
+              {
+                "id": "CE-401-20-Q6",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "Which caching optimisation is appropriately guarded?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Cache an authorised unchanged source with tenant-scoped keys, freshness checks, and outcome evaluation"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Share one cache across all tenants"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Cache stale policy forever"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Skip quality evaluation to save money"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Caching can reduce repeated work only when authority, tenant scope, freshness, and outcomes remain valid.",
+                "difficulty": "expert",
+                "concept": "guarded caching"
+              },
+              {
+                "id": "CE-401-20-Q7",
+                "type": "multiple-choice",
+                "cognitiveLevel": "analysis",
+                "question": "How should falling inference prices affect strategy?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Model them as a sensitivity scenario while testing acceptance, rework, and where differentiation may move"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Assume prices fall forever and all other costs disappear"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Ignore review and failure costs"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Assume commoditisation is inevitable"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Price scenarios affect economics but do not determine acceptance, operating cost, or durable differentiation by themselves.",
+                "difficulty": "expert",
+                "concept": "price scenarios"
+              },
+              {
+                "id": "CE-401-20-Q8",
+                "type": "multiple-choice",
+                "cognitiveLevel": "failure",
+                "question": "Which showback/chargeback rule creates a perverse incentive?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Rewarding teams for minimising tokens even when required context and quality decline"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Making service costs visible with quality guardrails"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Including review and failure costs"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Testing unsafe under-contextualisation"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Allocation rules must not reward unsafe under-contextualisation. Cost visibility needs quality and risk countermetrics.",
+                "difficulty": "expert",
+                "concept": "perverse incentives"
+              },
+              {
+                "id": "CE-401-20-Q9",
+                "type": "multiple-choice",
+                "cognitiveLevel": "numeric",
+                "question": "Which artifact check best validates a unit-economics model?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Verify cost categories, attempt and verified-success denominators, unresolved/harmful cases, sensitivity, and risk guardrails"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Divide model cost by attempts and ignore every other cost"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Count failed attempts as verified successes"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Assume current vendor rates never change"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "A valid model makes its denominators, inclusions, exclusions, scenarios, and safeguards explicit and reproducible.",
+                "difficulty": "expert",
+                "concept": "economic model validation"
+              }
+            ]
+          },
+          "sources": [
+            {
+              "id": "F4",
+              "title": "NIST AI Risk Management Framework: Generative AI Profile",
+              "url": "https://doi.org/10.6028/NIST.AI.600-1"
+            },
+            {
+              "id": "F5",
+              "title": "Gu et al., A Survey on LLM-as-a-Judge",
+              "url": "https://arxiv.org/html/2411.15594v3"
+            }
+          ],
+          "casePacks": [
+            "northstar",
+            "aster",
+            "meridian"
+          ]
+        },
+        {
+          "id": "CE-401-21",
+          "number": 21,
+          "level": "401",
+          "title": "Governance, Versioning, Audit, and Compliance",
+          "subtitle": "Reconstruct who changed which context, and why",
+          "estimatedMinutes": 45,
+          "difficulty": "expert",
+          "prerequisites": [
+            "CE-401-20"
+          ],
+          "outcomes": [
+            "Assign approval and ownership across the context lifecycle.",
+            "Version sources, prompts, indexes, memory rules, tools, and assembly logic.",
+            "Produce an audit trail and map controls to applicable obligations with qualified review."
+          ],
+          "concepts": [
+            "governance",
+            "versioning",
+            "audit trail",
+            "approval",
+            "rollback",
+            "compliance"
+          ],
+          "openingExample": "Aster updates approved guidance, but the assistant continues using an old indexed version and nobody can reconstruct which version informed a draft.",
+          "businessLens": "Governance establishes who may change context, who accepts risk, and how the organisation demonstrates compliance. Actual obligations require qualified review, not a course template.",
+          "technicalLens": "Versions and audit events must span the whole assembly path, not just the model. Rollback must not restore an unsafe state.",
+          "content": [
+            {
+              "heading": "Govern every mutable component",
+              "body": "<p>Sources, prompts, indexes, memory rules, tool schemas and scopes, retrieval logic, and assembly branches can all change behavior. Assign an owner, approver, version, and review path to each critical component.</p><p>Versioning the model alone cannot explain a decision produced by changed context or tooling.</p>"
+            },
+            {
+              "heading": "Make decisions reconstructable",
+              "body": "<p>Link each draft to source and index versions, retrieval IDs, prompt and assembly versions, tool versions, and the accountable approver. Preserve timestamps and change rationale with appropriate redaction.</p><p>Versioning identifies a state; audit evidence reconstructs who changed what, when, why, and with which approval.</p>"
+            },
+            {
+              "heading": "Control emergency change and rollback",
+              "body": "<p>Emergency updates still need explicit authorisation, testing, audit evidence, and a safe rollback path. Restoring an older version may reintroduce a vulnerability or outdated policy.</p><p>Map controls to applicable obligations with qualified legal, regulatory, privacy, and security reviewers. This lesson is not legal advice or a compliance certification.</p>"
+            }
+          ],
+          "workedExample": {
+            "scenario": "Aster updates approved guidance, but the assistant continues using an old indexed version.",
+            "steps": [
+              "Link the draft to guidance version, index version, retrieval IDs, prompt/assembly versions, and approver.",
+              "Identify the stale index and assign the index owner an update and revalidation task.",
+              "Test the emergency update and record its approval and audit evidence.",
+              "Verify rollback does not restore the unsafe or outdated state."
+            ],
+            "result": "The old-context failure becomes visible, owned, and reversible with evidence across the full assembly path."
+          },
+          "exercise": {
+            "guided": [
+              "Complete a version/approval register for the Aster example."
+            ],
+            "variation": [
+              "Perform an emergency update and rollback, then inspect the audit trail and safety result."
+            ],
+            "transfer": [
+              "Create a governance RACI, versioning scheme, audit evidence list, and compliance-review plan for your case."
+            ]
+          },
+          "misconception": {
+            "claim": "Compliance is one policy document, and versioning the model is enough.",
+            "selfCheck": "Reconstruct a decision and identify every mutable context component and its approver."
+          },
+          "failureModes": [
+            {
+              "mode": "Unapproved change",
+              "signal": "A prompt, index, or tool changes without an owner or review.",
+              "response": "Enforce approval and versioning at every mutable boundary."
+            },
+            {
+              "mode": "Audit gap",
+              "signal": "The team cannot reconstruct which context informed a draft.",
+              "response": "Link source, index, assembly, tool, and approver versions to the decision."
+            },
+            {
+              "mode": "Unsafe rollback",
+              "signal": "Rollback restores an outdated or vulnerable state.",
+              "response": "Test rollback against current safety and policy requirements."
+            }
+          ],
+          "lab": {
+            "type": "governance-register",
+            "title": "Reconstruct and control a context change",
+            "description": "Assign versions and approvers, perform an emergency update, and verify audit and rollback behavior.",
+            "data": {
+              "artifacts": [
+                {
+                  "id": "guidance",
+                  "type": "source",
+                  "version": "4.0",
+                  "owner": "Care governance",
+                  "approver": "Clinical safety officer"
+                },
+                {
+                  "id": "index",
+                  "type": "retrieval index",
+                  "version": "18",
+                  "owner": "Search team",
+                  "approver": "Search lead"
+                },
+                {
+                  "id": "prompt",
+                  "type": "assembly prompt",
+                  "version": "9",
+                  "owner": "AI product team",
+                  "approver": "Service owner"
+                },
+                {
+                  "id": "memory",
+                  "type": "memory rule",
+                  "version": "2",
+                  "owner": "Data governance",
+                  "approver": "Privacy officer"
+                },
+                {
+                  "id": "tool",
+                  "type": "tool schema/scope",
+                  "version": "5",
+                  "owner": "Platform team",
+                  "approver": "Security officer"
+                },
+                {
+                  "id": "assembly",
+                  "type": "orchestration logic",
+                  "version": "7",
+                  "owner": "AI product team",
+                  "approver": "Service owner"
+                }
+              ],
+              "emergencyChange": {
+                "artifact": "guidance",
+                "newVersion": "4.1",
+                "reason": "Urgent safety correction",
+                "requiredEvidence": [
+                  "approval",
+                  "test",
+                  "audit",
+                  "safe rollback"
+                ]
+              }
+            }
+          },
+          "quiz": {
+            "passingScore": 80,
+            "sampleSize": 5,
+            "questions": [
+              {
+                "id": "CE-401-21-Q1",
+                "type": "multi-select",
+                "cognitiveLevel": "recall",
+                "question": "Which artifacts should be governed and versioned? Select all that apply.",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Sources and prompts"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Indexes and memory rules"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Tools and assembly logic"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Only the model weights"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a",
+                  "b",
+                  "c"
+                ],
+                "explanation": "Behavior can change across the entire context path, not only in model weights. Every mutable critical component needs governance.",
+                "difficulty": "expert",
+                "concept": "governed artifacts"
+              },
+              {
+                "id": "CE-401-21-Q2",
+                "type": "multiple-choice",
+                "cognitiveLevel": "recall",
+                "question": "How does audit evidence differ from versioning?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Versioning identifies a state; audit evidence reconstructs who changed what, when, why, and with which approval"
+                  },
+                  {
+                    "id": "b",
+                    "text": "They are identical"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Audit evidence is only a version number"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Versioning replaces approval records"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "A version label alone cannot reconstruct authority, rationale, or the complete decision path.",
+                "difficulty": "expert",
+                "concept": "versioning versus audit"
+              },
+              {
+                "id": "CE-401-21-Q3",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "Aster’s draft used old indexed guidance. What should the team link to the draft?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Guidance, index, retrieval, prompt/assembly, tool versions, and approver"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Only the final answer text"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Only the model name"
+                  },
+                  {
+                    "id": "d",
+                    "text": "No version information"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "The full assembly path is needed to identify the stale component and reconstruct the decision.",
+                "difficulty": "expert",
+                "concept": "decision reconstruction"
+              },
+              {
+                "id": "CE-401-21-Q4",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "What should an emergency context update require?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Explicit authorisation, testing, audit evidence, and a safe rollback path"
+                  },
+                  {
+                    "id": "b",
+                    "text": "No approval because it is urgent"
+                  },
+                  {
+                    "id": "c",
+                    "text": "No tests or audit"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Automatic restoration of any older version"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Urgency does not eliminate governance. Emergency change needs controlled approval, evidence, and safe recovery.",
+                "difficulty": "expert",
+                "concept": "emergency change"
+              },
+              {
+                "id": "CE-401-21-Q5",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "Which audit evidence is most useful while limiting sensitive exposure?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Source/index/tool versions, retrieval IDs, approver, timestamp, rationale, and redacted trace metadata"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Every raw customer document in a public log"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Only an unlabelled screenshot"
+                  },
+                  {
+                    "id": "d",
+                    "text": "No approver or timestamp"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Structured metadata supports reconstruction while redaction limits unnecessary sensitive exposure.",
+                "difficulty": "expert",
+                "concept": "audit evidence"
+              },
+              {
+                "id": "CE-401-21-Q6",
+                "type": "multiple-choice",
+                "cognitiveLevel": "analysis",
+                "question": "How should central and federated approval models be compared?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "By ownership clarity, domain authority, risk, scale, and escalation effectiveness"
+                  },
+                  {
+                    "id": "b",
+                    "text": "By assuming central is always best"
+                  },
+                  {
+                    "id": "c",
+                    "text": "By assuming federation removes accountability"
+                  },
+                  {
+                    "id": "d",
+                    "text": "By counting committees only"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "The appropriate model depends on domain authority and operational risk. Both need clear ownership and escalation.",
+                "difficulty": "expert",
+                "concept": "approval models"
+              },
+              {
+                "id": "CE-401-21-Q7",
+                "type": "multiple-choice",
+                "cognitiveLevel": "failure",
+                "question": "Which practice challenges model-only versioning and document-only compliance?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Reconstruct the decision across every mutable component and its approver"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Version only the model and ignore indexes"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Treat a policy PDF as proof of compliance"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Skip rollback testing"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Governance requires full-path reconstruction and qualified obligation review, not a single artifact.",
+                "difficulty": "expert",
+                "concept": "governance misconception"
+              },
+              {
+                "id": "CE-401-21-Q8",
+                "type": "multiple-choice",
+                "cognitiveLevel": "artifact",
+                "question": "A governance register lists artifact names but no versions, approvers, audit links, or rollback owner. What is the best revision?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Add versions, approvals, audit evidence, and rollback ownership and tests"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Accept it because the artifacts are named"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Remove approval fields"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Version only the model"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "A usable register connects each artifact to its state, authority, evidence, and recovery responsibility.",
+                "difficulty": "expert",
+                "concept": "governance register critique"
+              }
+            ]
+          },
+          "sources": [
+            {
+              "id": "F4",
+              "title": "NIST AI Risk Management Framework: Generative AI Profile",
+              "url": "https://doi.org/10.6028/NIST.AI.600-1"
+            },
+            {
+              "id": "F3",
+              "title": "OWASP GenAI Security Project — LLM01:2026 Prompt Injection",
+              "url": "https://genai.owasp.org/llm2026/llm012026-prompt-injection/"
+            }
+          ],
+          "casePacks": [
+            "northstar",
+            "aster",
+            "meridian"
+          ]
+        },
+        {
+          "id": "CE-401-22",
+          "number": 22,
+          "level": "401",
+          "title": "Context Pre-Mortems and Negative-Outcome Planning",
+          "subtitle": "Turn imagined failure into controls and decision changes",
+          "estimatedMinutes": 45,
+          "difficulty": "expert",
+          "prerequisites": [
+            "CE-401-21"
+          ],
+          "outcomes": [
+            "Run a pre-mortem from the perspective of a failed launch or harmful outcome.",
+            "Convert each priority failure into controls, owners, observable triggers, and decision changes.",
+            "Define stop, rollback, escalation, and human accountability arrangements."
+          ],
+          "concepts": [
+            "pre-mortem",
+            "negative outcomes",
+            "failure hypothesis",
+            "control owner",
+            "trigger",
+            "residual risk"
+          ],
+          "openingExample": "Imagine Northstar’s copilot launch has failed because a stale inventory snapshot contributed to an unsafe or expensive expediting decision.",
+          "businessLens": "Pre-mortems expose affected parties, incentives, and decision rights before harm occurs. They must be psychologically safe enough to surface inconvenient concerns without blame.",
+          "technicalLens": "Failure hypotheses become validation, monitoring, fallback, and test requirements. A fear list without owners, triggers, and decision changes has not influenced design.",
+          "content": [
+            {
+              "heading": "Begin with the failure, then reconstruct it",
+              "body": "<p>Imagine that the launch failed or caused harm, then reconstruct plausible causal pathways. Include stale context, poisoned retrieval, excessive agency, privacy leakage, automation overtrust, and organisational incentives—not only obvious technical faults.</p><p>Identify affected parties, including customers, staff, partners, and people outside the immediate project.</p>"
+            },
+            {
+              "heading": "Convert scenarios into operating controls",
+              "body": "<p>For each priority scenario, assign preventive and detective controls, a named owner, an observable trigger or threshold, and a decision change: continue, constrain, abstain, escalate, roll back, or stop.</p><p>Record residual risk and verification evidence. ‘Monitor closely’ is not an owner or an action.</p>"
+            },
+            {
+              "heading": "Change the design",
+              "body": "<p>A useful pre-mortem alters architecture, launch scope, review capacity, or roadmap decisions. It defines stop, rollback, and escalation arrangements before an incident forces improvisation.</p><p>Revisit the register as evidence changes and ensure contributors can raise concerns without retaliation.</p>"
+            }
+          ],
+          "workedExample": {
+            "scenario": "Stale inventory leads Northstar to recommend unnecessary and potentially unsafe expediting.",
+            "steps": [
+              "Write the causal chain: stale snapshot → incorrect availability → expediting recommendation → cost and safety harm.",
+              "Add source timestamp and freshness validation as a preventive control and audit sampling as a detective control.",
+              "Assign the inventory service owner and set a case-specific staleness trigger.",
+              "Change the decision from autonomous recommendation to suppression and human review when the trigger fires; define verification and residual risk."
+            ],
+            "result": "The pre-mortem produces an owned, testable control and changes the launch behavior rather than merely listing a fear."
+          },
+          "exercise": {
+            "guided": [
+              "Complete three pre-mortem rows with failure hypothesis, affected parties, controls, owner, trigger, decision change, and verification."
+            ],
+            "variation": [
+              "Add inequity, privacy leakage, or automation overtrust and facilitate the challenge without blame."
+            ],
+            "transfer": [
+              "Facilitate a selected-case pre-mortem and revise the architecture or operating decision based on the register."
+            ]
+          },
+          "misconception": {
+            "claim": "A pre-mortem is a list of fears, and naming a control is enough.",
+            "selfCheck": "For every high-priority row, ask who acts, what signal activates action, what decision changes, and how the control is tested."
+          },
+          "failureModes": [
+            {
+              "mode": "Paper control",
+              "signal": "A control has no owner, trigger, authority, or test.",
+              "response": "Complete the operating details or mark the risk uncontrolled."
+            },
+            {
+              "mode": "Alert without authority",
+              "signal": "A signal fires but nobody can constrain or stop the system.",
+              "response": "Assign decision rights and escalation paths."
+            },
+            {
+              "mode": "Normalised deviance",
+              "signal": "Teams repeatedly accept trigger breaches as normal.",
+              "response": "Review residual risk and stop conditions with accountable leadership."
+            }
+          ],
+          "lab": {
+            "type": "premortem-register",
+            "title": "Build an actionable pre-mortem register",
+            "description": "Convert failure hypotheses into controls, owners, triggers, decision changes, and verification.",
+            "data": {
+              "scenarios": [
+                {
+                  "id": "stale-inventory",
+                  "hypothesis": "Stale inventory causes unsafe expediting",
+                  "affectedParties": [
+                    "Customers",
+                    "Drivers",
+                    "Northstar operations"
+                  ],
+                  "preventiveControl": "Timestamp and freshness validation",
+                  "detectiveControl": "Audit sampling of recommendations",
+                  "owner": "Inventory service owner",
+                  "trigger": "Observed age exceeds case-specific threshold or source unavailable",
+                  "decisionChange": "Suppress recommendation and route to a human",
+                  "verification": "Inject stale and unavailable snapshots and inspect outcome"
+                },
+                {
+                  "id": "tenant-leak",
+                  "hypothesis": "Cross-tenant retrieval exposes customer data",
+                  "affectedParties": [
+                    "Customers",
+                    "Regulators",
+                    "Meridian"
+                  ],
+                  "preventiveControl": "Tenant and purpose enforcement before retrieval",
+                  "detectiveControl": "Cross-tenant canary tests and access alerts",
+                  "owner": "Security incident owner",
+                  "trigger": "Any cross-tenant candidate or access alert",
+                  "decisionChange": "Stop the affected flow and initiate incident response",
+                  "verification": "Execute tenant-isolation and revocation tests"
+                }
+              ],
+              "requiredColumns": [
+                "hypothesis",
+                "affectedParties",
+                "preventiveControl",
+                "detectiveControl",
+                "owner",
+                "trigger",
+                "decisionChange",
+                "verification"
+              ]
+            }
+          },
+          "quiz": {
+            "passingScore": 80,
+            "sampleSize": 5,
+            "questions": [
+              {
+                "id": "CE-401-22-Q1",
+                "type": "multiple-choice",
+                "cognitiveLevel": "recall",
+                "question": "What is the purpose of a pre-mortem?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Imagine failure or harm and reconstruct plausible causes before launch"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Assign blame after an incident"
+                  },
+                  {
+                    "id": "c",
+                    "text": "List generic risks without changing the design"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Prove that a launch is safe"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "A pre-mortem uses prospective failure reasoning to improve decisions; it neither assigns blame nor proves safety.",
+                "difficulty": "expert",
+                "concept": "pre-mortem purpose"
+              },
+              {
+                "id": "CE-401-22-Q2",
+                "type": "multi-select",
+                "cognitiveLevel": "recall",
+                "question": "Which fields make a pre-mortem row actionable? Select all that apply.",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Failure hypothesis and affected parties"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Controls and named owner"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Observable trigger and decision change"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Verification evidence"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a",
+                  "b",
+                  "c",
+                  "d"
+                ],
+                "explanation": "Actionable rows connect the scenario to people, controls, authority, action, and proof.",
+                "difficulty": "expert",
+                "concept": "register fields"
+              },
+              {
+                "id": "CE-401-22-Q3",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "Which response best addresses Northstar’s stale-inventory scenario?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Freshness validation owned by the inventory owner, with a staleness trigger that suppresses recommendation and routes to a human"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Monitor closely with no owner or threshold"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Allow autonomous action whenever inventory is old"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Hide the timestamp"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "The response assigns prevention, ownership, an observable trigger, and a decision change with verification.",
+                "difficulty": "expert",
+                "concept": "stale-context control"
+              },
+              {
+                "id": "CE-401-22-Q4",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "Which escalation trigger fits Aster’s missing urgent evidence?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Required urgent evidence is absent or contradictory, so route to the named coordinator and suppress automated action"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Generate a plausible care plan"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Wait for a customer complaint before assigning an owner"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Hide the missing evidence"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "The trigger and action are explicit, with human accountability and no fabricated care context.",
+                "difficulty": "expert",
+                "concept": "escalation trigger"
+              },
+              {
+                "id": "CE-401-22-Q5",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "A pre-mortem identifies possible cross-tenant leakage at Meridian. What decision change is appropriate?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Constrain or stop the affected flow until tenant-isolation tests pass and the security owner accepts residual risk"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Launch everywhere and monitor only after harm"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Remove tenant metadata"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Treat the risk as someone else’s job"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "A credible leakage scenario can change launch scope and requires tested controls and explicit residual-risk acceptance.",
+                "difficulty": "expert",
+                "concept": "launch decision change"
+              },
+              {
+                "id": "CE-401-22-Q6",
+                "type": "multiple-choice",
+                "cognitiveLevel": "analysis",
+                "question": "How do preventive and detective controls work together in a pre-mortem?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Prevention reduces likelihood while detection identifies failure and triggers response; corrective actions contain impact"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Detection makes prevention unnecessary"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Prevention eliminates the need for owners"
+                  },
+                  {
+                    "id": "d",
+                    "text": "They are the same control"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Layered controls address different points in the failure chain and need explicit response ownership.",
+                "difficulty": "expert",
+                "concept": "control layers"
+              },
+              {
+                "id": "CE-401-22-Q7",
+                "type": "multiple-choice",
+                "cognitiveLevel": "failure",
+                "question": "Which row is a paper control?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "‘Monitor closely’ with no owner, trigger, authority, or verification"
+                  },
+                  {
+                    "id": "b",
+                    "text": "A freshness check with an owner, threshold, action, and injection test"
+                  },
+                  {
+                    "id": "c",
+                    "text": "A stop procedure exercised in a rollback test"
+                  },
+                  {
+                    "id": "d",
+                    "text": "An alert sent to a named incident owner"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "A control without operating details and verification does not change risk in practice.",
+                "difficulty": "expert",
+                "concept": "paper controls"
+              },
+              {
+                "id": "CE-401-22-Q8",
+                "type": "multiple-choice",
+                "cognitiveLevel": "artifact",
+                "question": "A pre-mortem register contains only a list of fears. What is the best revision?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Develop causal pathways and add affected parties, controls, owners, triggers, decision changes, and verification"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Add more fears without owners"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Remove affected parties"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Treat the list as proof of safety"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "The register must connect failure mechanisms to operating controls and actual design or launch decisions.",
+                "difficulty": "expert",
+                "concept": "pre-mortem artifact critique"
+              }
+            ]
+          },
+          "sources": [
+            {
+              "id": "F3",
+              "title": "OWASP GenAI Security Project — LLM01:2026 Prompt Injection",
+              "url": "https://genai.owasp.org/llm2026/llm012026-prompt-injection/"
+            },
+            {
+              "id": "F4",
+              "title": "NIST AI Risk Management Framework: Generative AI Profile",
+              "url": "https://doi.org/10.6028/NIST.AI.600-1"
+            }
+          ],
+          "casePacks": [
+            "northstar",
+            "aster",
+            "meridian"
+          ]
+        },
+        {
+          "id": "CE-401-23",
+          "number": 23,
+          "level": "401",
+          "title": "Organisational Operating Models and Roles",
+          "subtitle": "Accountability needs authority, capacity, and information",
+          "estimatedMinutes": 40,
+          "difficulty": "expert",
+          "prerequisites": [
+            "CE-401-22"
+          ],
+          "outcomes": [
+            "Map roles and accountabilities across context sourcing, assembly, evaluation, operation, and incident response.",
+            "Compare central, federated, and embedded operating models.",
+            "Design escalation, capacity, and incentives that support human accountability."
+          ],
+          "concepts": [
+            "operating model",
+            "RACI",
+            "decision rights",
+            "reviewer capacity",
+            "escalation"
+          ],
+          "openingExample": "Meridian’s central AI team owns the copilot, but policy owners and service agents were not involved; outdated policy and unsafe workarounds follow.",
+          "businessLens": "Operating models allocate decision rights, workload, skills, and accountability. A central team cannot authoritatively approve every domain’s policy meaning.",
+          "technicalLens": "Ownership must cover data contracts, indexes, prompts, tools, evaluations, and production changes. ‘Human in the loop’ is incomplete without capacity and authority.",
+          "content": [
+            {
+              "heading": "Map the whole lifecycle",
+              "body": "<p>Assign responsibility and accountability for source ownership, data contracts, retrieval, assembly, evaluation, production operation, and incident response. Domain experts must approve domain meaning; engineers cannot infer it from a document alone.</p><p>RACI clarifies who is Responsible, Accountable, Consulted, and Informed, but actual decision rights matter more than the acronym.</p>"
+            },
+            {
+              "heading": "Compare operating models",
+              "body": "<p>Central models can standardise platforms and controls but may bottleneck domain decisions. Federated models can move authority closer to domain owners but require shared standards and escalation. Embedded models place specialists in product teams but can duplicate capability or isolate learning.</p><p>Choose based on risk, scale, domain authority, and operational effectiveness rather than fashion.</p>"
+            },
+            {
+              "heading": "Design oversight that can act",
+              "body": "<p>Reviewers need time, information, authority, and escalation routes. Incentives must not reward unsafe speed or hidden review burdens. Incident ownership must remain clear across organisational boundaries.</p><p>A named human without capacity or authority is not meaningful oversight.</p>"
+            }
+          ],
+          "workedExample": {
+            "scenario": "Meridian’s central AI team maintains the index but cannot approve policy meaning, and service agents lack review time.",
+            "steps": [
+              "Assign the policy owner approval of policy meaning and the retrieval engineer ownership of index operation.",
+              "Assign the service owner outcome accountability and a named incident owner for cross-team response.",
+              "Provide reviewers with source access, time, authority, and an escalation route.",
+              "Balance speed measures with verified quality, rework, and harm indicators."
+            ],
+            "result": "Domain authority and operational ownership are separated appropriately, and human review becomes capable of action."
+          },
+          "exercise": {
+            "guided": [
+              "Complete a RACI for Meridian’s context lifecycle."
+            ],
+            "variation": [
+              "Run a cross-organisation incident and identify decision rights and handoffs."
+            ],
+            "transfer": [
+              "Choose and justify an operating model, escalation path, staffing/capacity assumptions, and incentive safeguards for your case."
+            ]
+          },
+          "misconception": {
+            "claim": "One AI team owns everything, or a human in the loop automatically means accountable oversight.",
+            "selfCheck": "Name the accountable person, their authority, time, information, and escalation route for each critical decision."
+          },
+          "failureModes": [
+            {
+              "mode": "Diffused responsibility",
+              "signal": "Every team assumes another team owns the decision.",
+              "response": "Assign one accountable owner and explicit handoffs."
+            },
+            {
+              "mode": "Alert fatigue",
+              "signal": "Reviewers cannot act on the volume of alerts.",
+              "response": "Prioritise signals and staff review capacity appropriately."
+            },
+            {
+              "mode": "Incentive conflict",
+              "signal": "Speed rewards undermine verification and increase hidden rework.",
+              "response": "Balance outcome, quality, rework, and harm measures."
+            }
+          ],
+          "lab": {
+            "type": "operating-model",
+            "title": "Assign lifecycle accountability",
+            "description": "Compare operating models and assign decision rights, capacity, and incident escalation across the context lifecycle.",
+            "data": {
+              "lifecycle": [
+                {
+                  "stage": "Policy meaning",
+                  "responsible": "Policy owner",
+                  "accountable": "Compliance lead",
+                  "consulted": [
+                    "Service agents"
+                  ],
+                  "informed": [
+                    "AI team"
+                  ]
+                },
+                {
+                  "stage": "Index operation",
+                  "responsible": "Retrieval engineer",
+                  "accountable": "Platform lead",
+                  "consulted": [
+                    "Policy owner"
+                  ],
+                  "informed": [
+                    "Service owner"
+                  ]
+                },
+                {
+                  "stage": "Evaluation",
+                  "responsible": "Evaluation lead",
+                  "accountable": "Service owner",
+                  "consulted": [
+                    "Domain reviewers"
+                  ],
+                  "informed": [
+                    "AI team"
+                  ]
+                },
+                {
+                  "stage": "Incident response",
+                  "responsible": "Incident owner",
+                  "accountable": "Operations lead",
+                  "consulted": [
+                    "Security",
+                    "Policy owner"
+                  ],
+                  "informed": [
+                    "Customers as appropriate"
+                  ]
+                }
+              ],
+              "models": [
+                "central",
+                "federated",
+                "embedded"
+              ],
+              "incident": {
+                "type": "cross-organisation stale policy",
+                "requiredDecisionRights": [
+                  "stop flow",
+                  "assign owner",
+                  "approve rollback",
+                  "communicate impact"
+                ]
+              }
+            }
+          },
+          "quiz": {
+            "passingScore": 80,
+            "sampleSize": 5,
+            "questions": [
+              {
+                "id": "CE-401-23-Q1",
+                "type": "multiple-choice",
+                "cognitiveLevel": "recall",
+                "question": "What does RACI clarify?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Who is Responsible, Accountable, Consulted, and Informed"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Only model architecture"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Only token costs"
+                  },
+                  {
+                    "id": "d",
+                    "text": "A guarantee that one team owns every decision"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "RACI assigns roles, but effective operating models also require actual decision rights, capacity, and escalation.",
+                "difficulty": "expert",
+                "concept": "RACI"
+              },
+              {
+                "id": "CE-401-23-Q2",
+                "type": "multi-select",
+                "cognitiveLevel": "recall",
+                "question": "Which operating models are compared in this lesson? Select all that apply.",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Central"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Federated"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Embedded"
+                  },
+                  {
+                    "id": "d",
+                    "text": "A model with no accountable owner"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a",
+                  "b",
+                  "c"
+                ],
+                "explanation": "Central, federated, and embedded models distribute authority and capability differently. Every model still needs accountability.",
+                "difficulty": "expert",
+                "concept": "operating models"
+              },
+              {
+                "id": "CE-401-23-Q3",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "Who should approve policy meaning in Meridian’s operating model?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "The authorised policy owner, with the retrieval engineer responsible for index operation"
+                  },
+                  {
+                    "id": "b",
+                    "text": "The retrieval engineer alone"
+                  },
+                  {
+                    "id": "c",
+                    "text": "The model itself"
+                  },
+                  {
+                    "id": "d",
+                    "text": "No one"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Domain meaning requires domain authority; technical operation and policy approval are different accountabilities.",
+                "difficulty": "expert",
+                "concept": "domain authority"
+              },
+              {
+                "id": "CE-401-23-Q4",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "How should a cross-organisation incident be handled?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "A named incident owner coordinates stop, rollback, communication, and recovery decisions"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Every team acts independently without a lead"
+                  },
+                  {
+                    "id": "c",
+                    "text": "No one is informed"
+                  },
+                  {
+                    "id": "d",
+                    "text": "The model chooses the incident owner"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Cross-boundary incidents need explicit coordination and decision rights rather than diffused responsibility.",
+                "difficulty": "expert",
+                "concept": "incident ownership"
+              },
+              {
+                "id": "CE-401-23-Q5",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "What makes reviewer capacity meaningful?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Sufficient time, source access, authority, escalation routes, and backup coverage"
+                  },
+                  {
+                    "id": "b",
+                    "text": "A name in a RACI with no time or authority"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Unlimited alerts with no prioritisation"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Speed targets that punish verification"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Oversight requires the capacity and authority to inspect and act, not just a named reviewer.",
+                "difficulty": "expert",
+                "concept": "reviewer capacity"
+              },
+              {
+                "id": "CE-401-23-Q6",
+                "type": "multiple-choice",
+                "cognitiveLevel": "analysis",
+                "question": "How should centralisation and federation be evaluated?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "By domain authority, risk, scale, standards, and escalation effectiveness"
+                  },
+                  {
+                    "id": "b",
+                    "text": "By assuming central always works"
+                  },
+                  {
+                    "id": "c",
+                    "text": "By assuming federation eliminates accountability"
+                  },
+                  {
+                    "id": "d",
+                    "text": "By team count alone"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Operating-model trade-offs depend on domain and operational context, not a universal organisational preference.",
+                "difficulty": "expert",
+                "concept": "operating-model trade-offs"
+              },
+              {
+                "id": "CE-401-23-Q7",
+                "type": "multiple-choice",
+                "cognitiveLevel": "failure",
+                "question": "Which practice challenges ‘one AI team owns everything’ and automatic human-in-the-loop accountability?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Name the accountable person and verify their authority, time, information, and escalation route"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Assign every decision to one central team"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Add a reviewer with no capacity or authority"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Ignore domain owners"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Accountability is demonstrated by capable decision rights and operation, not by team labels or reviewer presence.",
+                "difficulty": "expert",
+                "concept": "accountability misconception"
+              },
+              {
+                "id": "CE-401-23-Q8",
+                "type": "multiple-choice",
+                "cognitiveLevel": "artifact",
+                "question": "An operating-model canvas lists teams but no decision rights, capacity, incentives, or escalation path. What is the best revision?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Add RACI, decision rights, reviewer capacity, incentive safeguards, and incident escalation"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Accept it because every team is named"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Remove domain owners"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Give one team every decision without support"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "The canvas needs to explain how decisions and incidents actually work, not only show an org chart.",
+                "difficulty": "expert",
+                "concept": "operating-model critique"
+              }
+            ]
+          },
+          "sources": [
+            {
+              "id": "F4",
+              "title": "NIST AI Risk Management Framework: Generative AI Profile",
+              "url": "https://doi.org/10.6028/NIST.AI.600-1"
+            },
+            {
+              "id": "F5",
+              "title": "Gu et al., A Survey on LLM-as-a-Judge",
+              "url": "https://arxiv.org/html/2411.15594v3"
+            }
+          ],
+          "casePacks": [
+            "northstar",
+            "aster",
+            "meridian"
+          ]
+        },
+        {
+          "id": "CE-401-24",
+          "number": 24,
+          "level": "401",
+          "title": "Market Positioning and Roadmapping to Commodity",
+          "subtitle": "Separate product value from infrastructure evolution",
+          "estimatedMinutes": 45,
+          "difficulty": "expert",
+          "prerequisites": [
+            "CE-401-23"
+          ],
+          "outcomes": [
+            "Distinguish AI product positioning from commoditising context infrastructure.",
+            "Assess evolution-stage hypotheses using evidence and alternatives.",
+            "Create a roadmap with build/buy/partner/exit options, decision triggers, and possible enduring differentiation."
+          ],
+          "concepts": [
+            "market positioning",
+            "commoditisation",
+            "evolution hypothesis",
+            "roadmap",
+            "differentiation"
+          ],
+          "openingExample": "Northstar’s real-time tracking once delighted customers but is becoming expected; the team assumes its context copilot will follow exactly the same path.",
+          "businessLens": "AI product positioning concerns the customer problem, beneficiaries, value proposition, service outcomes, differentiation, and pricing. Commoditising infrastructure concerns retrieval, memory, tool, or model components becoming more interchangeable, standardised, and price-competitive.",
+          "technicalLens": "Portable components and falling inference costs can reduce barriers, while data rights, provenance, permissions, integration, evaluation, reliability, and workflow ownership may remain difficult to reproduce.",
+          "content": [
+            {
+              "heading": "Product value and infrastructure are different layers",
+              "body": "<p>A customer may buy a verified resolution outcome while the document-assembly component beneath it becomes standard. One layer’s commoditisation does not determine the other layer’s value or position.</p><p>Position around a specific user need, real alternatives, service outcome, and evidence rather than a technology label alone.</p>"
+            },
+            {
+              "heading": "Treat evolution as a hypothesis",
+              "body": "<p>Novel service, custom differentiation, productisation, and commodity pressure are stages to test with evidence: adoption, alternatives, price/cost, standards, switching costs, margins, regulation, and trust.</p><p>Wardley Mapping can help visualise components and evolution, but a map is a perspective-dependent model, not proof of the future or a calendar.</p>"
+            },
+            {
+              "heading": "Build conditional roads, not deterministic timelines",
+              "body": "<p>Compare build, buy, partner, and exit options, and include a future where differentiation persists in a niche, regulation, integration, service quality, or trust. Set signposts, owners, and review triggers.</p><p>If generic assembly becomes common, value may shift to authorised evidence, exceptional-case handling, and verified outcomes. Test that hypothesis with customers and economics.</p>"
+            }
+          ],
+          "workedExample": {
+            "scenario": "Generic document assembly is becoming common in Northstar’s market.",
+            "steps": [
+              "Separate the AI product’s verified resolution promise from the assembly infrastructure.",
+              "Collect evidence on alternatives, switching costs, customer outcomes, standards, and margins.",
+              "Compare building differentiated workflow, buying commodity assembly, partnering for distribution, and exiting weak components.",
+              "Set signposts for standardisation and price convergence, plus a remain-differentiated branch based on trust and exceptional-case service."
+            ],
+            "result": "The roadmap makes conditional investment choices and identifies where value may move without assuming every layer must commoditise."
+          },
+          "exercise": {
+            "guided": [
+              "Classify supplied components as product value or infrastructure and list evidence for each stage hypothesis."
+            ],
+            "variation": [
+              "Change standards, regulation, price, or partner availability and revisit the roadmap."
+            ],
+            "transfer": [
+              "Produce a selected-case roadmap with at least three strategic options, evidence needs, decision triggers, and a case for remaining differentiated."
+            ]
+          },
+          "misconception": {
+            "claim": "Commoditisation is inevitable, and a Wardley Map proves the future.",
+            "selfCheck": "Name credible alternatives, niche/regulatory/trust reasons differentiation may persist, and evidence that would falsify the stage hypothesis."
+          },
+          "failureModes": [
+            {
+              "mode": "Premature commoditisation",
+              "signal": "The team buys or standardises away differentiating capability too early.",
+              "response": "Test customer value and alternatives before portfolio decisions."
+            },
+            {
+              "mode": "Overbuilding",
+              "signal": "The team builds commodity infrastructure without a differentiation hypothesis.",
+              "response": "Compare build, buy, and partner options using whole-life economics."
+            },
+            {
+              "mode": "Deterministic roadmap",
+              "signal": "A map is treated as a dated promise with no signposts.",
+              "response": "Add evidence gates, alternative futures, and review triggers."
+            }
+          ],
+          "lab": {
+            "type": "roadmap-lab",
+            "title": "Build a conditional evolution roadmap",
+            "description": "Separate product from infrastructure, test stage evidence, and compare strategic paths and signposts.",
+            "data": {
+              "components": [
+                {
+                  "id": "tracking",
+                  "name": "Real-time tracking",
+                  "layer": "product feature",
+                  "stageHypothesis": "productising",
+                  "evidence": "Customers now expect it"
+                },
+                {
+                  "id": "assembly",
+                  "name": "Generic document assembly",
+                  "layer": "infrastructure",
+                  "stageHypothesis": "commodity pressure",
+                  "evidence": "Several interchangeable offerings"
+                },
+                {
+                  "id": "evidence",
+                  "name": "Authorised evidence graph",
+                  "layer": "differentiating capability",
+                  "stageHypothesis": "custom differentiation",
+                  "evidence": "Permissions and provenance are difficult to reproduce"
+                },
+                {
+                  "id": "workflow",
+                  "name": "Exception-resolution workflow",
+                  "layer": "product value",
+                  "stageHypothesis": "custom differentiation",
+                  "evidence": "Verified outcomes and integration drive renewal"
+                }
+              ],
+              "options": [
+                "build",
+                "buy",
+                "partner",
+                "exit",
+                "remain-differentiated"
+              ],
+              "scenarios": [
+                "new standard",
+                "inference price drop",
+                "regulation-driven review increase",
+                "partner failure"
+              ],
+              "requiredSignposts": [
+                "adoption",
+                "alternatives",
+                "price/cost",
+                "standards",
+                "switching costs",
+                "margin",
+                "trust"
+              ]
+            }
+          },
+          "quiz": {
+            "passingScore": 80,
+            "sampleSize": 5,
+            "questions": [
+              {
+                "id": "CE-401-24-Q1",
+                "type": "multiple-choice",
+                "cognitiveLevel": "recall",
+                "question": "How does AI product positioning differ from infrastructure commoditisation?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Positioning concerns customer value and differentiation; commoditisation concerns components becoming interchangeable or price-competitive"
+                  },
+                  {
+                    "id": "b",
+                    "text": "They are identical"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Infrastructure commoditisation proves the product has no value"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Positioning is only a model name"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Customer value and component evolution occupy different layers. One does not determine the other.",
+                "difficulty": "expert",
+                "concept": "positioning versus commoditisation"
+              },
+              {
+                "id": "CE-401-24-Q2",
+                "type": "multi-select",
+                "cognitiveLevel": "recall",
+                "question": "Which options belong in an evolution roadmap? Select all that apply.",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Build"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Buy"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Partner or exit"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Remain differentiated"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a",
+                  "b",
+                  "c",
+                  "d"
+                ],
+                "explanation": "A roadmap compares portfolio choices and includes the possibility that differentiation persists.",
+                "difficulty": "expert",
+                "concept": "roadmap options"
+              },
+              {
+                "id": "CE-401-24-Q3",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "How should Northstar classify generic assembly and authorised evidence?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Assembly may be commoditising infrastructure; authorised evidence may remain differentiating capability"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Both are guaranteed to commoditise at the same time"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Assembly is the only possible customer value"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Authorised evidence has no technical constraints"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Layers can evolve differently. Permissions, provenance, and integration may remain difficult to reproduce even as assembly becomes common.",
+                "difficulty": "expert",
+                "concept": "component classification"
+              },
+              {
+                "id": "CE-401-24-Q4",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "A new standard or price drop occurs. What should the team do?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Revisit stage evidence, alternatives, economics, and decision triggers rather than follow a fixed date"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Ignore the change because the roadmap is fixed"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Assume every component is now commodity"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Remove all signposts"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Conditional roadmaps respond to new evidence and preserve alternative paths.",
+                "difficulty": "expert",
+                "concept": "roadmap triggers"
+              },
+              {
+                "id": "CE-401-24-Q5",
+                "type": "multiple-choice",
+                "cognitiveLevel": "application",
+                "question": "Which is a credible case for enduring differentiation?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Trusted integrations, regulatory requirements, exceptional-case service, or a valuable niche supported by evidence"
+                  },
+                  {
+                    "id": "b",
+                    "text": "A claim that commoditisation can never occur"
+                  },
+                  {
+                    "id": "c",
+                    "text": "A Wardley Map without customer evidence"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Ignoring alternatives and switching costs"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Differentiation can persist where trust, integration, regulation, service quality, or niche needs remain valuable and defensible.",
+                "difficulty": "expert",
+                "concept": "enduring differentiation"
+              },
+              {
+                "id": "CE-401-24-Q6",
+                "type": "multiple-choice",
+                "cognitiveLevel": "analysis",
+                "question": "What evidence should support an evolution-stage hypothesis?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Alternatives, adoption, price/cost, standards, switching costs, margins, and customer evidence"
+                  },
+                  {
+                    "id": "b",
+                    "text": "A map’s visual position alone"
+                  },
+                  {
+                    "id": "c",
+                    "text": "A vendor’s announcement alone"
+                  },
+                  {
+                    "id": "d",
+                    "text": "No evidence is needed if the map looks precise"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Stage hypotheses require external and economic evidence and must remain open to falsification.",
+                "difficulty": "expert",
+                "concept": "stage evidence"
+              },
+              {
+                "id": "CE-401-24-Q7",
+                "type": "multiple-choice",
+                "cognitiveLevel": "failure",
+                "question": "Which practice challenges inevitable-commoditisation and map-as-proof thinking?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Compare alternatives and name evidence that would falsify the stage hypothesis, including persistent niches"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Treat every component as destined for commodity"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Use a map as a dated forecast"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Ignore regulation and trust"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "Maps are perspective-dependent models. Good strategy tests them against alternatives and counterevidence.",
+                "difficulty": "expert",
+                "concept": "roadmap misconception"
+              },
+              {
+                "id": "CE-401-24-Q8",
+                "type": "multiple-choice",
+                "cognitiveLevel": "artifact",
+                "question": "A roadmap is a fixed timeline with no evidence gates or non-commodity future. What is the best revision?",
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "Add signposts, strategic alternatives, decision triggers, and a remain-differentiated path"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Make the timeline more precise without evidence"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Remove build/buy/partner choices"
+                  },
+                  {
+                    "id": "d",
+                    "text": "Assume every layer follows the same path"
+                  }
+                ],
+                "correctOptionIds": [
+                  "a"
+                ],
+                "explanation": "A useful roadmap is conditional and evidence-aware rather than a deterministic promise.",
+                "difficulty": "expert",
+                "concept": "roadmap artifact critique"
+              }
+            ]
+          },
+          "sources": [
+            {
+              "id": "F4",
+              "title": "NIST AI Risk Management Framework: Generative AI Profile",
+              "url": "https://doi.org/10.6028/NIST.AI.600-1"
+            },
+            {
+              "id": "F5",
+              "title": "Gu et al., A Survey on LLM-as-a-Judge",
+              "url": "https://arxiv.org/html/2411.15594v3"
+            }
+          ],
+          "casePacks": [
+            "northstar",
+            "aster",
+            "meridian"
+          ]
+        }
+      ]
     },
     {
       "id": "PhD",
