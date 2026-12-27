@@ -379,7 +379,7 @@ const api = {
   recordAttempt(lessonId, attempt) {
     if (progressReadOnly) throw new Error('Progress is read-only until a valid backup is imported.');
     if (attempt.reviewResults) updateReviewResults(attempt.reviewResults);
-    progress = recordQuizAttempt(progress, lessonId, attempt);
+    progress = recordQuizAttempt(progress, lessonId, attempt, lessons.find((lesson) => lesson.id === lessonId));
     persist();
     renderSidebar();
     return progress;
@@ -452,7 +452,13 @@ elements.export.addEventListener('click', () => {
     setStatus('Export is unavailable until a valid backup is imported.', true);
     return;
   }
-  const blob = new Blob([exportProgress(progress, lessons, undefined, course.capstone)], { type: 'application/json' });
+  let blob;
+  try {
+    blob = new Blob([exportProgress(progress, lessons, undefined, course.capstone)], { type: 'application/json' });
+  } catch (error) {
+    setStatus(`Export rejected: ${error.message}`, true);
+    return;
+  }
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;

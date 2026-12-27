@@ -252,7 +252,7 @@ export function normaliseProgress(input, lessons, { requirePassingAttempts = fal
         }
       }
     }
-    if (completed.has('PHD-NANO') && lessonIds.has('CE-PHD-28') && !completed.has('CE-PHD-28')) {
+    if (completed.has('PHD-NANO') && !completed.has('CE-PHD-28')) {
       throw new Error('Prerequisite closure is required for PHD-NANO: missing CE-PHD-28.');
     }
   }
@@ -278,15 +278,15 @@ export function canAccessLesson(lessonId, lessons, completedIds) {
   return (lesson.prerequisites ?? []).every((prerequisite) => completed.has(prerequisite));
 }
 
-export function recordQuizAttempt(progress, lessonId, attempt) {
+export function recordQuizAttempt(progress, lessonId, attempt, lesson) {
   if (typeof lessonId !== 'string' || lessonId.length === 0) throw new Error('A lesson ID is required.');
+  if (!lesson || lesson.id !== lessonId) throw new Error('A matching lesson is required to validate a quiz attempt.');
   if (typeof attempt.passed !== 'boolean' || typeof attempt.score !== 'number' || !Number.isFinite(attempt.score) || attempt.score < 0 || attempt.score > 100) {
     throw new Error('Invalid quiz attempt.');
   }
   if (attempt.selfAssessed !== undefined && typeof attempt.selfAssessed !== 'boolean') {
     throw new Error('selfAssessed must be a boolean.');
   }
-  const next = JSON.parse(JSON.stringify(progress));
   const completedAt = attempt.completedAt ?? new Date().toISOString();
   const clean = { passed: attempt.passed, score: attempt.score, completedAt };
   if (attempt.earned !== undefined || attempt.possible !== undefined) {
@@ -296,7 +296,8 @@ export function recordQuizAttempt(progress, lessonId, attempt) {
   if (attempt.selfAssessed !== undefined) clean.selfAssessed = attempt.selfAssessed;
   if (attempt.questionIds) clean.questionIds = [...attempt.questionIds];
   if (attempt.conceptScores) clean.conceptScores = { ...attempt.conceptScores };
-  rawAttemptRatio(clean);
+  validateAttemptEvidence(clean, lesson);
+  const next = JSON.parse(JSON.stringify(progress));
   if (attempt.passed && lessonId !== 'CE-PHD-30') {
     if (!next.completedLessons.includes(lessonId)) next.completedLessons.push(lessonId);
     next.completionEvidence ??= {};

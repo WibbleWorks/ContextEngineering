@@ -37,7 +37,7 @@ The course is a static vanilla HTML/CSS/JavaScript application with no runtime f
 
 The first lesson is open. Every later lesson requires all prerequisites in `completedLessons`. `PHD-NANO` is a separate milestone earned through the Lesson 28 evidence-studio checklist, not an automatic consequence of opening that lesson. Progress percentage counts only real lessons, so the milestone does not inflate the denominator.
 
-Only a passing quiz attempt completes an ordinary lesson. The pass comparison uses the raw earned/possible ratio, not the rounded display percentage; 59.5% does not pass a 60% threshold. An ordinary Lesson 30 quiz never completes `CE-PHD-30`: completion requires a separate attested independent-review record satisfying the capstone rubric. Certificate eligibility uses that same capstone evidence check. Imports also require passing-attempt evidence and prerequisite closure; invalid stored data is backed up and placed in read-only mode rather than silently overwritten.
+Only a passing quiz attempt completes an ordinary lesson. Recording requires matching lesson context and validates the attempt before mutation or persistence. The pass comparison uses the raw earned/possible ratio, not the rounded display percentage; 59.5% does not pass a 60% threshold. Strict export errors are reported in the UI rather than escaping as uncaught page errors. An ordinary Lesson 30 quiz never completes `CE-PHD-30`: completion requires a separate attested independent-review record satisfying the capstone rubric. Certificate eligibility uses that same capstone evidence check. Imports also require passing-attempt evidence and prerequisite closure; invalid stored data is backed up and placed in read-only mode rather than silently overwritten.
 
 ## Security and privacy
 
@@ -61,7 +61,7 @@ Only a passing quiz attempt completes an ordinary lesson. The pass comparison us
 
 The 28-type registry covers every lesson. Shared form code supplies labelled native controls, submit actions, live result regions, and data/text alternatives. Evaluation uses fictional lesson data only.
 
-Token’omics functions reconcile input/output/cache/tool categories and latency. Cached tokens are subsets, not additional tokens. Unit economics distinguishes model-bill cost per attempt, fully loaded cost per attempt, and cost per verified successful outcome. Zero successes returns `null`, not infinity. Current prices and charging semantics are excluded pending verification.
+Token’omics functions reconcile input/output/cache/tool categories and latency. Token counts and latency components are non-negative integers in both pure functions and public lab evaluators. Cached tokens are subsets, not additional tokens. Unit economics distinguishes model-bill cost per attempt, fully loaded cost per attempt, and cost per verified successful outcome. Zero successes returns `null`, not infinity. Current prices and charging semantics are excluded pending verification.
 
 ## Offline and deployment
 

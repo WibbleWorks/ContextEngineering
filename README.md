@@ -105,7 +105,7 @@ npm run test:a11y        # Axe WCAG A/AA scans in 10 UI states
 npm run bundle           # Rebuild only the classic IIFE runtime
 ```
 
-Latest result: **217 Node tests passed, all 30 browser lessons/labs/quizzes passed, security and keyboard-focus smoke passed, and 10 axe states reported 0 violations**. Exact output and environment are recorded in `docs/VALIDATION.md`.
+Latest result: **221 Node tests passed, all 30 browser lessons/labs/quizzes passed, security and keyboard-focus smoke passed, and 10 axe states reported 0 violations**. Exact output and environment are recorded in `docs/VALIDATION.md`.
 
 ## Privacy and progress
 

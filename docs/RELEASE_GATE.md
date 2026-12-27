@@ -32,11 +32,12 @@ npm run check:final
 Valid final course: 30 lessons, 242 questions.
 course-data.js is up to date: 30 lessons, 242 questions.
 course-bundle.js is up to date.
-tests 217
-pass 217
+tests 221
+pass 221
 fail 0
 Capstone UI smoke passed: self-audit is non-passing and review recording is separate.
 Recovery UI smoke passed: invalid storage is preserved and read-only saves are rejected.
+Recording UI smoke passed: invalid attempts and export failures are rejected cleanly.
 Security smoke passed: locked navigation, sanitisation, tamper rejection, note safety, offline reload, and certificate print.
 Browser smoke passed: 30 lessons, 30 labs, 30 quizzes, review and retake flows.
 Focus smoke passed: mobile drawer and ordering keyboard focus.

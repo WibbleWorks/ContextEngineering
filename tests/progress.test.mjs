@@ -10,7 +10,7 @@ import {
   createProgress,
   exportProgress,
   importProgress,
-  recordQuizAttempt,
+  recordQuizAttempt as recordQuizAttemptWithLesson,
   recordCapstoneResult,
   loadProgressResult,
 } from '../js/progress.js';
@@ -32,8 +32,9 @@ const capstoneCourse = {
     { id: 'CE-PHD-30', number: 30, prerequisites: ['CE-PHD-29'], quiz: { passingScore: 80 } },
   ] }],
 };
+const recordQuizAttempt = (progress, lessonId, attempt, lessonList = lessons) => recordQuizAttemptWithLesson(progress, lessonId, attempt, lessonList.find((lesson) => lesson.id === lessonId));
 const capstoneScores = Object.fromEntries(capstone.rubric.criteria.map((criterion) => [criterion.id, 4]));
-const capstoneBaseProgress = () => recordQuizAttempt(createProgress(), 'CE-PHD-29', { passed: true, score: 100, earned: 1, possible: 1, completedAt: '2026-12-27T00:00:00Z' });
+const capstoneBaseProgress = () => recordQuizAttempt(createProgress(), 'CE-PHD-29', { passed: true, score: 100, earned: 1, possible: 1, completedAt: '2026-12-27T00:00:00Z' }, capstoneCourse.levels[0].lessons);
 
 test('progress uses the unique storage key and all-lesson denominator', () => {
   const progress = createProgress();
@@ -94,19 +95,20 @@ test('review schedule metadata round-trips and validates intervals', () => {
 });
 
 test('nano-project milestone is validated, completed once, and preserved on import', () => {
-  let progress = completeMilestone(createProgress(), 'PHD-NANO');
-  progress = completeMilestone(progress, 'PHD-NANO');
-  assert.deepEqual(progress.completedLessons, ['PHD-NANO']);
-  assert.equal(canAccessLesson('CE-101-02', lessons, progress.completedLessons), false);
   const phdLessons = [
-    { id: 'CE-PHD-28', number: 28, prerequisites: ['CE-PHD-27'] },
-    { id: 'CE-PHD-29', number: 29, prerequisites: ['CE-PHD-28', 'PHD-NANO'] },
+    { id: 'CE-PHD-28', number: 28, prerequisites: [], quiz: { passingScore: 80 } },
+    { id: 'CE-PHD-29', number: 29, prerequisites: ['CE-PHD-28', 'PHD-NANO'], quiz: { passingScore: 80 } },
   ];
+  let progress = recordQuizAttempt(createProgress(), 'CE-PHD-28', { passed: true, score: 100, earned: 1, possible: 1, completedAt: '2026-12-27T00:00:00Z' }, phdLessons);
   assert.equal(canAccessLesson('CE-PHD-29', phdLessons, progress.completedLessons), false);
-  const restored = importProgress(exportProgress(progress, lessons), lessons);
-  assert.deepEqual(restored.completedLessons, ['PHD-NANO']);
-  progress.completedLessons.push('CE-PHD-28');
+  progress = completeMilestone(progress, 'PHD-NANO');
+  progress = completeMilestone(progress, 'PHD-NANO');
+  assert.deepEqual(progress.completedLessons, ['CE-PHD-28', 'PHD-NANO']);
+  assert.equal(canAccessLesson('CE-101-02', lessons, progress.completedLessons), false);
   assert.equal(canAccessLesson('CE-PHD-29', phdLessons, progress.completedLessons), true);
+  const restored = importProgress(exportProgress(progress, phdLessons), phdLessons);
+  assert.deepEqual(restored.completedLessons, ['CE-PHD-28', 'PHD-NANO']);
+  assert.ok(restored.milestoneEvidence);
   assert.throws(() => completeMilestone(createProgress(), 'OTHER-MILESTONE'), /milestone/i);
 });
 
@@ -155,7 +157,7 @@ test('import rejects fabricated completions without passing evidence', () => {
 });
 
 test('ordinary quiz passage never completes the independent capstone or unlocks its certificate', () => {
-  const progress = recordQuizAttempt(createProgress(), 'CE-PHD-30', { passed: true, score: 100, completedAt: '2026-12-27T00:00:00Z' });
+  const progress = recordQuizAttempt(createProgress(), 'CE-PHD-30', { passed: true, score: 100, completedAt: '2026-12-27T00:00:00Z' }, capstoneCourse.levels[0].lessons);
   assert.equal(progress.completedLessons.includes('CE-PHD-30'), false);
   assert.equal(progress.quizAttempts['CE-PHD-30'].length, 1);
   assert.equal(certificateEligible(progress, capstoneCourse), false);
@@ -221,6 +223,15 @@ test('partial-course imports cannot ignore an absent prerequisite', () => {
   assert.throws(() => importProgress(JSON.stringify(wrapper), partialLessons, capstone), /prerequisite/i);
 });
 
+test('milestone evidence cannot bypass Lesson 28 in partial courses', () => {
+  const milestoneOnly = completeMilestone(createProgress(), 'PHD-NANO');
+  assert.throws(() => exportProgress(milestoneOnly, []), /CE-PHD-28|prerequisite/i);
+  const partialCourse = { course: { title: 'Context Engineering' }, levels: [{ id: '101', lessons: [{ id: 'CE-101-01', number: 1, prerequisites: [] }] }] };
+  const attempt = { passed: true, score: 100, earned: 1, possible: 1, completedAt: '2026-12-27T00:00:00Z' };
+  const progress = { ...milestoneOnly, completedLessons: ['CE-101-01', 'PHD-NANO'], quizAttempts: { 'CE-101-01': [attempt] }, completionEvidence: { 'CE-101-01': attempt } };
+  assert.equal(certificateEligible(progress, partialCourse), false);
+});
+
 test('passing evidence survives rolling attempt history and export/import', () => {
   let progress = recordQuizAttempt(createProgress(), 'CE-101-01', { passed: true, score: 100, completedAt: '2026-12-27T00:00:00Z' });
   for (let index = 0; index < 50; index += 1) {
@@ -265,6 +276,11 @@ test('capstone attestation is persisted and required by import', () => {
   const present = JSON.parse(JSON.stringify(missing));
   present.progress.capstoneResult.independentAttestation = true;
   assert.doesNotThrow(() => importProgress(JSON.stringify(present), capstoneCourse.levels[0].lessons, capstone));
+});
+
+test('recording rejects a raw-ratio failure before completing a lesson', () => {
+  const gradedLessons = [{ id: 'CE-101-01', number: 1, prerequisites: [], quiz: { passingScore: 60 } }];
+  assert.throws(() => recordQuizAttempt(createProgress(), 'CE-101-01', { passed: true, score: 60, earned: 119, possible: 200, completedAt: '2026-12-27T00:00:00Z' }, gradedLessons), /raw ratio|pass flag/i);
 });
 
 test('stored progress, export, and certificates require ordinary completion evidence', () => {

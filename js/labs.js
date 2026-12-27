@@ -259,7 +259,7 @@ register('tokenomics-calculator', {
     integer('extraCalls', 'Additional retrieval calls', data.additionalRetrievalCalls.length),
     integer('extraTokens', 'Tokens per additional call', data.additionalRetrievalCalls[0].tokens),
     integer('cached', 'Cached tokens already included in input', data.attemptTemplate.cachedTokensIncludedInInput),
-    ...Object.entries(data.latencyMs).map(([key, value]) => number(`latency-${key}`, `${key} latency ms`, value)),
+    ...Object.entries(data.latencyMs).map(([key, value]) => integer(`latency-${key}`, `${key} latency ms`, value)),
     check('protectEvidence', 'Protect required evidence', true),
   ],
   evaluate: (values, data) => {
@@ -271,7 +271,7 @@ register('tokenomics-calculator', {
     const attempts = Array.from({ length: values.attempts }, () => template);
     const calls = Array.from({ length: values.extraCalls }, (_, index) => ({ id: `extra-${index}`, tokens: values.extraTokens }));
     const totals = calculateTrace(attempts, calls);
-    const latency = Object.keys(data.latencyMs).reduce((total, key) => total + (values[`latency-${key}`] ?? 0), 0);
+    const latency = calculateLatency(Object.fromEntries(Object.keys(data.latencyMs).map((key) => [key, values[`latency-${key}`] ?? 0])));
     const matches = totals.inputTokens === data.expectedTotals.inputTokens && totals.outputTokens === data.expectedTotals.outputTokens;
     return result(`Input ${totals.inputTokens}; output ${totals.outputTokens}; cached subset ${totals.cachedTokens}; tool calls ${totals.toolCalls}; latency ${latency} ms. Expected totals match: ${matches}.`, !matches || totals.cachedTokens > totals.inputTokens || !values.protectEvidence);
   },

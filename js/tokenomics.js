@@ -43,7 +43,7 @@ export function calculateTrace(attempts, additionalRetrievalCalls = []) {
 }
 
 export function calculateLatency(components) {
-  return Object.entries(components).reduce((total, [label, value]) => total + nonNegative(value, label), 0);
+  return Object.entries(components).reduce((total, [label, value]) => total + nonNegativeInteger(value, label), 0);
 }
 
 export function calculateUnitEconomics(input) {

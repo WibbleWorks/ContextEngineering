@@ -100,4 +100,4 @@ Implementation requires the gates in the blueprint and `docs/curriculum/validati
 - **Current vendor details:** prices, context limits, cache/tool-charging semantics, APIs, standards adoption, and market positioning remain excluded pending fresh primary-source review.
 - **Assessment content:** all 242 questions are authored and numeric examples independently checked. Constructed responses are formative; the independent capstone is never auto-passed.
 - **Accessibility and security:** automated security, browser, offline, and ten-state axe checks pass. Manual screen-reader, human security, legal/privacy, learner-pilot, and independent capstone-calibration gates remain open.
-- **Release evidence:** `npm run check:final` passes 217 Node tests plus all browser, security, keyboard-focus, direct-file, and accessibility suites. See `docs/VALIDATION.md` and `docs/RELEASE_GATE.md`.
+- **Release evidence:** `npm run check:final` passes 221 Node tests plus all browser, security, keyboard-focus, direct-file, and accessibility suites. See `docs/VALIDATION.md` and `docs/RELEASE_GATE.md`.

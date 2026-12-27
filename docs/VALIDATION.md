@@ -11,9 +11,10 @@
 | Strict content validation | `Valid final course: 30 lessons, 242 questions.` | Pass |
 | Generated-data drift | `course-data.js is up to date: 30 lessons, 242 questions.` | Pass |
 | Generated-runtime drift | `course-bundle.js is up to date.` | Pass |
-| Node test suite | `tests 217`, `pass 217`, `fail 0` | Pass |
+| Node test suite | `tests 221`, `pass 221`, `fail 0` | Pass |
 | Capstone UI smoke | `Capstone UI smoke passed: self-audit is non-passing and review recording is separate.` | Pass |
 | Recovery UI smoke | `Recovery UI smoke passed: invalid storage is preserved and read-only saves are rejected.` | Pass |
+| Recording UI smoke | `Recording UI smoke passed: invalid attempts and export failures are rejected cleanly.` | Pass |
 | Security smoke | `Security smoke passed: locked navigation, sanitisation, tamper rejection, note safety, offline reload, and certificate print.` | Pass |
 | Browser smoke | `Browser smoke passed: 30 lessons, 30 labs, 30 quizzes, review and retake flows.` | Pass |
 | Keyboard-focus smoke | `Focus smoke passed: mobile drawer and ordering keyboard focus.` | Pass |
@@ -44,7 +45,8 @@ The final-totals test also confirms **1,500 estimated minutes**. Source audit te
 - The self-audit submit action never persists a pass; the separate **Record independent review** action requires reviewer metadata and attestation.
 - Capstone imports validate all six scores, rubric-consistent aggregate evidence, and the persisted independent-attestation marker; prerequisite closure is required for imported completions.
 - Durable `completionEvidence` preserves the latest passing attempt outside the rolling 50-attempt history; legacy passing attempts migrate into it during validation.
-- Ordinary attempt validation checks raw earned/possible ratios and pass flags, while preserving the documented rounded-score boundary and supporting legacy rounded-only attempts.
+- Ordinary attempt validation checks raw earned/possible ratios and pass flags, while preserving the documented rounded-score boundary and supporting legacy rounded-only attempts. Recording requires matching lesson context and validates before mutation; strict Export failures are handled without uncaught page errors.
+- `PHD-NANO` requires Lesson 28 and milestone evidence in full and partial course slices; calculator and pure latency paths reject fractional or negative values.
 - Stored loading, export, import, and certificate eligibility apply ordinary completion evidence, prerequisite closure, milestone evidence, and capstone attestation consistently.
 - Nested concept-score objects survive real quiz export, reload, and import without progress loss; invalid stored JSON is backed up and reported.
 - Read-only recovery rejects quiz/review writes rather than displaying an unsaved success, disables misleading empty exports, and preserves the original invalid value plus its backup.

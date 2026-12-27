@@ -65,7 +65,7 @@ The curriculum is now implemented as a static interactive course. Subsequent evi
 
 - Strict final validation: **30 lessons, 242 questions, 1,500 minutes**.
 - Full quiz authoring and independent numeric answer checks are complete.
-- `npm run check:final` passes **217 Node tests**, all 30 Chromium lesson/lab/quiz flows, direct `file://` rendering, security and keyboard-focus smoke, offline reload, and **10 axe states with 0 violations**.
+- `npm run check:final` passes **221 Node tests**, all 30 Chromium lesson/lab/quiz flows, direct `file://` rendering, security and keyboard-focus smoke, offline reload, and **10 axe states with 0 violations**.
 - F1–F6 source registration and exact URL checks pass. Current vendor prices, context limits, APIs, standards adoption, and market positioning remain explicitly excluded pending fresh review.
 - `PHD-NANO` is earned through a validated Lesson 28 checklist and preserved through import/export.
 - Independent capstone assessment remains human-reviewed and is never auto-passed.

@@ -91,7 +91,8 @@ export function certificateEligible(progress, course) {
     });
     if (!hasPassingAttempt) return false;
   }
-  return !completed.has('PHD-NANO') || Boolean(progress.milestoneEvidence);
+  if (completed.has('PHD-NANO') && (!completed.has('CE-PHD-28') || !progress.milestoneEvidence)) return false;
+  return true;
 }
 
 export function createCertificateModel(course, progress, { learnerName = '', issuedAt = new Date().toISOString() } = {}) {

@@ -48,6 +48,7 @@ test('token counts are integers and cached tokens cannot exceed input tokens', (
 test('latency sums every component and rejects invalid values', () => {
   assert.equal(calculateLatency({ retrieval: 900, queue: 200, generation: 4200, tools: 700, orchestration: 300, retries: 1200 }), 7500);
   assert.throws(() => calculateLatency({ retrieval: -5 }), /non-negative/i);
+  assert.throws(() => calculateLatency({ retrieval: 0.5 }), /integer/i);
 });
 
 test('unit economics separates model bill, loaded attempt, and verified outcome', () => {

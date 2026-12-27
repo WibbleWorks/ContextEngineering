@@ -91,6 +91,16 @@ test('token-budget evaluator rejects fractional token and latency counts', () =>
   assert.throws(() => evaluateLab('token-budget', values, lesson.lab.data, { course }), /integer/i);
 });
 
+test('Token’omics calculator rejects fractional and negative latency', () => {
+  const lesson = lessons.find((item) => item.id === 'CE-301-16');
+  const fields = LAB_CONFIGS['tokenomics-calculator'].fields(lesson.lab.data);
+  const values = Object.fromEntries(fields.map((field) => [field.name, field.default]));
+  values['latency-retrieval'] = 0.5;
+  assert.throws(() => evaluateLab('tokenomics-calculator', values, lesson.lab.data, { course }), /integer/i);
+  values['latency-retrieval'] = -1;
+  assert.throws(() => evaluateLab('tokenomics-calculator', values, lesson.lab.data, { course }), /non-negative|integer/i);
+});
+
 test('roadmap lab rejects deterministic routes without evidence or alternatives', () => {
   const lesson = lessons.find((item) => item.id === 'CE-401-24');
   const result = evaluateLab('roadmap-lab', { options: [], scenario: 'new standard', signposts: [] }, lesson.lab.data, {});
