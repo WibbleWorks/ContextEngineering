@@ -1,7 +1,7 @@
 # Context Engineering Course Design
 
 **Date:** 2026-12-27  
-**Status:** Validated design and curriculum blueprint; implementation and external source verification remain gated  
+**Status:** Interactive course implemented and technically verified; human release gates remain open
 **Repository:** `WibbleWorks/ContextEngineering`  
 **Scope:** Course curriculum and future interactive implementation. No application code exists yet.
 
@@ -89,3 +89,15 @@ Do not clone any course unchanged. Centralise prerequisite enforcement in the le
 ## Review gate
 
 Implementation requires the gates in the blueprint and `docs/curriculum/validation-report.md`: coverage, assessment validity, Token’omics arithmetic and assumptions, security/privacy, case equivalence, source currency, accessibility, capstone calibration, and implementation readiness.
+
+## Implementation resolution — 2026-12-27
+
+- **Visual design:** implemented as a responsive technical field manual with light/dark themes, editorial type, schematic grids, and reduced-motion support.
+- **Interactive labs:** implemented as 28 accessible lab types covering all 30 lessons with fictional data and text alternatives.
+- **Authoring format:** JSON is the source of truth; a deterministic generated `course-data.js` bundle supports offline and `file://` use, with drift checks.
+- **Static site:** implemented with vanilla HTML/CSS/JavaScript and no runtime dependencies or application server.
+- **Accounts and synchronisation:** not implemented; they were optional. Local progress plus validated JSON export/import is the portability boundary. A local completion certificate is implemented and is not a central credential.
+- **Current vendor details:** prices, context limits, cache/tool-charging semantics, APIs, standards adoption, and market positioning remain excluded pending fresh primary-source review.
+- **Assessment content:** all 242 questions are authored and numeric examples independently checked. Constructed responses are formative; the independent capstone is never auto-passed.
+- **Accessibility and security:** automated security, browser, offline, and ten-state axe checks pass. Manual screen-reader, human security, legal/privacy, learner-pilot, and independent capstone-calibration gates remain open.
+- **Release evidence:** `npm run check:final` passes 194 Node tests plus all browser, security, and accessibility suites. See `docs/VALIDATION.md` and `docs/RELEASE_GATE.md`.
