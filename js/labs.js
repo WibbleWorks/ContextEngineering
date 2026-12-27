@@ -2,6 +2,13 @@ import { escapeHtml } from './course.js';
 import { evaluateCapstone } from './capstone.js';
 import { calculateLatency, calculateTrace, calculateUnitEconomics, sensitivityAnalysis } from './tokenomics.js';
 
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
 export const LAB_CONFIGS = {};
 function register(type, config) { LAB_CONFIGS[type] = config; }
 

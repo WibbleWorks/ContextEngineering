@@ -3,6 +3,7 @@ import {
   addReviewItems,
   canAccessLesson,
   clearReviewItem,
+  completeMilestone,
   computeProgress,
   exportProgress,
   importProgress,
@@ -10,7 +11,7 @@ import {
   recordQuizAttempt,
   saveProgress,
 } from './js/progress.js';
-import { createNavigator, getAdjacentLessons } from './js/navigation.js';
+import { createNavigator, getAdjacentLessons, parseLessonHash } from './js/navigation.js';
 import { createCertificateModel, renderCertificate, reviewScheduled } from './js/study-tools.js';
 
 const course = globalThis.CONTEXT_COURSE;
@@ -169,6 +170,55 @@ function renderSources(lesson) {
   elements.sources.append(makeElement('li', 'helper-text', 'Currency rule: reverify fast-moving vendor, market, standards, and regulatory claims before relying on them.'));
 }
 
+function renderNanoProject(lesson) {
+  if (lesson.id !== 'CE-PHD-28') return;
+  const requirements = [
+    'Research question and comparable baseline',
+    'Holdout, metrics, and risk slices',
+    'Limitations and reproducibility materials',
+    'Risk review and a decision-changing result',
+  ];
+  const completed = progress.completedLessons.includes('PHD-NANO');
+  const panel = makeElement('section', 'manual-section nano-project-panel');
+  panel.id = 'nano-project-panel';
+  panel.append(makeElement('h2', '', 'PhD nano-project milestone'));
+  panel.append(makeElement('p', '', 'Complete the evidence studio before opening Lesson 29. This milestone records readiness; it does not replace independent capstone assessment.'));
+  const form = makeElement('form', 'nano-form');
+  form.setAttribute('aria-label', 'Nano-project readiness checklist');
+  const checkboxes = requirements.map((requirement, index) => {
+    const label = makeElement('label', 'option-label');
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.name = 'nano-requirement';
+    checkbox.value = String(index + 1);
+    checkbox.id = `nano-requirement-${index + 1}`;
+    checkbox.disabled = completed;
+    label.htmlFor = checkbox.id;
+    label.append(checkbox, makeElement('span', '', requirement));
+    form.append(label);
+    return checkbox;
+  });
+  const button = makeElement('button', '', completed ? 'Milestone completed' : 'Mark nano-project complete');
+  button.id = 'nano-complete';
+  button.type = 'button';
+  button.disabled = completed;
+  const update = () => { button.disabled = completed || checkboxes.some((checkbox) => !checkbox.checked); };
+  form.addEventListener('change', update);
+  button.addEventListener('click', () => {
+    progress = completeMilestone(progress, 'PHD-NANO');
+    persist();
+    renderSidebar();
+    button.textContent = 'Milestone completed';
+    button.disabled = true;
+    for (const checkbox of checkboxes) checkbox.disabled = true;
+    setStatus('Nano-project milestone recorded. Lesson 29 is now available.');
+  });
+  form.append(button);
+  panel.append(form);
+  elements.content.append(panel);
+  update();
+}
+
 function renderCapstone() {
   const capstone = course.capstone;
   if (currentLessonId !== 'CE-PHD-30' || !capstone) {
@@ -232,6 +282,7 @@ function renderLesson(id) {
       <div>${sanitizeHtml(section.body)}</div>
     </section>
   `).join('');
+  renderNanoProject(lesson);
   elements.business.innerHTML = sanitizeHtml(lesson.businessLens);
   elements.technical.innerHTML = sanitizeHtml(lesson.technicalLens);
   elements.worked.innerHTML = `
@@ -429,19 +480,24 @@ elements.certificate.addEventListener('click', () => {
 });
 byId('certificate-name').addEventListener('input', renderCertificateModel);
 byId('certificate-close').addEventListener('click', () => byId('certificate-dialog').close());
-byId('certificate-print').addEventListener('click', () => {
-  document.body.classList.add('certificate-mode');
-  window.print();
-});
+byId('certificate-print').addEventListener('click', () => window.print());
+window.addEventListener('beforeprint', () => document.body.classList.add('certificate-mode'));
 byId('certificate-dialog').addEventListener('close', () => document.body.classList.remove('certificate-mode'));
 window.addEventListener('afterprint', () => document.body.classList.remove('certificate-mode'));
 
 applyTheme();
 renderSidebar();
-navigator.start();
+const requestedHash = window.location.hash;
+const initialResult = navigator.start();
+if (initialResult.reason === 'fallback') {
+  const requestedId = parseLessonHash(requestedHash);
+  if (requestedId && requestedId !== initialResult.id) {
+    setStatus(`Lesson ${requestedId} is locked. Complete its prerequisites first; opened ${initialResult.id} instead.`, true);
+  }
+}
 
-if ('serviceWorker' in navigator && /^https?:$/.test(window.location.protocol)) {
+if ('serviceWorker' in window.navigator && /^https?:$/.test(window.location.protocol)) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => setStatus('Offline cache could not be enabled.', true));
+    window.navigator.serviceWorker.register('./sw.js').catch(() => setStatus('Offline cache could not be enabled.', true));
   });
 }

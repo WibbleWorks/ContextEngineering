@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   STORAGE_KEY,
   canAccessLesson,
+  completeMilestone,
   computeProgress,
   createProgress,
   exportProgress,
@@ -72,6 +73,23 @@ test('review schedule metadata round-trips and validates intervals', () => {
   const tampered = JSON.parse(exportProgress(progress, lessons));
   tampered.progress.reviewSchedule['CE-101-01-Q1'].intervalDays = 99;
   assert.throws(() => importProgress(JSON.stringify(tampered), lessons), /interval/i);
+});
+
+test('nano-project milestone is validated, completed once, and preserved on import', () => {
+  let progress = completeMilestone(createProgress(), 'PHD-NANO');
+  progress = completeMilestone(progress, 'PHD-NANO');
+  assert.deepEqual(progress.completedLessons, ['PHD-NANO']);
+  assert.equal(canAccessLesson('CE-101-02', lessons, progress.completedLessons), false);
+  const phdLessons = [
+    { id: 'CE-PHD-28', number: 28, prerequisites: ['CE-PHD-27'] },
+    { id: 'CE-PHD-29', number: 29, prerequisites: ['CE-PHD-28', 'PHD-NANO'] },
+  ];
+  assert.equal(canAccessLesson('CE-PHD-29', phdLessons, progress.completedLessons), false);
+  const restored = importProgress(exportProgress(progress, lessons), lessons);
+  assert.deepEqual(restored.completedLessons, ['PHD-NANO']);
+  progress.completedLessons.push('CE-PHD-28');
+  assert.equal(canAccessLesson('CE-PHD-29', phdLessons, progress.completedLessons), true);
+  assert.throws(() => completeMilestone(createProgress(), 'OTHER-MILESTONE'), /milestone/i);
 });
 
 test('attempt history is bounded and notes are size-limited', () => {

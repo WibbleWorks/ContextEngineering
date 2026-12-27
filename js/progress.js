@@ -3,6 +3,7 @@ import { normaliseReviewSchedule } from './study-tools.js';
 export const STORAGE_KEY = 'contextEngineeringCourseProgress';
 export const PROGRESS_FORMAT = 'context-engineering-progress';
 const COURSE_ID = 'context-engineering';
+const MILESTONE_IDS = new Set(['PHD-NANO']);
 const MAX_ATTEMPTS = 50;
 const MAX_NOTE_LENGTH = 5000;
 const UNSAFE_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
@@ -19,6 +20,14 @@ export function createProgress() {
     theme: 'light',
     lastVisited: null,
   };
+}
+
+export function completeMilestone(progress, milestoneId) {
+  if (!MILESTONE_IDS.has(milestoneId)) throw new Error(`Unknown milestone: ${milestoneId}`);
+  const next = JSON.parse(JSON.stringify(progress));
+  if (!next.completedLessons.includes(milestoneId)) next.completedLessons.push(milestoneId);
+  next.lastVisited = new Date().toISOString();
+  return next;
 }
 
 function isObject(value) {
@@ -55,7 +64,7 @@ export function normaliseProgress(input, lessons) {
   if (!Array.isArray(input.completedLessons)) throw new Error('completedLessons must be an array.');
   progress.completedLessons = [...new Set(input.completedLessons)];
   for (const id of progress.completedLessons) {
-    if (typeof id !== 'string' || !lessonIds.has(id)) throw new Error(`Unknown lesson in completedLessons: ${id}`);
+    if (typeof id !== 'string' || (!lessonIds.has(id) && !MILESTONE_IDS.has(id))) throw new Error(`Unknown lesson in completedLessons: ${id}`);
   }
 
   if (!isObject(input.quizAttempts)) throw new Error('quizAttempts must be an object.');

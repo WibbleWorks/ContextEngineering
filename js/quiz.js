@@ -144,6 +144,7 @@ function renderQuestion(question, orderingState) {
     state.forEach((optionId, index) => {
       const option = question.options.find((item) => item.id === optionId);
       const item = element('li', 'ordering-item');
+      item.dataset.optionId = optionId;
       item.append(element('span', '', option.text));
       const up = element('button', 'secondary', 'Up');
       up.type = 'button';
@@ -201,8 +202,6 @@ function renderQuestion(question, orderingState) {
 function renderOrderingList(list, question, state, orderingState) {
   const fieldset = list.closest('fieldset');
   const replacement = renderQuestion(question, orderingState);
-  const newList = replacement.querySelector('.ordering-list');
-  list.replaceWith(newList);
   fieldset.replaceWith(replacement);
 }
 

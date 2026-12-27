@@ -1,0 +1,188 @@
+import assert from 'node:assert/strict';
+import { resolve } from 'node:path';
+import { chromium } from 'playwright';
+import { flattenLessons } from '../js/course.js';
+import { loadCourse, startServer } from './server-helper.mjs';
+
+const root = resolve(import.meta.dirname, '..');
+const course = loadCourse(root);
+const lessons = flattenLessons(course);
+const server = await startServer(root);
+const browser = await chromium.launch({ headless: true });
+const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+const page = await context.newPage();
+const errors = [];
+page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`));
+page.on('console', (message) => { if (message.type() === 'error') errors.push(`console: ${message.text()}`); });
+page.on('requestfailed', (request) => errors.push(`requestfailed: ${request.url()} ${request.failure()?.errorText}`));
+
+async function setProgressAndGo(lesson, index) {
+  const completedLessons = lessons.slice(0, index).map((item) => item.id);
+  if (index >= 28) completedLessons.push('PHD-NANO');
+  await page.evaluate(({ id, completedLessons }) => {
+    localStorage.setItem('contextEngineeringCourseProgress', JSON.stringify({
+      version: 1,
+      completedLessons,
+      quizAttempts: {},
+      notes: {},
+      currentLessonId: id,
+      reviewQueue: [],
+      reviewSchedule: {},
+      theme: 'light',
+      lastVisited: null,
+    }));
+  }, { id: lesson.id, completedLessons });
+  await page.goto(`${server.origin}/index.html#lesson=${lesson.id}`, { waitUntil: 'networkidle' });
+  await page.reload({ waitUntil: 'networkidle' });
+}
+
+async function fillRequiredLabInputs() {
+  await page.locator('#lab-root input[required], #lab-root textarea[required]').evaluateAll((inputs) => {
+    for (const input of inputs) if (!input.value) input.value = 'Test evidence with sufficient detail';
+  });
+}
+
+async function submitLab(lesson) {
+  await fillRequiredLabInputs();
+  await page.locator('#lab-root form button[type="submit"]').click();
+  await page.waitForFunction(() => document.querySelector('#lab-root .lab-output')?.textContent.trim().length > 0);
+  const output = await page.locator('#lab-root .lab-output').textContent();
+  assert.ok(output.trim().length > 0, `${lesson.id} lab produced no output`);
+}
+
+async function arrangeOrdering(fieldset, question, wrongFirst) {
+  for (let targetIndex = 0; targetIndex < question.correctOrder.length; targetIndex += 1) {
+    const desiredId = question.correctOrder[targetIndex];
+    let ids = await fieldset.locator('.ordering-item').evaluateAll((items) => items.map((item) => item.dataset.optionId));
+    let currentIndex = ids.indexOf(desiredId);
+    while (currentIndex > targetIndex) {
+      await fieldset.locator('.ordering-item').nth(currentIndex).getByRole('button', { name: / up$/ }).click();
+      currentIndex -= 1;
+    }
+    while (currentIndex < targetIndex) {
+      await fieldset.locator('.ordering-item').nth(currentIndex).getByRole('button', { name: / down$/ }).click();
+      currentIndex += 1;
+    }
+  }
+  if (wrongFirst) {
+    const ids = await fieldset.locator('.ordering-item').evaluateAll((items) => items.map((item) => item.dataset.optionId));
+    if (ids.length > 1 && ids.join('|') === question.correctOrder.join('|')) {
+      await fieldset.locator('.ordering-item').first().getByRole('button', { name: / down$/ }).click();
+    }
+  }
+}
+
+async function fillQuiz(lesson, wrongFirst = false, expectedCount = 5) {
+  try {
+    await page.waitForSelector('#quiz-root fieldset.quiz-question', { timeout: 5000 });
+  } catch (error) {
+    console.log('QUIZ DEBUG', lesson.id, await page.locator('#quiz-root').innerHTML(), errors);
+    throw error;
+  }
+  const fieldsets = page.locator('#quiz-root fieldset.quiz-question');
+  const count = await fieldsets.count();
+  assert.equal(count, expectedCount, `${lesson.id} should sample ${expectedCount} questions`);
+  for (let index = 0; index < count; index += 1) {
+    const fieldset = fieldsets.nth(index);
+    const questionId = await fieldset.getAttribute('data-question-id');
+    const question = lesson.quiz.questions.find((item) => item.id === questionId);
+    assert.ok(question, `${lesson.id} missing ${questionId}`);
+    const wrong = wrongFirst && index === 0;
+    if (question.type === 'multiple-choice') {
+      const optionId = wrong ? question.options.find((option) => !question.correctOptionIds.includes(option.id)).id : question.correctOptionIds[0];
+      await fieldset.locator(`input[value="${optionId}"]`).check();
+    } else if (question.type === 'multi-select') {
+      if (!wrong) {
+        for (const optionId of question.correctOptionIds) await fieldset.locator(`input[value="${optionId}"]`).check();
+      }
+    } else if (question.type === 'ordering') {
+      await arrangeOrdering(fieldset, question, wrong);
+    } else if (question.type === 'numeric') {
+      await fieldset.locator('input[type="number"]').fill(wrong ? '-999' : String(question.answer));
+    } else if (question.type === 'constructed-response') {
+      if (!wrong) {
+        await fieldset.locator('textarea').fill('A complete response with evidence, ownership, triggers, and a reversal criterion.');
+        for (const checkbox of await fieldset.locator('input[type="checkbox"]').all()) await checkbox.check();
+      }
+    } else {
+      throw new Error(`Unsupported question type ${question.type}`);
+    }
+  }
+}
+
+async function submitQuiz(lesson, wrongFirst = false, expectedCount = 5) {
+  await fillQuiz(lesson, wrongFirst, expectedCount);
+  await page.locator('#quiz-root form button[type="submit"]').click();
+  await page.waitForSelector('#quiz-root .lab-output h3');
+  return page.locator('#quiz-root .lab-output h3').textContent();
+}
+
+async function completeQuiz(lesson, { wrongFirst = false, retake = false } = {}) {
+  await page.getByRole('button', { name: 'Start knowledge check' }).click();
+  const first = await submitQuiz(lesson, wrongFirst);
+  if (!wrongFirst) assert.match(first, /100% · Pass/, `${lesson.id} first attempt: ${first}`);
+  if (retake) {
+    await page.getByRole('button', { name: 'Try another sample' }).click();
+    await page.getByRole('button', { name: 'Start knowledge check' }).click();
+    const second = await submitQuiz(lesson, false);
+    assert.match(second, /100% · Pass/, `${lesson.id} retake: ${second}`);
+  }
+}
+
+try {
+  await page.goto(`${server.origin}/index.html`, { waitUntil: 'networkidle' });
+  assert.match(await page.title(), /Context Engineering/);
+  assert.equal(await page.locator('.lesson-link').count(), 30);
+
+  for (let index = 0; index < lessons.length; index += 1) {
+    const lesson = lessons[index];
+    await setProgressAndGo(lesson, index);
+    assert.equal(await page.locator('#lesson-title').textContent(), lesson.title, `${lesson.id} title`);
+    assert.equal(await page.locator('#lab-root form.lab-form').count(), 1, `${lesson.id} lab form`);
+    await submitLab(lesson);
+    await completeQuiz(lesson, { retake: lesson.id !== 'CE-101-04' });
+    const completed = await page.evaluate(() => JSON.parse(localStorage.getItem('contextEngineeringCourseProgress')).completedLessons);
+    assert.ok(completed.includes(lesson.id), `${lesson.id} was not completed after passing`);
+  }
+
+  // Nano-project checklist is required before the proposal defence.
+  const nanoLesson = lessons.find((lesson) => lesson.id === 'CE-PHD-28');
+  await setProgressAndGo(nanoLesson, lessons.indexOf(nanoLesson));
+  assert.equal(await page.locator('#nano-project-panel').count(), 1);
+  assert.equal(await page.locator('#nano-complete').isDisabled(), true);
+  await page.locator('#nano-project-panel input[type="checkbox"]').evaluateAll((inputs) => inputs.forEach((input) => { input.checked = true; input.dispatchEvent(new Event('change', { bubbles: true })); }));
+  assert.equal(await page.locator('#nano-complete').isEnabled(), true);
+  await page.locator('#nano-complete').click();
+  const milestone = await page.evaluate(() => JSON.parse(localStorage.getItem('contextEngineeringCourseProgress')).completedLessons);
+  assert.ok(milestone.includes('PHD-NANO'));
+  const proposal = lessons.find((lesson) => lesson.id === 'CE-PHD-29');
+  await setProgressAndGo(proposal, lessons.indexOf(proposal));
+  assert.equal(await page.locator('#lesson-title').textContent(), proposal.title);
+
+  // Dedicated missed-question review and retake on the constructed-response lesson.
+  const reviewLesson = lessons.find((lesson) => lesson.id === 'CE-101-04');
+  const reviewIndex = lessons.indexOf(reviewLesson);
+  await setProgressAndGo(reviewLesson, reviewIndex);
+  await page.getByRole('button', { name: 'Start knowledge check' }).click();
+  const reviewSummary = await submitQuiz(reviewLesson, true);
+  assert.doesNotMatch(reviewSummary, /100% · Pass/);
+  const missed = await page.evaluate(() => JSON.parse(localStorage.getItem('contextEngineeringCourseProgress')).reviewQueue);
+  assert.equal(missed.length, 1);
+  await page.getByRole('button', { name: 'Try another sample' }).click();
+  await page.getByRole('button', { name: 'Review missed questions' }).click();
+  const reviewed = await submitQuiz(reviewLesson, false, 1);
+  assert.match(reviewed, /100% · Pass/);
+  const cleared = await page.evaluate(() => JSON.parse(localStorage.getItem('contextEngineeringCourseProgress')).reviewQueue);
+  assert.equal(cleared.length, 0);
+  await page.getByRole('button', { name: 'Back to lesson' }).click();
+  await page.getByRole('button', { name: 'Start knowledge check' }).click();
+  const retake = await submitQuiz(reviewLesson, false);
+  assert.match(retake, /100% · Pass/);
+
+  assert.deepEqual(errors, [], `Browser errors:\n${errors.join('\n')}`);
+  console.log(`Browser smoke passed: ${lessons.length} lessons, ${lessons.length} labs, ${lessons.length} quizzes, review and retake flows.`);
+} finally {
+  await context.close();
+  await browser.close();
+  await server.close();
+}
