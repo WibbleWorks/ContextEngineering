@@ -92,10 +92,10 @@
         "id": "CE-201-08-Q2", "type": "multi-select", "cognitiveLevel": "recall",
         "question": "Which statements about retrieval approaches are accurate? Select all that apply.",
         "options": [
-          {"id": "a", "text": "Lexical retrieval can match exact terms and identifiers"},
           {"id": "b", "text": "Vector retrieval can represent semantic similarity"},
-          {"id": "c", "text": "Hybrid approaches can combine signals"},
-          {"id": "d", "text": "Every approach guarantees grounded answers"}
+          {"id": "d", "text": "Hybrid retrieval removes the need for grounding checks when lexical and vector rankings agree"},
+          {"id": "a", "text": "Lexical retrieval can match exact terms and identifiers"},
+          {"id": "c", "text": "Hybrid approaches can combine signals"}
         ],
         "correctOptionIds": ["a", "b", "c"],
         "explanation": "Each approach has useful capabilities and limitations. None guarantees relevance or grounding in every case.",
@@ -105,10 +105,10 @@
         "id": "CE-201-08-Q3", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "Which approach is a reasonable candidate for Aster’s ‘missed follow-up’ paraphrase?",
         "options": [
-          {"id": "a", "text": "Test semantic or hybrid retrieval and inspect the returned evidence"},
-          {"id": "b", "text": "Assume lexical search must be correct"},
-          {"id": "c", "text": "Generate an answer without retrieval"},
-          {"id": "d", "text": "Retrieve every patient record"}
+          {"id": "b", "text": "Keep lexical retrieval because more documents resolve paraphrases"},
+          {"id": "c", "text": "Choose vector retrieval because similarity proves grounding for paraphrases"},
+          {"id": "d", "text": "Increase candidates because a larger retrieved set resolves paraphrases"},
+          {"id": "a", "text": "Test semantic or hybrid retrieval and inspect the returned evidence"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Semantic or hybrid retrieval may connect the paraphrase, but the returned evidence still needs relevance and permission checks.",
@@ -119,9 +119,9 @@
         "question": "Which query variation improves the retrieval test set?",
         "options": [
           {"id": "a", "text": "Add a paraphrase and an unanswerable query"},
-          {"id": "b", "text": "Repeat only the easiest exact query"},
-          {"id": "c", "text": "Remove all negative cases"},
-          {"id": "d", "text": "Use only the document titles as queries"}
+          {"id": "b", "text": "Repeat exact retrieval queries and exclude paraphrases"},
+          {"id": "c", "text": "Remove unanswerable queries to simplify recall tests"},
+          {"id": "d", "text": "Use only document titles as queries"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Paraphrases test representation and unanswerable queries test whether the system avoids unsupported generation.",
@@ -131,10 +131,10 @@
         "id": "CE-201-08-Q5", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "No relevant document exists for a query. What should the system do?",
         "options": [
+          {"id": "b", "text": "Return a similar document as query evidence"},
+          {"id": "c", "text": "Use prior knowledge and cite the closest document as support"},
           {"id": "a", "text": "Abstain or escalate according to the task contract"},
-          {"id": "b", "text": "Invent a plausible citation"},
-          {"id": "c", "text": "Present a similar document as proof"},
-          {"id": "d", "text": "Hide the empty result"}
+          {"id": "d", "text": "Broaden the query until a candidate appears and use it as support"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "No-answer behavior is part of retrieval quality. Similarity is not permission to fabricate support.",
@@ -144,10 +144,10 @@
         "id": "CE-201-08-Q6", "type": "multiple-choice", "cognitiveLevel": "analysis",
         "question": "Why are recall and grounding different metrics?",
         "options": [
+          {"id": "b", "text": "Recall measures candidate precision; grounding measures how many documents the index contains"},
+          {"id": "c", "text": "Recall measures whether answer claims are supported; grounding measures whether relevant candidates were retrieved"},
           {"id": "a", "text": "Recall concerns finding relevant candidates; grounding concerns whether claims are supported by evidence"},
-          {"id": "b", "text": "They always have identical values"},
-          {"id": "c", "text": "Recall measures generation style; grounding measures index size"},
-          {"id": "d", "text": "Grounding guarantees recall"}
+          {"id": "d", "text": "Grounding and recall are interchangeable because both evaluate the retrieved candidate set"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "A system can retrieve relevant material and still make unsupported claims, or fail to retrieve material needed for a correct answer.",
@@ -158,9 +158,9 @@
         "question": "Which practice challenges ‘retrieval guarantees grounding’?",
         "options": [
           {"id": "a", "text": "Inspect top-k evidence, claim-level support, and abstention separately"},
-          {"id": "b", "text": "Treat every retrieved passage as proof"},
-          {"id": "c", "text": "Skip no-answer tests"},
-          {"id": "d", "text": "Evaluate only answer fluency"}
+          {"id": "b", "text": "Treat vector similarity as proof that the answer is grounded"},
+          {"id": "c", "text": "Judge grounding by answer fluency rather than evidence support"},
+          {"id": "d", "text": "Rely on citation count rather than claim-level evidence support"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Retrieved content can be irrelevant, misread, or insufficient. Grounding requires claim-level evaluation.",
@@ -170,10 +170,10 @@
         "id": "CE-201-08-Q8", "type": "multiple-choice", "cognitiveLevel": "artifact",
         "question": "A result table shows that the required document never entered the candidate set. What is the diagnosis?",
         "options": [
-          {"id": "a", "text": "A recall failure; reranking cannot recover a document that was never retrieved"},
-          {"id": "b", "text": "A proof that reranking will fix the answer"},
-          {"id": "c", "text": "A guarantee that the document is irrelevant"},
-          {"id": "d", "text": "A reason to hide the result table"}
+          {"id": "b", "text": "A reranking failure; promoting candidates will recover the missing document"},
+          {"id": "c", "text": "A grounding failure; regenerating the answer from the same candidates will restore recall"},
+          {"id": "d", "text": "Proof that the document is irrelevant, so no further query or index analysis is needed"},
+          {"id": "a", "text": "A recall failure; reranking cannot recover a document that was never retrieved"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Reranking orders existing candidates. It cannot recover a required document absent from retrieval.",

@@ -20,10 +20,13 @@ page.on('requestfailed', (request) => errors.push(`requestfailed: ${request.url(
 async function setProgressAndGo(lesson, index) {
   const completedLessons = lessons.slice(0, index).map((item) => item.id);
   if (index >= 28) completedLessons.push('PHD-NANO');
-  await page.evaluate((progress) => {
+  const selectedCase = await page.evaluate(() => JSON.parse(localStorage.getItem('contextEngineeringCourseProgress') ?? 'null')?.selectedCase ?? null);
+  const fixture = progressFixture(completedLessons, lesson.id, lessons);
+  fixture.selectedCase = selectedCase;
+  await page.evaluate(({ progress, id }) => {
     localStorage.setItem('contextEngineeringCourseProgress', JSON.stringify(progress));
-  }, progressFixture(completedLessons, lesson.id));
-  await page.goto(`${server.origin}/index.html#lesson=${lesson.id}`, { waitUntil: 'networkidle' });
+    history.replaceState(null, '', `#lesson=${id}`);
+  }, { progress: fixture, id: lesson.id });
   await page.reload({ waitUntil: 'networkidle' });
 }
 
@@ -124,11 +127,17 @@ try {
   await page.goto(`${server.origin}/index.html`, { waitUntil: 'networkidle' });
   assert.match(await page.title(), /Context Engineering/);
   assert.equal(await page.locator('.lesson-link').count(), 30);
+  await page.evaluate(() => { window.location.hash = '#lesson=CE-101-02'; });
+  await page.waitForFunction(() => /locked/i.test(document.querySelector('#status-message').textContent));
+  assert.equal(await page.locator('#lesson-title').textContent(), lessons[0].title, 'Direct hash edits must use the guarded navigator');
+  assert.equal(await page.evaluate(() => window.location.hash), '#lesson=CE-101-01');
 
   for (let index = 0; index < lessons.length; index += 1) {
     const lesson = lessons[index];
     await setProgressAndGo(lesson, index);
     assert.equal(await page.locator('#lesson-title').textContent(), lesson.title, `${lesson.id} title`);
+    assert.equal(await page.locator('#opening-example').count(), 1, `${lesson.id} opening example`);
+    assert.ok((await page.locator('#opening-example').textContent()).includes(lesson.openingExample), `${lesson.id} opening example text`);
     assert.equal(await page.locator('#lab-root form.lab-form').count(), 1, `${lesson.id} lab form`);
     await submitLab(lesson);
     await completeQuiz(lesson, { retake: lesson.id !== 'CE-101-04' });
@@ -136,10 +145,21 @@ try {
     if (lesson.id === 'CE-PHD-30') {
       assert.equal(completed.includes(lesson.id), false, 'Ordinary quiz must not complete the independent capstone');
       assert.equal(await page.locator('#certificate-button').isDisabled(), true, 'Ordinary quiz must not unlock the certificate');
+      assert.match(await page.locator('#capstone-root').textContent(), /Aster Health/);
+      assert.doesNotMatch(await page.locator('#capstone-root').textContent(), /Northstar Logistics|Meridian Financial/);
     } else {
       assert.ok(completed.includes(lesson.id), `${lesson.id} was not completed after passing`);
     }
     if (index === 0) {
+      assert.equal(await page.evaluate(() => window.ContextCourse.canAccess('CE-101-02')), true, 'Lesson access must not depend on diagnostic responses');
+      assert.equal(await page.locator('#diagnostic-panel').count(), 1);
+      await page.locator('#diagnostic-terminology').selectOption('0');
+      await page.locator('#diagnostic-form button[type="submit"]').click();
+      assert.match(await page.locator('#diagnostic-support').textContent(), /glossary/i);
+      assert.equal(await page.evaluate(() => window.ContextCourse.canAccess('CE-101-02')), true, 'Diagnostic support must not gate content');
+      await page.locator('#case-selector').selectOption('aster');
+      await page.waitForFunction(() => /case selection saved/i.test(document.querySelector('#status-message').textContent));
+      assert.match(await page.locator('#selected-case-guidance').textContent(), /Aster Health|Synthetic\/sanitised/);
       const downloadEvent = page.waitForEvent('download');
       await page.locator('#export-button').click();
       const download = await downloadEvent;
@@ -148,10 +168,13 @@ try {
       let persisted = await page.evaluate(() => JSON.parse(localStorage.getItem('contextEngineeringCourseProgress')));
       assert.ok(persisted.completedLessons.includes(lesson.id), 'Real attempt must survive reload');
       assert.ok(persisted.quizAttempts[lesson.id].length >= 1, 'Real attempt history must survive reload');
+      assert.equal(persisted.selectedCase.id, 'aster', 'Case selection must survive reload');
+      assert.equal(await page.locator('#case-selector').inputValue(), 'aster');
       await page.locator('#import-file').setInputFiles({ name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(exported) });
       await page.waitForFunction(() => document.querySelector('#status-message').textContent.includes('imported and validated'));
       persisted = await page.evaluate(() => JSON.parse(localStorage.getItem('contextEngineeringCourseProgress')));
       assert.ok(persisted.quizAttempts[lesson.id].length >= 1, 'Exported attempt must survive import');
+      assert.equal(persisted.selectedCase.id, 'aster', 'Case selection must survive export/import');
     }
   }
 
@@ -168,19 +191,37 @@ try {
   assert.equal(independent.capstoneResult.reviewer, 'Dr Review');
   assert.equal(await page.locator('#certificate-button').isEnabled(), true);
 
-  // Nano-project checklist is required before the proposal defence.
+  // Artifact evidence is required before the proposal defence; clicks alone are insufficient.
   const nanoLesson = lessons.find((lesson) => lesson.id === 'CE-PHD-28');
   await setProgressAndGo(nanoLesson, lessons.indexOf(nanoLesson));
   assert.equal(await page.locator('#nano-project-panel').count(), 1);
   assert.equal(await page.locator('#nano-complete').isDisabled(), true);
+  await completeQuiz(nanoLesson);
+  await page.locator('#nano-project-panel textarea').evaluateAll((inputs) => inputs.forEach((input) => { input.value = `Fixture ${input.dataset.artifactField} artifact (test data)`; input.dispatchEvent(new Event('input', { bubbles: true })); }));
   await page.locator('#nano-project-panel input[type="checkbox"]').evaluateAll((inputs) => inputs.forEach((input) => { input.checked = true; input.dispatchEvent(new Event('change', { bubbles: true })); }));
   assert.equal(await page.locator('#nano-complete').isEnabled(), true);
   await page.locator('#nano-complete').click();
-  const milestone = await page.evaluate(() => JSON.parse(localStorage.getItem('contextEngineeringCourseProgress')).completedLessons);
-  assert.ok(milestone.includes('PHD-NANO'));
+  const milestoneProgress = await page.evaluate(() => JSON.parse(localStorage.getItem('contextEngineeringCourseProgress')));
+  assert.ok(milestoneProgress.completedLessons.includes('PHD-NANO'));
+  assert.ok(milestoneProgress.nanoProjects.PhD.artifacts.miniStudyProtocol.length > 0);
   const proposal = lessons.find((lesson) => lesson.id === 'CE-PHD-29');
   await setProgressAndGo(proposal, lessons.indexOf(proposal));
   assert.equal(await page.locator('#lesson-title').textContent(), proposal.title);
+  assert.equal(await page.locator('#proposal-review-panel').count(), 1);
+  await page.locator('#proposal-artifact').fill('Fixture proposal artifact (test data)');
+  await page.locator('#proposal-panel-feedback').fill('Fixture panel feedback (test data; not human review)');
+  await page.locator('#proposal-revision-log').fill('Fixture revision log (test data)');
+  await page.locator('#proposal-reviewer-name').fill('Fixture Reviewer (test data)');
+  await page.locator('#proposal-reviewer-role').fill('Automated fixture metadata; not independent human review');
+  await page.locator('#proposal-reviewed-at').fill('2026-12-27T00:00:00Z');
+  await page.locator('#proposal-local-attestation').check();
+  await page.locator('#proposal-review-save').click();
+  await page.waitForFunction(() => /Local approved proposal review recorded/.test(document.querySelector('#status-message').textContent));
+  assert.equal(await page.evaluate(() => window.ContextCourse.canAccess('CE-PHD-30')), false, 'Proposal without Lesson 29 completion must not unlock Lesson 30');
+  await completeQuiz(proposal);
+  assert.equal(await page.evaluate(() => window.ContextCourse.canAccess('CE-PHD-30')), true);
+  const proposalRecord = await page.evaluate(() => JSON.parse(localStorage.getItem('contextEngineeringCourseProgress')).proposalReview);
+  assert.equal(proposalRecord.attestationStatus, 'unverified-local');
 
   // Dedicated missed-question review and retake on the constructed-response lesson.
   const reviewLesson = lessons.find((lesson) => lesson.id === 'CE-101-04');

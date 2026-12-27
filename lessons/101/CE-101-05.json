@@ -62,7 +62,8 @@
       "sources": [
         {"id": "plan", "name": "Approved care plan v3", "relevance": "high", "authority": "governing", "freshness": "2024-01-01", "provenance": "Approved by care governance"},
         {"id": "message", "name": "Unsigned patient update", "relevance": "high", "authority": "informative only", "freshness": "2026-12-27", "provenance": "Patient portal; identity verified but content unsigned"},
-        {"id": "wiki", "name": "Unowned wiki note", "relevance": "medium", "authority": "unknown", "freshness": "2026-12-26", "provenance": "Unknown author and edit history"}
+        {"id": "wiki", "name": "Unowned wiki note", "relevance": "medium", "authority": "unknown", "freshness": "2026-12-26", "provenance": "Unknown author and edit history"},
+        {"id": "capacity", "name": "Appointment capacity snapshot", "relevance": "high", "authority": "operational system of record", "freshness": "2026-12-27T09:45:00Z", "provenance": "Scheduling service export job 418; retrieved 2026-12-27T10:00:00Z"}
       ],
       "conflict": "The patient update appears to contradict the approved plan.",
       "rule": "Approved plan governs; route the new message for authorised review"
@@ -76,10 +77,10 @@
         "id": "CE-101-05-Q1", "type": "multi-select", "cognitiveLevel": "recall",
         "question": "Which dimensions must be assessed independently for context quality? Select all that apply.",
         "options": [
-          {"id": "a", "text": "Relevance"},
-          {"id": "b", "text": "Authority"},
           {"id": "c", "text": "Freshness"},
-          {"id": "d", "text": "Provenance"}
+          {"id": "d", "text": "Provenance"},
+          {"id": "a", "text": "Relevance"},
+          {"id": "b", "text": "Authority"}
         ],
         "correctOptionIds": ["a", "b", "c", "d"],
         "explanation": "All four dimensions are distinct. Strong performance on one does not prove strong performance on the others.",
@@ -89,10 +90,10 @@
         "id": "CE-101-05-Q2", "type": "multiple-choice", "cognitiveLevel": "recall",
         "question": "What is the difference between authority and freshness?",
         "options": [
+          {"id": "d", "text": "Freshness concerns chain of custody; authority concerns only the timestamp"},
           {"id": "a", "text": "Authority concerns the right to govern; freshness concerns currency for the task"},
-          {"id": "b", "text": "They are identical"},
-          {"id": "c", "text": "Authority means newest; freshness means most plausible"},
-          {"id": "d", "text": "Freshness concerns authorship; authority concerns timestamps only"}
+          {"id": "b", "text": "Authority concerns how recently a source changed; freshness concerns who approved it"},
+          {"id": "c", "text": "Authority concerns textual plausibility; freshness concerns document length"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "A source may be current without being authorised, or authoritative without being current enough for a volatile fact.",
@@ -115,10 +116,10 @@
         "id": "CE-101-05-Q4", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "Two sources conflict. What is the best selection method?",
         "options": [
-          {"id": "a", "text": "Apply task-specific authority, relevance, freshness, and provenance rules and record uncertainty"},
           {"id": "b", "text": "Always choose the most recent timestamp"},
-          {"id": "c", "text": "Always choose the longest document"},
-          {"id": "d", "text": "Hide the conflict from the reviewer"}
+          {"id": "c", "text": "Choose the source with the most detailed formatting and merge the remaining differences"},
+          {"id": "d", "text": "Resolve the conflict silently so the reviewer sees only one consensus answer"},
+          {"id": "a", "text": "Apply task-specific authority, relevance, freshness, and provenance rules and record uncertainty"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Conflict resolution requires explicit task rules and inspectable uncertainty, not a single superficial signal.",
@@ -128,10 +129,10 @@
         "id": "CE-101-05-Q5", "type": "ordering", "cognitiveLevel": "application",
         "question": "Order the steps for preserving source provenance.",
         "options": [
-          {"id": "a", "text": "Capture origin and author or source system"},
-          {"id": "b", "text": "Record version and effective time"},
           {"id": "c", "text": "Track transformations such as chunking or caching"},
-          {"id": "d", "text": "Preserve permission history through final use"}
+          {"id": "d", "text": "Preserve permission history through final use"},
+          {"id": "a", "text": "Capture origin and author or source system"},
+          {"id": "b", "text": "Record version and effective time"}
         ],
         "correctOrder": ["a", "b", "c", "d"],
         "explanation": "Provenance is a chain of custody, not just a source URL. Each transformation and permission boundary must preserve it.",
@@ -141,10 +142,10 @@
         "id": "CE-101-05-Q6", "type": "multiple-choice", "cognitiveLevel": "analysis",
         "question": "Why is recency-only selection risky?",
         "options": [
+          {"id": "d", "text": "Because authority is determined entirely by the retrieval similarity score"},
           {"id": "a", "text": "It can promote recent but unauthorised or irrelevant content over governing evidence"},
-          {"id": "b", "text": "It always selects the oldest source"},
-          {"id": "c", "text": "It removes the need for provenance"},
-          {"id": "d", "text": "It guarantees source authority"}
+          {"id": "b", "text": "Because newer sources are always less relevant to the current task"},
+          {"id": "c", "text": "Because timestamps remove the need to record source transformations"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Recency is one dimension, not a complete authority or relevance decision. Recency-only rules can invert the correct governing relationship.",
@@ -167,10 +168,10 @@
         "id": "CE-101-05-Q8", "type": "multiple-choice", "cognitiveLevel": "artifact",
         "question": "A quality register records timestamps but no origin, version, transformation history, or conflict owner. What is missing?",
         "options": [
-          {"id": "a", "text": "Provenance and escalation information"},
-          {"id": "b", "text": "Nothing; timestamps prove the full chain of custody"},
-          {"id": "c", "text": "More documents regardless of quality"},
-          {"id": "d", "text": "A longer system prompt"}
+          {"id": "b", "text": "Nothing; timestamps also identify the author and every transformation"},
+          {"id": "c", "text": "Only additional documents, because provenance cannot be reconstructed"},
+          {"id": "d", "text": "A longer prompt instructing the model to infer the source history"},
+          {"id": "a", "text": "Provenance and escalation information"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "A usable register needs chain of custody and conflict ownership in addition to timestamps.",

@@ -82,9 +82,9 @@
         "question": "What is multi-hop retrieval?",
         "options": [
           {"id": "a", "text": "Following links between evidence items to assemble an answer"},
-          {"id": "b", "text": "Using more tokens in one prompt"},
-          {"id": "c", "text": "Fine-tuning on every hop"},
-          {"id": "d", "text": "Removing source provenance"}
+          {"id": "b", "text": "Issue query variations against one evidence index"},
+          {"id": "c", "text": "Querying structured fields and relationships in a single retrieval request"},
+          {"id": "d", "text": "Combining lexical and vector signals without following evidence links"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Multi-hop retrieval traverses evidence relationships. It can improve coverage while adding joins and failure points.",
@@ -94,10 +94,10 @@
         "id": "CE-301-14-Q2", "type": "multi-select", "cognitiveLevel": "recall",
         "question": "Which statements about citations and support are accurate? Select all that apply.",
         "options": [
+          {"id": "d", "text": "Claim-level links help detect unsupported statements"},
+          {"id": "c", "text": "Treat an appended citation list as claim support when sources are related"},
           {"id": "a", "text": "A citation identifies a source"},
-          {"id": "b", "text": "Support requires evidence that entails the claim"},
-          {"id": "c", "text": "A citation list alone proves every claim"},
-          {"id": "d", "text": "Claim-level links help detect unsupported statements"}
+          {"id": "b", "text": "Support requires evidence that entails the claim"}
         ],
         "correctOptionIds": ["a", "b", "d"],
         "explanation": "Citation and support are different. Claim-level evaluation is needed to detect mismatch and unsupported joins.",
@@ -107,10 +107,10 @@
         "id": "CE-301-14-Q3", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "How should Aster assemble evidence for a next-action recommendation?",
         "options": [
+          {"id": "b", "text": "Use the newest capacity record as the evidence base"},
+          {"id": "c", "text": "Join referral and capacity records on matching identifiers without verifying the evidence link"},
           {"id": "a", "text": "Retrieve referral, capacity, and guidance with permissions, then verify their required linkage"},
-          {"id": "b", "text": "Use only the most recent document"},
-          {"id": "c", "text": "Invent the missing relationship"},
-          {"id": "d", "text": "Combine every patient record"}
+          {"id": "d", "text": "Use approved guidance as the evidence link when referral and capacity records lack a shared citation"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Multi-hop assembly needs authorised evidence and an explicit check that the required relationship exists.",
@@ -120,10 +120,10 @@
         "id": "CE-301-14-Q4", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "A cited passage does not mention patient consent, but the answer claims consent was given. What is the defect?",
         "options": [
+          {"id": "b", "text": "Citation proximity supports the consent claim"},
+          {"id": "c", "text": "Topical overlap provides claim grounding"},
           {"id": "a", "text": "The claim is unsupported by the cited evidence"},
-          {"id": "b", "text": "The citation proves consent"},
-          {"id": "c", "text": "The claim is grounded because a citation exists"},
-          {"id": "d", "text": "Consent is unnecessary"}
+          {"id": "d", "text": "Capacity implies consent when referral and guidance align"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "A citation location does not establish claim support. The cited passage must entail the specific claim.",
@@ -134,9 +134,9 @@
         "question": "Required evidence is contradictory or a necessary link is missing. What should the system do?",
         "options": [
           {"id": "a", "text": "Abstain or escalate with the uncertainty and missing evidence visible"},
-          {"id": "b", "text": "Choose whichever source is longest"},
-          {"id": "c", "text": "Hide the contradiction"},
-          {"id": "d", "text": "Invent a consensus"}
+          {"id": "b", "text": "Prefer the more-cited source when guidance conflicts"},
+          {"id": "c", "text": "Resolve evidence conflicts by retrieval relevance score"},
+          {"id": "d", "text": "Infer a missing link from guidance instead of escalating"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Incomplete or contradictory evidence should produce explicit uncertainty and escalation, not fabricated certainty.",
@@ -146,10 +146,10 @@
         "id": "CE-301-14-Q6", "type": "multiple-choice", "cognitiveLevel": "analysis",
         "question": "How should an advanced retrieval pipeline be compared with a simple baseline?",
         "options": [
-          {"id": "a", "text": "On identical cases, claim support, abstention, risk slices, cost, and failure behavior"},
-          {"id": "b", "text": "By assuming advanced is always better"},
-          {"id": "c", "text": "By citation count only"},
-          {"id": "d", "text": "By using different test sets for each"}
+          {"id": "b", "text": "Prefer advanced retrieval when it follows more evidence links"},
+          {"id": "c", "text": "Use citation counts as the baseline when support labels are unavailable"},
+          {"id": "d", "text": "Use different test sets when the advanced pipeline needs newer retrieval evidence than the baseline"},
+          {"id": "a", "text": "On identical cases, claim support, abstention, risk slices, cost, and failure behavior"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Fair comparison requires identical evidence and multidimensional outcomes, including cost and failure modes.",
@@ -159,10 +159,10 @@
         "id": "CE-301-14-Q7", "type": "multiple-choice", "cognitiveLevel": "failure",
         "question": "Which practice challenges citation overtrust?",
         "options": [
+          {"id": "b", "text": "Use citation count as a claim-support proxy"},
           {"id": "a", "text": "Audit every claim against its cited passage and record unsupported links"},
-          {"id": "b", "text": "Count citations as a proxy for correctness"},
-          {"id": "c", "text": "Place all citations at the end without claim links"},
-          {"id": "d", "text": "Assume retrieved text proves every statement"}
+          {"id": "c", "text": "Group citations at the end instead of linking claims"},
+          {"id": "d", "text": "Treat retrieval terminology overlap as evidence of support"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Claim-level audit reveals whether citations actually support the answer rather than merely appearing present.",
@@ -172,10 +172,10 @@
         "id": "CE-301-14-Q8", "type": "multiple-choice", "cognitiveLevel": "artifact",
         "question": "A claim-evidence table has one citation column but no claim-level support status or missing-link field. What is the best revision?",
         "options": [
+          {"id": "b", "text": "Add a citation-count column as a claim-support proxy"},
           {"id": "a", "text": "Add claim-level support status, evidence links, and missing-link/abstention fields"},
-          {"id": "b", "text": "Add more citations without checking them"},
-          {"id": "c", "text": "Remove uncertainty fields"},
-          {"id": "d", "text": "Treat every row as supported"}
+          {"id": "c", "text": "Use a single grounding status for the table when individual evidence links are unavailable"},
+          {"id": "d", "text": "Mark rows supported when a citation link is present"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "The table needs to represent support and uncertainty explicitly rather than only listing sources.",

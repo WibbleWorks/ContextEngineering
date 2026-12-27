@@ -81,6 +81,17 @@
           "trigger": "Any cross-tenant candidate or access alert",
           "decisionChange": "Stop the affected flow and initiate incident response",
           "verification": "Execute tenant-isolation and revocation tests"
+        },
+        {
+          "id": "missing-urgent-evidence",
+          "hypothesis": "Missing urgent evidence causes an unsafe Aster care-coordination recommendation",
+          "affectedParties": ["Patients", "Care coordinators", "Aster Health"],
+          "preventiveControl": "Required-evidence completeness check before care planning",
+          "detectiveControl": "Urgent-slice escalation audit and missing-link alerts",
+          "owner": "Aster care coordination owner",
+          "trigger": "Required urgent evidence is absent or contradictory",
+          "decisionChange": "Suppress the automated care plan and escalate to the named coordinator",
+          "verification": "Run missing and contradictory evidence cases and inspect escalation outcomes"
         }
       ],
       "requiredColumns": ["hypothesis", "affectedParties", "preventiveControl", "detectiveControl", "owner", "trigger", "decisionChange", "verification"]

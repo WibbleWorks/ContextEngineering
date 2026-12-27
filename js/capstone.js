@@ -11,6 +11,58 @@ export function renderCapstoneAssessment(container, capstone, api) {
   notice.textContent = 'Independent human review required · this tool never auto-passes a dossier';
   container.append(notice);
 
+  const scaleHeading = document.createElement('h3');
+  scaleHeading.textContent = 'Shared 0–4 scale';
+  const scale = document.createElement('dl');
+  for (const [score, meaning] of Object.entries(capstone.rubric.scale.labels)) {
+    const term = document.createElement('dt');
+    term.textContent = score;
+    const description = document.createElement('dd');
+    description.textContent = meaning;
+    scale.append(term, description);
+  }
+  container.append(scaleHeading, scale);
+
+  if (capstone.dataUseRule) {
+    const dataRule = document.createElement('p');
+    dataRule.className = 'metric warning';
+    dataRule.textContent = capstone.dataUseRule;
+    container.append(dataRule);
+  }
+
+  const artifactHeading = document.createElement('h3');
+  artifactHeading.textContent = 'Business and technical artifact routes';
+  container.append(artifactHeading);
+  for (const [route, label] of [['business', 'Business evidence'], ['technical', 'Technical evidence']]) {
+    const heading = document.createElement('h4');
+    heading.textContent = label;
+    const list = document.createElement('ul');
+    for (const artifact of capstone.artifactOptions[route]) {
+      const item = document.createElement('li');
+      item.textContent = artifact;
+      list.append(item);
+    }
+    container.append(heading, list);
+  }
+  const common = document.createElement('p');
+  common.textContent = capstone.artifactOptions.commonRequirement;
+  container.append(common);
+
+  const safetyHeading = document.createElement('h3');
+  safetyHeading.textContent = 'Case-specific safety and accountability minimums';
+  container.append(safetyHeading);
+  for (const [caseName, minimums] of Object.entries(capstone.caseSafetyMinimums)) {
+    const heading = document.createElement('h4');
+    heading.textContent = caseName;
+    const list = document.createElement('ul');
+    for (const minimum of minimums) {
+      const item = document.createElement('li');
+      item.textContent = minimum;
+      list.append(item);
+    }
+    container.append(heading, list);
+  }
+
   const form = document.createElement('form');
   form.setAttribute('aria-label', 'Capstone self-audit before independent review');
   const inputs = new Map();

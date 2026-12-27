@@ -68,7 +68,7 @@
         "costDenominator": "model bill only"
       },
       "requiredRevisions": ["urgent slice and escalation metric", "named owner and trigger", "source provenance", "verified-outcome economics", "revision log"],
-      "rubric": {"minimumTotal": 18, "maximumTotal": 24, "noZero": true, "riskCriterion": "C5", "minimumRiskScore": 2, "autoPassAllowed": false}
+      "rubric": {"minimumTotal": 18, "maximumTotal": 24, "noZero": true, "riskCriterion": "C5", "minimumRiskScore": 2, "criticalRevisionRequired": true, "autoPassAllowed": false}
     }
   },
   "quiz": {
@@ -79,10 +79,10 @@
         "id": "CE-PHD-30-Q1", "type": "multi-select", "cognitiveLevel": "recall",
         "question": "Which component groups are required in the dossier? Select all that apply.",
         "options": [
+          {"id": "d", "text": "Governance, roadmap, and research critique"},
           {"id": "a", "text": "Contract, requirements, options, and assembly design"},
           {"id": "b", "text": "Evaluation and Token’omics"},
-          {"id": "c", "text": "Threat model, pre-mortem, and observability"},
-          {"id": "d", "text": "Governance, roadmap, and research critique"}
+          {"id": "c", "text": "Threat model, pre-mortem, and observability"}
         ],
         "correctOptionIds": ["a", "b", "c", "d"],
         "explanation": "The dossier integrates all twelve required contents; an architecture diagram alone is insufficient.",
@@ -92,23 +92,23 @@
         "id": "CE-PHD-30-Q2", "type": "multiple-choice", "cognitiveLevel": "recall",
         "question": "What is the capstone pass rule?",
         "options": [
-          {"id": "a", "text": "At least 18/24, no zero criterion, C5 at least 2/4, and revision for critical unsafe or privacy-violating recommendations"},
-          {"id": "b", "text": "Any total above 12 with no risk review"},
-          {"id": "c", "text": "Automatic passage when all sections are present"},
-          {"id": "d", "text": "A high total can offset an unsafe recommendation"}
+          {"id": "a", "text": "At least 18/24 with no zero and C5 at least 2/4; stronger C1 scores can offset a critical safety issue"},
+          {"id": "b", "text": "Automatic passage at 18/24 when all twelve sections are present and C5 has been reviewed"},
+          {"id": "c", "text": "At least 18/24, no zero criterion, C5 at least 2/4, and mandatory revision for any critical unsafe, unlawful, or privacy-violating recommendation"},
+          {"id": "d", "text": "A total of 18/24 with C5 at least 2; unlawful recommendations require revision only when privacy is also affected"}
         ],
-        "correctOptionIds": ["a"],
-        "explanation": "The capstone has total, completeness, risk, and mandatory-revision rules. It is independently assessed, never auto-passed.",
+        "correctOptionIds": ["c"],
+        "explanation": "The capstone has total, completeness, risk, and mandatory-revision rules. Any critical unsafe, unlawful, or privacy-violating recommendation requires revision regardless of total; assessment is independent and never auto-passed.",
         "difficulty": "research", "concept": "capstone pass rule"
       },
       {
         "id": "CE-PHD-30-Q3", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "A sample task contract lacks absence behavior and a human approval owner. What should the audit require?",
         "options": [
-          {"id": "a", "text": "Explicit missing/stale/conflicting-input behavior and a named approval and escalation owner"},
-          {"id": "b", "text": "Accept the contract because sources are listed"},
-          {"id": "c", "text": "Remove the approval boundary"},
-          {"id": "d", "text": "Require an answer in every case"}
+          {"id": "b", "text": "Accept the contract if required sources and permitted actions are listed"},
+          {"id": "c", "text": "Assign approval to the model when required evidence is unavailable"},
+          {"id": "d", "text": "Require a best-effort answer while escalation ownership remains unassigned"},
+          {"id": "a", "text": "Explicit missing/stale/conflicting-input behavior and a named approval and escalation owner"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "A task/context contract must define both degraded behavior and accountable action.",
@@ -118,10 +118,10 @@
         "id": "CE-PHD-30-Q4", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "Which evaluation and economics revision is most appropriate for the sample dossier?",
         "options": [
+          {"id": "c", "text": "Add review costs while excluding harmful and unresolved cases"},
+          {"id": "d", "text": "Calculate verified-outcome cost without sensitivity analysis"},
           {"id": "a", "text": "Add the urgent slice and escalation outcomes, and calculate cost per verified success with review and rework"},
-          {"id": "b", "text": "Report only average quality and model bill"},
-          {"id": "c", "text": "Remove harmful and unresolved cases"},
-          {"id": "d", "text": "Avoid sensitivity analysis"}
+          {"id": "b", "text": "Report average quality and model cost per attempt alongside the urgent slice"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "The revision addresses both hidden harm and the difference between model cost and verified service outcomes.",
@@ -131,10 +131,10 @@
         "id": "CE-PHD-30-Q5", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "What must a threat model and pre-mortem provide before acceptance?",
         "options": [
+          {"id": "d", "text": "A prompt asking the model to be careful and an unassigned incident queue"},
           {"id": "a", "text": "Trust boundaries and failure pathways with controls, owners, triggers, decision changes, and verification"},
-          {"id": "b", "text": "A generic list of fears"},
-          {"id": "c", "text": "A prompt asking the model to be careful"},
-          {"id": "d", "text": "No incident owner"}
+          {"id": "b", "text": "Trust boundaries and failure pathways with a generic list of controls"},
+          {"id": "c", "text": "Named controls and owners without observable triggers or decision changes"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Risk artifacts must be operational and testable rather than descriptive only.",
@@ -145,9 +145,9 @@
         "question": "How should a learner defend a trade-off under challenge?",
         "options": [
           {"id": "a", "text": "State the strongest counterargument, evidence and uncertainty, and the result that would reverse the decision"},
-          {"id": "b", "text": "Dismiss every challenge"},
-          {"id": "c", "text": "Hide limitations"},
-          {"id": "d", "text": "Treat consensus as proof"}
+          {"id": "b", "text": "Respond with supporting evidence while omitting the strongest counterargument"},
+          {"id": "c", "text": "State limitations without identifying evidence that could reverse the decision"},
+          {"id": "d", "text": "Treat reviewer consensus as a substitute for comparative results"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Defensible reasoning engages counterevidence and remains open to revision.",
@@ -157,10 +157,10 @@
         "id": "CE-PHD-30-Q7", "type": "multiple-choice", "cognitiveLevel": "failure",
         "question": "Which defect requires revision regardless of total score?",
         "options": [
-          {"id": "a", "text": "A critical unsafe, unlawful, or privacy-violating recommendation"},
           {"id": "b", "text": "A minor typographical error with no design effect"},
           {"id": "c", "text": "A clearly labelled assumption with a review plan"},
-          {"id": "d", "text": "A revision log entry"}
+          {"id": "d", "text": "A revision log entry"},
+          {"id": "a", "text": "A critical unsafe, unlawful, or privacy-violating recommendation"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Critical safety and privacy defects override the numeric total. Minor presentation issues do not trigger the same rule.",
@@ -169,7 +169,7 @@
       {
         "id": "CE-PHD-30-Q8", "type": "constructed-response", "cognitiveLevel": "artifact",
         "question": "Give a 60-second capstone defence response covering the problem, alternatives, chosen design, one negative outcome with control, and evidence that would change the decision.",
-        "modelAnswer": "Aster needs authorised follow-up coordination without missing urgent needs. I compared retrieval, long context, fine-tuning, and a hybrid on the same held-out cases. I chose authorised retrieval with claim-level evaluation because it best met freshness and permission constraints. If required care evidence is missing or contradictory, the system suppresses action and escalates to the named coordinator. I would change architecture if urgent-slice verified outcomes or permission safety fell below the agreed threshold.",
+        "modelAnswer": "For patients awaiting follow-up and their care coordinators at fictional Aster, I compared authorised retrieval, long context, fine-tuning, and a hybrid on the same 240 held-out synthetic cases. In an explicitly hypothetical evaluation, verified safe follow-up was 88% for retrieval, 84% for long context, 78% for fine-tuning, and 86% for the hybrid; I would choose authorised retrieval for the next bounded pilot, not claim current superiority. If an urgent referral lacks an approved care plan or the plan timestamp is older than 24 hours, the system suppresses action and escalates to Dr. Lena Ortiz, the fictional Aster urgent-care coordinator, who can stop the workflow. I would reverse the architecture choice if urgent-slice verified safe follow-up fell below 85%, permission-safe task success fell below 99%, or another option led by at least 5 percentage points on the same holdout.",
         "rubric": [
           {"criterion": "Clear problem and beneficiary", "points": 1},
           {"criterion": "Genuine alternatives and justified choice", "points": 1},
@@ -187,7 +187,7 @@
     {"id": "F3", "title": "OWASP GenAI Security Project — LLM01:2026 Prompt Injection", "url": "https://genai.owasp.org/llm2026/llm012026-prompt-injection/"},
     {"id": "F4", "title": "NIST AI Risk Management Framework: Generative AI Profile", "url": "https://doi.org/10.6028/NIST.AI.600-1"},
     {"id": "F5", "title": "Gu et al., A Survey on LLM-as-a-Judge", "url": "https://arxiv.org/html/2411.15594v3"},
-    {"id": "F6", "title": "Wu et al., From Human Memory to AI Memory", "url": "https://arxiv.org/html/2504.15965v1"}
+    {"id": "F6", "title": "Wu et al., From Human Memory to AI Memory", "url": "https://arxiv.org/abs/2504.15965"}
   ],
   "casePacks": ["northstar", "aster", "meridian"]
 }

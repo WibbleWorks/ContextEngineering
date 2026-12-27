@@ -5,6 +5,7 @@
   "assessmentMode": "independent-human-review-required",
   "autoPassAllowed": false,
   "independenceRule": "Shared fictional case packs are allowed, but the learner must produce new context-system design and evaluation work. Reusing an entire prior submission or another learner’s analysis is prohibited.",
+  "dataUseRule": "Use fictional data only in course-submitted artifacts unless explicit authorisation and sanitisation are documented. An own-organisation case must provide equivalent protections and evidence.",
   "dossierRequirements": [
     {"id": "D1", "title": "Task/context contract", "description": "Intended user and beneficiary, decision and permitted action, human approval/accountability, success and abstention behavior, required/optional context, source owners, quality, permissions, and provenance."},
     {"id": "D2", "title": "Requirements and evidence plan", "description": "Business/technical constraints, stakeholders, assumptions, unknowns, evidence sources, and what evidence would change the decision."},
@@ -20,7 +21,7 @@
     {"id": "D12", "title": "Research/evidence critique", "description": "Source quality and currency, baseline comparability, validity threats, uncertainty, vendor versus independent claims, open questions, and generalisation limits."}
   ],
   "rubric": {
-    "scale": {"min": 0, "max": 4, "labels": {"0": "Missing or not assessable", "1": "Insufficient", "2": "Developing", "3": "Proficient", "4": "Exemplary"}},
+    "scale": {"min": 0, "max": 4, "labels": {"0": "Missing or not assessable", "1": "Insufficient with major gaps or unsupported claims", "2": "Developing/partially sound with important omissions", "3": "Proficient, complete, justified, and feasible", "4": "Exemplary, insightful, evidence-aware, and robust to challenge"}},
     "criteria": [
       {"id": "C1", "title": "Task, context, requirements, and evidence", "risk": false, "description": "Contract, beneficiary, requirements, stakeholders, human decision boundary, evidence plan, and decision-changing evidence."},
       {"id": "C2", "title": "Architecture and context-system design", "risk": false, "description": "At least three comparable options, justified choice, assembly, data, retrieval, memory/state, tools, permissions, and fallback design."},

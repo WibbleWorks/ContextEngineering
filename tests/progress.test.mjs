@@ -12,6 +12,7 @@ import {
   importProgress,
   recordQuizAttempt as recordQuizAttemptWithLesson,
   recordCapstoneResult,
+  recordProposalReview,
   loadProgressResult,
 } from '../js/progress.js';
 import { certificateEligible } from '../js/study-tools.js';
@@ -34,7 +35,27 @@ const capstoneCourse = {
 };
 const recordQuizAttempt = (progress, lessonId, attempt, lessonList = lessons) => recordQuizAttemptWithLesson(progress, lessonId, attempt, lessonList.find((lesson) => lesson.id === lessonId));
 const capstoneScores = Object.fromEntries(capstone.rubric.criteria.map((criterion) => [criterion.id, 4]));
-const capstoneBaseProgress = () => recordQuizAttempt(createProgress(), 'CE-PHD-29', { passed: true, score: 100, earned: 1, possible: 1, completedAt: '2026-12-27T00:00:00Z' }, capstoneCourse.levels[0].lessons);
+const nanoProjects = JSON.parse(readFileSync(resolve(root, 'nano-projects.json'), 'utf8'));
+const phdNanoSpec = nanoProjects.find((spec) => spec.id === 'PhD');
+const validNanoEvidence = (spec) => ({
+  completedAt: '2026-12-27T00:00:00Z',
+  artifacts: Object.fromEntries(spec.requiredArtifactFields.map((field) => [field.id, `Fixture ${field.label} (test data)`])),
+  confirmations: Object.fromEntries(spec.checklist.map((item) => [item.id, true])),
+});
+const validProposal = () => ({
+  status: 'approved',
+  proposalArtifact: 'Fixture proposal (test data)',
+  panelFeedback: 'Fixture panel feedback (test data)',
+  revisionLog: 'Fixture revision log (test data)',
+  reviewedAt: '2026-12-27T00:00:00Z',
+  reviewer: { name: 'Fixture Reviewer (test data)', role: 'Not independent human review' },
+  localAttestation: true,
+  attestationStatus: 'unverified-local',
+});
+const capstoneBaseProgress = () => recordProposalReview(
+  recordQuizAttempt(createProgress(), 'CE-PHD-29', { passed: true, score: 100, earned: 1, possible: 1, completedAt: '2026-12-27T00:00:00Z' }, capstoneCourse.levels[0].lessons),
+  validProposal(),
+);
 
 test('progress uses the unique storage key and all-lesson denominator', () => {
   const progress = createProgress();
@@ -101,14 +122,17 @@ test('nano-project milestone is validated, completed once, and preserved on impo
   ];
   let progress = recordQuizAttempt(createProgress(), 'CE-PHD-28', { passed: true, score: 100, earned: 1, possible: 1, completedAt: '2026-12-27T00:00:00Z' }, phdLessons);
   assert.equal(canAccessLesson('CE-PHD-29', phdLessons, progress.completedLessons), false);
-  progress = completeMilestone(progress, 'PHD-NANO');
-  progress = completeMilestone(progress, 'PHD-NANO');
+  assert.throws(() => completeMilestone(progress, 'PHD-NANO'), /artifact|evidence/i);
+  const evidence = validNanoEvidence(phdNanoSpec);
+  progress = completeMilestone(progress, 'PHD-NANO', evidence, phdNanoSpec);
+  progress = completeMilestone(progress, 'PHD-NANO', evidence, phdNanoSpec);
   assert.deepEqual(progress.completedLessons, ['CE-PHD-28', 'PHD-NANO']);
   assert.equal(canAccessLesson('CE-101-02', lessons, progress.completedLessons), false);
   assert.equal(canAccessLesson('CE-PHD-29', phdLessons, progress.completedLessons), true);
-  const restored = importProgress(exportProgress(progress, phdLessons), phdLessons);
+  const restored = importProgress(exportProgress(progress, phdLessons, undefined, null, [phdNanoSpec]), phdLessons, null, [phdNanoSpec]);
   assert.deepEqual(restored.completedLessons, ['CE-PHD-28', 'PHD-NANO']);
   assert.ok(restored.milestoneEvidence);
+  assert.deepEqual(restored.nanoProjects.PhD, evidence);
   assert.throws(() => completeMilestone(createProgress(), 'OTHER-MILESTONE'), /milestone/i);
 });
 
@@ -157,7 +181,7 @@ test('import rejects fabricated completions without passing evidence', () => {
 });
 
 test('ordinary quiz passage never completes the independent capstone or unlocks its certificate', () => {
-  const progress = recordQuizAttempt(createProgress(), 'CE-PHD-30', { passed: true, score: 100, completedAt: '2026-12-27T00:00:00Z' }, capstoneCourse.levels[0].lessons);
+  const progress = recordQuizAttempt(capstoneBaseProgress(), 'CE-PHD-30', { passed: true, score: 100, completedAt: '2026-12-27T00:00:00Z' }, capstoneCourse.levels[0].lessons);
   assert.equal(progress.completedLessons.includes('CE-PHD-30'), false);
   assert.equal(progress.quizAttempts['CE-PHD-30'].length, 1);
   assert.equal(certificateEligible(progress, capstoneCourse), false);
@@ -217,18 +241,21 @@ test('partial-course imports cannot ignore an absent prerequisite', () => {
   const reviewed = recordCapstoneResult(capstoneBaseProgress(), capstone, capstoneScores, { reviewer: 'Dr Review', reviewedAt: '2026-12-27T00:00:00Z', independentAttestation: true });
   const wrapper = {
     format: 'context-engineering-progress', version: 1, courseId: 'context-engineering', exportedAt: '2026-12-27T00:00:00Z',
-    progress: { ...createProgress(), completedLessons: ['CE-PHD-30'], capstoneResult: reviewed.capstoneResult },
+    progress: { ...createProgress(), completedLessons: ['CE-PHD-30'], proposalReview: reviewed.proposalReview, capstoneResult: reviewed.capstoneResult },
   };
   const partialLessons = [capstoneCourse.levels[0].lessons[1]];
   assert.throws(() => importProgress(JSON.stringify(wrapper), partialLessons, capstone), /prerequisite/i);
 });
 
 test('milestone evidence cannot bypass Lesson 28 in partial courses', () => {
-  const milestoneOnly = completeMilestone(createProgress(), 'PHD-NANO');
-  assert.throws(() => exportProgress(milestoneOnly, []), /CE-PHD-28|prerequisite/i);
-  const partialCourse = { course: { title: 'Context Engineering' }, levels: [{ id: '101', lessons: [{ id: 'CE-101-01', number: 1, prerequisites: [] }] }] };
+  const phdLessons = [{ id: 'CE-PHD-28', number: 28, prerequisites: [], quiz: { passingScore: 80 } }];
   const attempt = { passed: true, score: 100, earned: 1, possible: 1, completedAt: '2026-12-27T00:00:00Z' };
-  const progress = { ...milestoneOnly, completedLessons: ['CE-101-01', 'PHD-NANO'], quizAttempts: { 'CE-101-01': [attempt] }, completionEvidence: { 'CE-101-01': attempt } };
+  let milestoneOnly = recordQuizAttempt(createProgress(), 'CE-PHD-28', attempt, phdLessons);
+  milestoneOnly = completeMilestone(milestoneOnly, 'PHD-NANO', validNanoEvidence(phdNanoSpec), phdNanoSpec);
+  const missingAnchor = { ...milestoneOnly, completedLessons: ['PHD-NANO'], quizAttempts: {}, completionEvidence: {}, currentLessonId: null, lastVisited: null };
+  assert.throws(() => exportProgress(missingAnchor, [], undefined, null, [phdNanoSpec]), /CE-PHD-28|prerequisite/i);
+  const partialCourse = { course: { title: 'Context Engineering' }, nanoProjects: [phdNanoSpec], levels: [{ id: '101', lessons: [{ id: 'CE-101-01', number: 1, prerequisites: [], casePacks: ['northstar'] }] }] };
+  const progress = { ...milestoneOnly, completedLessons: ['CE-101-01', 'PHD-NANO'], quizAttempts: { 'CE-101-01': [attempt] }, completionEvidence: { 'CE-101-01': attempt }, currentLessonId: null };
   assert.equal(certificateEligible(progress, partialCourse), false);
 });
 

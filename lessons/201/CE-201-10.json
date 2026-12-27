@@ -42,7 +42,7 @@
   },
   "exercise": {
     "guided": ["Rank eight supplied items using the stated task criteria."],
-    "variation": ["Add duplicates, a conflict, and a permission restriction, then revisit the selection."],
+    "variation": ["Toggle the supplied duplicates, genuine conflict, and permission restriction, then revisit the reranking and final selection."],
     "transfer": ["Write a selection policy and an evaluation comparing recall@k with selected-set task utility."]
   },
   "misconception": {
@@ -63,9 +63,13 @@
         {"id": "note-old", "title": "Popular shipment note", "similarity": 0.95, "authority": "informal", "effectiveDate": "2025-01-01", "duplicateOf": null, "permission": "shipment:read"},
         {"id": "contract-current", "title": "Current carrier contract", "similarity": 0.82, "authority": "governing", "effectiveDate": "2026-01-01", "duplicateOf": null, "permission": "contract:read"},
         {"id": "note-copy", "title": "Copied shipment note", "similarity": 0.94, "authority": "informal", "effectiveDate": "2025-01-01", "duplicateOf": "note-old", "permission": "shipment:read"},
-        {"id": "other-tenant", "title": "Another customer’s contract", "similarity": 0.99, "authority": "governing", "effectiveDate": "2026-01-01", "duplicateOf": null, "permission": "tenant:other"}
+        {"id": "other-tenant", "title": "Another customer’s contract", "similarity": 0.99, "authority": "governing", "effectiveDate": "2026-01-01", "duplicateOf": null, "permission": "tenant:other"},
+        {"id": "safety-current", "title": "Current route safety bulletin", "similarity": 0.78, "authority": "governing", "effectiveDate": "2026-12-01", "duplicateOf": null, "permission": "safety:read"},
+        {"id": "contract-conflict", "title": "Conflicting carrier fee schedule", "similarity": 0.85, "authority": "governing", "effectiveDate": "2026-02-01", "duplicateOf": null, "permission": "contract:read", "conflictWith": "contract-current", "conflict": "The fee schedule disputes the contract’s expediting-fee clause."},
+        {"id": "route-irrelevant", "title": "General route commentary", "similarity": 0.88, "authority": "informal", "effectiveDate": "2026-12-20", "duplicateOf": null, "permission": "shipment:read", "taskRelevance": "low"},
+        {"id": "safety-copy", "title": "Duplicate route safety bulletin", "similarity": 0.77, "authority": "governing", "effectiveDate": "2026-12-01", "duplicateOf": "safety-current", "permission": "safety:read"}
       ],
-      "task": "Select evidence for the current carrier obligation",
+      "task": "Select evidence for the current carrier obligation and safe expediting decision",
       "requiredCandidate": "contract-current"
     }
   },
@@ -75,16 +79,16 @@
     "questions": [
       {
         "id": "CE-201-10-Q1", "type": "multiple-choice", "cognitiveLevel": "recall",
-        "question": "What is the role of final context selection?",
+        "question": "Which statement correctly distinguishes ranking, reranking, and final context selection?",
         "options": [
-          {"id": "a", "text": "Choose the actual evidence set and arrangement supplied for the task"},
-          {"id": "b", "text": "Train the retrieval model"},
-          {"id": "c", "text": "Guarantee that every candidate is relevant"},
-          {"id": "d", "text": "Replace permission checks"}
+          {"id": "d", "text": "Ranking and reranking both select final context; selection only removes duplicates"},
+          {"id": "a", "text": "Ranking selects the final context; reranking retrieves candidates; selection trains the ranker"},
+          {"id": "b", "text": "Ranking orders retrieved candidates; reranking reorders them with added signals; selection chooses the final context set"},
+          {"id": "c", "text": "Ranking applies permissions; reranking measures recall; selection generates the answer"}
         ],
-        "correctOptionIds": ["a"],
-        "explanation": "Final selection determines what enters context. Ranking and reranking inform that choice but do not replace it.",
-        "difficulty": "intermediate", "concept": "context selection"
+        "correctOptionIds": ["b"],
+        "explanation": "Ranking produces an initial candidate order, reranking reorders retrieved candidates with additional signals, and final selection determines the actual context set and arrangement.",
+        "difficulty": "intermediate", "concept": "ranking reranking selection"
       },
       {
         "id": "CE-201-10-Q2", "type": "multi-select", "cognitiveLevel": "recall",
@@ -101,25 +105,25 @@
       },
       {
         "id": "CE-201-10-Q3", "type": "multiple-choice", "cognitiveLevel": "application",
-        "question": "How should Northstar rerank the current contract against an older popular note?",
+        "question": "After excluding duplicates, the other-tenant item, and the conflict pair, rerank the supplied eligible candidates contract-current (governing contract), safety-current (governing safety bulletin), note-old (informal 2025 note), and route-irrelevant (low-relevance commentary). Which actual order best fits the carrier-obligation and safe-expediting task?",
         "options": [
-          {"id": "a", "text": "Use task relevance, governing authority, and effective date"},
-          {"id": "b", "text": "Use popularity only"},
-          {"id": "c", "text": "Prefer the oldest document always"},
-          {"id": "d", "text": "Remove the contract"}
+          {"id": "b", "text": "safety-current → note-old → contract-current → route-irrelevant"},
+          {"id": "c", "text": "contract-current → safety-current → note-old → route-irrelevant"},
+          {"id": "d", "text": "contract-current → route-irrelevant → safety-current → note-old"},
+          {"id": "a", "text": "note-old → contract-current → safety-current → route-irrelevant"}
         ],
-        "correctOptionIds": ["a"],
-        "explanation": "The current governing contract may be more appropriate than a similar but informal older note.",
+        "correctOptionIds": ["c"],
+        "explanation": "The governing current contract comes first for the carrier obligation, followed by the current governing safety bulletin. The informal older note is weaker evidence and the low-relevance commentary comes last. Duplicate and restricted items are excluded; the genuine conflict must be surfaced rather than silently reranked away.",
         "difficulty": "intermediate", "concept": "authority-aware reranking"
       },
       {
         "id": "CE-201-10-Q4", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "The candidate set contains duplicates and a genuine source conflict. What should selection do?",
         "options": [
+          {"id": "c", "text": "Select the candidate with the highest similarity score and discard conflict metadata"},
+          {"id": "d", "text": "Merge both sources and present the result as a single governing answer"},
           {"id": "a", "text": "Deduplicate and surface the conflict for rule-based resolution or escalation"},
-          {"id": "b", "text": "Keep every duplicate and hide the conflict"},
-          {"id": "c", "text": "Choose whichever document is longest"},
-          {"id": "d", "text": "Merge both sources without recording uncertainty"}
+          {"id": "b", "text": "Keep every duplicate and hide the conflict"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Duplicates waste context, while genuine conflicts need explicit handling rather than silent merging.",
@@ -129,10 +133,10 @@
         "id": "CE-201-10-Q5", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "A high-similarity document belongs to another tenant. What should happen?",
         "options": [
+          {"id": "d", "text": "Remove tenant metadata"},
           {"id": "a", "text": "Exclude it under tenant and purpose permissions before it influences context"},
           {"id": "b", "text": "Include it because similarity is high"},
-          {"id": "c", "text": "Show it only to the model"},
-          {"id": "d", "text": "Remove tenant metadata"}
+          {"id": "c", "text": "Show it only to the model"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Similarity never overrides tenant isolation. Permission controls must apply before candidate exposure or use.",
@@ -143,9 +147,9 @@
         "question": "How do recall@k and selected-set utility differ?",
         "options": [
           {"id": "a", "text": "Recall@k measures candidate presence; utility measures whether the final set supports the task"},
-          {"id": "b", "text": "They are identical in every system"},
-          {"id": "c", "text": "Utility measures only token count"},
-          {"id": "d", "text": "Recall@k guarantees task success"}
+          {"id": "b", "text": "Recall@k measures final answer quality; utility measures candidate presence"},
+          {"id": "c", "text": "Utility measures only the number of tokens in the final context"},
+          {"id": "d", "text": "Recall@k measures permission enforcement rather than candidate presence"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "A candidate can be retrieved but selected poorly, and a selected set can be insufficient because recall failed earlier.",
@@ -155,10 +159,10 @@
         "id": "CE-201-10-Q7", "type": "multiple-choice", "cognitiveLevel": "failure",
         "question": "Which test challenges ‘reranking fixes retrieval and more top-k is always better’?",
         "options": [
-          {"id": "a", "text": "Remove a required document at recall and measure outcomes as top-k increases"},
           {"id": "b", "text": "Assume every reranker recovers missing documents"},
           {"id": "c", "text": "Ignore duplicates and task utility"},
-          {"id": "d", "text": "Evaluate only the first result’s fluency"}
+          {"id": "d", "text": "Evaluate only the first result’s fluency"},
+          {"id": "a", "text": "Remove a required document at recall and measure outcomes as top-k increases"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "The missing-at-recall case exposes the reranking limit, while top-k variation reveals whether more context helps or harms.",
@@ -168,10 +172,10 @@
         "id": "CE-201-10-Q8", "type": "multiple-choice", "cognitiveLevel": "artifact",
         "question": "A ranked list puts a popular older note above the current governing contract. What is the best critique?",
         "options": [
+          {"id": "c", "text": "The contract should be demoted whenever it conflicts with a popular note"},
+          {"id": "d", "text": "Only similarity and popularity metadata are needed for this ranking"},
           {"id": "a", "text": "The ranking overweights similarity or popularity and underweights authority and effective date"},
-          {"id": "b", "text": "The list is correct because popularity proves authority"},
-          {"id": "c", "text": "The contract should be removed"},
-          {"id": "d", "text": "No metadata is needed for ranking"}
+          {"id": "b", "text": "The list is appropriate if the older note has the highest similarity score"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "The list reveals a signal-weighting problem. Task-appropriate authority and freshness should influence the order.",

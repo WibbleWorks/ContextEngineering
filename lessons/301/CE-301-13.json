@@ -78,10 +78,10 @@
         "id": "CE-301-13-Q1", "type": "multi-select", "cognitiveLevel": "recall",
         "question": "Which stages can belong to a context assembly pipeline? Select all that apply.",
         "options": [
-          {"id": "a", "text": "Identity and permission checks"},
           {"id": "b", "text": "Authorised retrieval and evidence assembly"},
-          {"id": "c", "text": "Completeness validation and drafting"},
-          {"id": "d", "text": "Retrieval before identity whenever it is faster"}
+          {"id": "d", "text": "Retrieve before authorisation for latency, then filter evidence afterward"},
+          {"id": "a", "text": "Identity and permission checks"},
+          {"id": "c", "text": "Completeness validation and drafting"}
         ],
         "correctOptionIds": ["a", "b", "c"],
         "explanation": "Assembly includes authorisation, authorised evidence handling, validation, and generation. Speed does not justify exposure before authorisation.",
@@ -91,10 +91,10 @@
         "id": "CE-301-13-Q2", "type": "multiple-choice", "cognitiveLevel": "recall",
         "question": "What should every conditional fallback define?",
         "options": [
+          {"id": "b", "text": "Retry limit and owner define the timeout fallback"},
+          {"id": "c", "text": "A branch can reuse the parent pipeline fallback without its own completeness rule"},
           {"id": "a", "text": "Trigger, owner, action, completeness status, and limits"},
-          {"id": "b", "text": "Only a longer prompt"},
-          {"id": "c", "text": "Unlimited retries"},
-          {"id": "d", "text": "A way to hide partial results"}
+          {"id": "d", "text": "Draft fluency can signal fallback completeness when no status field exists"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "A fallback is an operational contract with a trigger, accountable owner, explicit outcome, and resource limits.",
@@ -118,9 +118,9 @@
         "question": "A required policy source times out in a safety-sensitive workflow. What is the best branch?",
         "options": [
           {"id": "a", "text": "Apply the contract’s bounded retry, then suppress drafting and escalate if evidence remains incomplete"},
-          {"id": "b", "text": "Retry forever"},
-          {"id": "c", "text": "Present a partial answer as complete"},
-          {"id": "d", "text": "Hide the timeout"}
+          {"id": "b", "text": "Continue with a labelled partial draft when the source remains unavailable after retry"},
+          {"id": "c", "text": "Let the drafting stage judge evidence sufficiency after the timeout branch"},
+          {"id": "d", "text": "Use cached policy evidence for the draft while the owner retries retrieval after a timeout without checking its version"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Bounded retries and explicit incomplete behavior prevent amplification and false completeness.",
@@ -130,10 +130,10 @@
         "id": "CE-301-13-Q5", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "Which trace fields best support orchestration diagnosis?",
         "options": [
-          {"id": "a", "text": "Stage, source version, branch ID, timestamp, fallback status, and completeness decision"},
-          {"id": "b", "text": "Only the final answer text"},
-          {"id": "c", "text": "A random identifier with no stage data"},
-          {"id": "d", "text": "Sensitive full documents in every log"}
+          {"id": "b", "text": "Record final draft text and aggregate pipeline latency"},
+          {"id": "c", "text": "Reuse a trace identifier across retries instead of recording attempt-specific stage and fallback data"},
+          {"id": "d", "text": "Record request ID and final completeness for the orchestration trace"},
+          {"id": "a", "text": "Stage, source version, branch ID, timestamp, fallback status, and completeness decision"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Useful traces reconstruct decisions and branches while avoiding unnecessary sensitive-content logging.",
@@ -143,10 +143,10 @@
         "id": "CE-301-13-Q6", "type": "multiple-choice", "cognitiveLevel": "analysis",
         "question": "How should linear and conditional orchestration be compared?",
         "options": [
+          {"id": "b", "text": "Compare orchestration by agent count and stage latency"},
           {"id": "a", "text": "By dependencies, failure behavior, cost, and completeness on the same scenarios"},
-          {"id": "b", "text": "By assuming linear is always safest"},
-          {"id": "c", "text": "By assuming more agents always perform better"},
-          {"id": "d", "text": "By counting components only"}
+          {"id": "c", "text": "Compare orchestration by implementation effort and fallback ownership"},
+          {"id": "d", "text": "Compare orchestration by parallel retrieval latency alone"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "The appropriate topology depends on empirical dependencies and failure behavior, not a universal preference.",
@@ -156,10 +156,10 @@
         "id": "CE-301-13-Q7", "type": "multiple-choice", "cognitiveLevel": "failure",
         "question": "Which practice challenges the ‘more agents is better’ assumption?",
         "options": [
+          {"id": "b", "text": "Add an agent at a handoff assuming the existing owner covers the new branch"},
           {"id": "a", "text": "Trace requests and failures through every handoff and measure completeness, cost, and loops"},
-          {"id": "b", "text": "Add agents without defining ownership"},
-          {"id": "c", "text": "Ignore retry amplification"},
-          {"id": "d", "text": "Evaluate component count only"}
+          {"id": "c", "text": "Measure agent count and draft quality while omitting retry loops from evaluation"},
+          {"id": "d", "text": "Use a linear pipeline as the baseline and omit handoff traces when its stages have no conditional branch"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Additional agents introduce handoffs and failure modes. Evidence must show improvement rather than assuming it.",
@@ -169,10 +169,10 @@
         "id": "CE-301-13-Q8", "type": "multiple-choice", "cognitiveLevel": "artifact",
         "question": "A pipeline diagram places sensitive retrieval before tenant authorisation and has no timeout owner. What is the best revision?",
         "options": [
-          {"id": "a", "text": "Move authorisation first and assign timeout, fallback, and escalation ownership"},
-          {"id": "b", "text": "Keep the order for speed"},
-          {"id": "c", "text": "Remove the timeout branch"},
-          {"id": "d", "text": "Log every customer document"}
+          {"id": "b", "text": "Keep retrieval first and rely on downstream permission filtering"},
+          {"id": "c", "text": "Move the timeout branch into drafting under one fallback owner"},
+          {"id": "d", "text": "Add document titles to the trace for post-retrieval review"},
+          {"id": "a", "text": "Move authorisation first and assign timeout, fallback, and escalation ownership"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "The diagram has both an exposure risk and an unowned failure path. Stage order and ownership must be repaired.",
@@ -182,7 +182,7 @@
   },
   "sources": [
     {"id": "F5", "title": "Gu et al., A Survey on LLM-as-a-Judge", "url": "https://arxiv.org/html/2411.15594v3"},
-    {"id": "F6", "title": "Wu et al., From Human Memory to AI Memory", "url": "https://arxiv.org/html/2504.15965v1"}
+    {"id": "F6", "title": "Wu et al., From Human Memory to AI Memory", "url": "https://arxiv.org/abs/2504.15965"}
   ],
   "casePacks": ["northstar", "aster", "meridian"]
 }

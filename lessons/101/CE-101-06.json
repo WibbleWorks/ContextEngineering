@@ -78,13 +78,13 @@
         "id": "CE-101-06-Q1", "type": "multi-select", "cognitiveLevel": "recall",
         "question": "Which are context failure categories in this lesson? Select all that apply.",
         "options": [
-          {"id": "a", "text": "Omission and staleness"},
           {"id": "b", "text": "Conflict and unauthorised access"},
-          {"id": "c", "text": "Injection and excess context"},
-          {"id": "d", "text": "Only random model behavior with no input cause"}
+          {"id": "d", "text": "A retrieval timeout threshold for context assembly"},
+          {"id": "a", "text": "Omission and staleness"},
+          {"id": "c", "text": "Injection and excess context"}
         ],
         "correctOptionIds": ["a", "b", "c"],
-        "explanation": "The lesson names specific, inspectable context failures. ‘Random hallucination’ is not an adequate root-cause category.",
+        "explanation": "The lesson names specific, inspectable context failures. A retrieval timeout threshold is a technical setting, not a context failure category.",
         "difficulty": "foundation", "concept": "failure categories"
       },
       {
@@ -105,9 +105,9 @@
         "question": "Meridian’s draft claims approval is complete but the approval matrix was not retrieved. How is this classified?",
         "options": [
           {"id": "a", "text": "Context omission"},
-          {"id": "b", "text": "Excess context"},
-          {"id": "c", "text": "A font-rendering fault"},
-          {"id": "d", "text": "A proven approval"}
+          {"id": "c", "text": "Context conflict between approval sources"},
+          {"id": "d", "text": "Excess context that buries the approval evidence"},
+          {"id": "b", "text": "Context staleness from an expired approval source"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Required evidence is absent, so the claim is unsupported. The defect begins as a context omission.",
@@ -117,10 +117,10 @@
         "id": "CE-101-06-Q4", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "Where is the best control point for Meridian’s missing approval matrix?",
         "options": [
-          {"id": "a", "text": "A required-evidence check before drafting"},
-          {"id": "b", "text": "A longer prompt after the unsupported draft"},
-          {"id": "c", "text": "A different answer colour"},
-          {"id": "d", "text": "No control; the reviewer must always guess"}
+          {"id": "b", "text": "Add a post-draft evidence review"},
+          {"id": "c", "text": "Optimise retrieval for lower latency and cost before checking completeness"},
+          {"id": "d", "text": "Use retraining on approval examples while leaving retrieval unchanged"},
+          {"id": "a", "text": "A required-evidence check before drafting"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "A pre-draft completeness check interrupts the chain before an unsupported claim reaches the reviewer.",
@@ -130,10 +130,10 @@
         "id": "CE-101-06-Q5", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "Aster’s required care-plan source is omitted. What is the safest response?",
         "options": [
+          {"id": "b", "text": "Use a labelled older care-plan source"},
           {"id": "a", "text": "Flag the gap and escalate rather than infer the plan"},
-          {"id": "b", "text": "Generate a plausible plan"},
-          {"id": "c", "text": "Hide the omission"},
-          {"id": "d", "text": "Expose all patient records to find a substitute"}
+          {"id": "c", "text": "Continue with the draft while noting the omission only in an internal log"},
+          {"id": "d", "text": "Expand retrieval beyond purpose to find a substitute care-plan source"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Missing required care context should trigger explicit gap handling and authorised escalation, not fabrication or over-collection.",
@@ -143,10 +143,10 @@
         "id": "CE-101-06-Q6", "type": "multiple-choice", "cognitiveLevel": "analysis",
         "question": "Why is retraining alone insufficient for Meridian’s deterministic retrieval omission?",
         "options": [
+          {"id": "b", "text": "Retraining on approval examples is sufficient when aggregate retrieval metrics look healthy"},
           {"id": "a", "text": "It does not guarantee required-source retrieval or interrupt the unsupported claim"},
-          {"id": "b", "text": "Retraining always removes every document"},
-          {"id": "c", "text": "The approval matrix is a model weight"},
-          {"id": "d", "text": "Retrieval cannot be tested"}
+          {"id": "c", "text": "The omission reflects limited model capacity rather than a retrieval defect"},
+          {"id": "d", "text": "A reproducible failure trace would measure latency but not whether retrieval returned the required source"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "The failure has a specific context mechanism. Source validation and assembly controls address it directly; retraining is not a guarantee.",
@@ -156,10 +156,10 @@
         "id": "CE-101-06-Q7", "type": "multiple-choice", "cognitiveLevel": "failure",
         "question": "Which practice rejects the ‘random hallucination’ explanation?",
         "options": [
-          {"id": "a", "text": "Reproducing the failure with a trace and identifying the missing input"},
-          {"id": "b", "text": "Blaming the model without inspecting evidence"},
-          {"id": "c", "text": "Ignoring the source version"},
-          {"id": "d", "text": "Assuming every error is unpreventable"}
+          {"id": "b", "text": "Reviewing the model’s confidence score without inspecting the source trace"},
+          {"id": "c", "text": "Comparing aggregate error rates without reproducing the source failure"},
+          {"id": "d", "text": "Attributing the failure to model randomness before reviewing the retrieval trace"},
+          {"id": "a", "text": "Reproducing the failure with a trace and identifying the missing input"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "A trace can reveal deterministic context defects and assign effective controls instead of treating every failure as random.",
@@ -170,9 +170,9 @@
         "question": "A failure register lists incidents but no stage, signal, control, or owner. What is the best critique?",
         "options": [
           {"id": "a", "text": "Add those fields so each failure can be located, interrupted, and assigned"},
-          {"id": "b", "text": "The register is complete because incident titles are present"},
-          {"id": "c", "text": "Delete the affected-party field"},
-          {"id": "d", "text": "Replace controls with a longer prompt"}
+          {"id": "c", "text": "Record a control for each incident without an observable signal or owner"},
+          {"id": "d", "text": "Assign an owner but defer defining the failure stage and control"},
+          {"id": "b", "text": "Add a narrative failure summary while leaving stage and owner unspecified"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "An actionable register connects mechanism, observable signal, control, and ownership rather than merely recording that something went wrong.",

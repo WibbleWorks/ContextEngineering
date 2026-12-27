@@ -28,7 +28,7 @@ test('attempt and trace calculations reconcile input, output, cache, and tools',
   const result = calculateTrace([template, template, template], [{ tokens: 4000 }, { tokens: 4000 }]);
   assert.equal(result.inputTokens, 44000);
   assert.equal(result.outputTokens, 3000);
-  assert.equal(result.toolCalls, 8);
+  assert.equal(result.toolCalls, 6);
   assert.equal(result.attempts.length, 3);
 });
 
@@ -83,8 +83,52 @@ test('sensitivity analysis evaluates every scenario with the same cost model', (
   const results = sensitivityAnalysis(baseline, [
     { id: 'price-drop', modelCost: 60 },
     { id: 'acceptance-drop', verifiedSuccesses: 60, reviewCost: 45, reworkCost: 35 },
+    { id: 'tool-and-failure-heavy', toolCost: 50, failureCost: 5 },
   ]);
-  assert.equal(results.length, 2);
+  assert.equal(results.length, 3);
   assert.equal(results[0].costPerVerifiedSuccess, 1.5);
   assert.ok(Math.abs(results[1].costPerVerifiedSuccess - (190 / 60)) < 0.0001);
+  assert.equal(results[2].totalCost, 215);
+  assert.equal(results[2].toolCost, 50);
+  assert.equal(results[2].failureCost, 5);
+  assert.ok(Math.abs(results[2].costPerVerifiedSuccess - (215 / 80)) < 0.0001);
+});
+
+test('tool and failure costs load every unit-economic denominator', () => {
+  const baseline = {
+    attempts: 100,
+    modelCost: 100,
+    reviewCost: 30,
+    reworkCost: 20,
+    oversightCost: 10,
+    verifiedSuccesses: 80,
+    harmfulCases: 2,
+    unresolvedCases: 18,
+  };
+  const toolOnly = calculateUnitEconomics({ ...baseline, toolCost: 50 });
+  assert.equal(toolOnly.totalCost, 210);
+  assert.equal(toolOnly.fullyLoadedCostPerAttempt, 2.1);
+  assert.equal(toolOnly.costPerVerifiedSuccess, 2.625);
+  assert.equal(toolOnly.toolCost, 50);
+  assert.equal(toolOnly.failureCost, 0);
+
+  const toolAndFailure = calculateUnitEconomics({ ...baseline, toolCost: 50, failureCost: 5 });
+  assert.equal(toolAndFailure.totalCost, 215);
+  assert.equal(toolAndFailure.fullyLoadedCostPerAttempt, 2.15);
+  assert.equal(toolAndFailure.costPerVerifiedSuccess, 2.6875);
+  assert.equal(toolAndFailure.failureCost, 5);
+  assert.throws(() => calculateUnitEconomics({ ...baseline, toolCost: -1 }), /toolCost.*non-negative/i);
+});
+
+test('outcome reporting derives rather than drops unclassified attempts', () => {
+  const result = calculateUnitEconomics({
+    attempts: 100,
+    modelCost: 100,
+    verifiedSuccesses: 70,
+    harmfulCases: 5,
+    unresolvedCases: 10,
+  });
+  assert.equal(result.attempts, 100);
+  assert.equal(result.unclassifiedCases, 15);
+  assert.equal(result.verifiedSuccesses + result.harmfulCases + result.unresolvedCases + result.unclassifiedCases, result.attempts);
 });

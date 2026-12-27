@@ -8,6 +8,9 @@ import {
   exportProgress,
   importProgress,
   loadProgressResult,
+  recordCaseSelection as recordLocalCaseSelection,
+  recordNanoProject as recordNanoProjectEvidence,
+  recordProposalReview as recordLocalProposalReview,
   recordQuizAttempt,
   recordCapstoneResult as recordIndependentCapstone,
   saveProgress,
@@ -18,8 +21,9 @@ import { certificateEligible, createCertificateModel, renderCertificate, reviewS
 const course = globalThis.CONTEXT_COURSE;
 if (!course) throw new Error('Course data failed to load.');
 const lessons = flattenLessons(course);
+const authoritativeQuestionIds = new Set(lessons.flatMap((lesson) => (lesson.quiz?.questions ?? []).map((question) => question.id)));
 const extensions = { quiz: null, lab: null, capstone: null };
-const loadedProgress = loadProgressResult(localStorage, lessons, course.capstone);
+const loadedProgress = loadProgressResult(localStorage, lessons, course.capstone, course.nanoProjects);
 let progress = loadedProgress.progress;
 let progressReadOnly = Boolean(loadedProgress.error);
 let currentLessonId = null;
@@ -27,6 +31,8 @@ let currentLessonId = null;
 const byId = (id) => document.getElementById(id);
 const elements = {
   main: byId('main-content'),
+  header: document.querySelector('.site-header'),
+  sidebar: byId('course-sidebar'),
   nav: byId('lesson-nav'),
   search: byId('lesson-search'),
   status: byId('status-message'),
@@ -63,6 +69,12 @@ const elements = {
   export: byId('export-button'),
 };
 
+const CASE_LABELS = Object.freeze({
+  northstar: 'Northstar Logistics',
+  aster: 'Aster Health',
+  meridian: 'Meridian Financial',
+});
+
 function setStatus(message, isError = false) {
   elements.status.textContent = message;
   elements.status.classList.toggle('error', isError);
@@ -96,7 +108,7 @@ function persist() {
 }
 
 function canAccess(id) {
-  return canAccessLesson(id, lessons, progress.completedLessons);
+  return canAccessLesson(id, lessons, progress);
 }
 
 function makeElement(tag, className, text) {
@@ -147,6 +159,20 @@ function renderExercise(lesson) {
     card.append(list);
     elements.exercise.append(card);
   }
+  const selected = progress.selectedCase;
+  if (!selected) return;
+  const guidance = makeElement('div', 'exercise-card selected-case-guidance');
+  guidance.id = 'selected-case-guidance';
+  guidance.append(makeElement('h3', '', 'Selected-case transfer guidance'));
+  guidance.append(makeElement('p', '', `${selected.label}${selected.source === 'own-organisation' ? ' · authorised/sanitised and equivalent protections are unverified local attestations' : ' · fictional course pack'}`));
+  const minimums = selected.source === 'course-pack'
+    ? course.capstone?.caseSafetyMinimums?.[selected.id] ?? []
+    : [course.capstone?.dataUseRule, 'Map equivalent protections for people, permissions, human approval, negative outcomes, and audit evidence in the transfer artifact.'].filter(Boolean);
+  const list = makeElement('ul');
+  for (const item of minimums) list.append(makeElement('li', '', item));
+  guidance.append(list);
+  guidance.append(makeElement('p', 'helper-text', 'Apply this shared guidance to the transfer work above. Selection never gates content and does not verify authorisation or completion.'));
+  elements.exercise.append(guidance);
 }
 
 function renderFailures(lesson) {
@@ -186,51 +212,87 @@ function renderSources(lesson) {
 }
 
 function renderNanoProject(lesson) {
-  if (lesson.id !== 'CE-PHD-28') return;
-  const requirements = [
-    'Research question and comparable baseline',
-    'Holdout, metrics, and risk slices',
-    'Limitations and reproducibility materials',
-    'Risk review and a decision-changing result',
-  ];
-  const completed = progress.completedLessons.includes('PHD-NANO');
+  const spec = course.nanoProjects?.find((item) => item.anchorLesson === lesson.id);
+  if (!spec) return;
+  const record = progress.nanoProjects?.[spec.id];
+  const completed = Boolean(record) && (spec.id !== 'PhD' || progress.completedLessons.includes('PHD-NANO'));
   const panel = makeElement('section', 'manual-section nano-project-panel');
   panel.id = 'nano-project-panel';
-  panel.append(makeElement('h2', '', 'PhD nano-project milestone'));
-  panel.append(makeElement('p', '', 'Complete the evidence studio before opening Lesson 29. This milestone records readiness; it does not replace independent capstone assessment.'));
+  panel.dataset.projectId = spec.id;
+  panel.append(makeElement('h2', '', `${spec.level} nano-project · ${spec.title}`));
+  panel.append(makeElement('p', '', `Input: ${spec.input}`));
+  panel.append(makeElement('p', '', `Required artifact: ${spec.artifact}`));
+  panel.append(makeElement('p', 'helper-text', 'Inspectable artifact text and every confirmation are required. Checkbox clicks alone do not complete this project; other level projects add no lesson prerequisite.'));
+  const instructions = makeElement('ul');
+  for (const item of [...spec.failureSignatures.map((text) => `Failure signature: ${text}`), `Extension: ${spec.extension}`, ...spec.businessEvidenceOptions.map((text) => `Business evidence option: ${text}`), ...spec.technicalEvidenceOptions.map((text) => `Technical evidence option: ${text}`)]) {
+    instructions.append(makeElement('li', '', item));
+  }
+  panel.append(instructions);
   const form = makeElement('form', 'nano-form');
-  form.setAttribute('aria-label', 'Nano-project readiness checklist');
-  const checkboxes = requirements.map((requirement, index) => {
+  form.setAttribute('aria-label', `${spec.title} artifact evidence`);
+  const artifactInputs = spec.requiredArtifactFields.map((field) => {
+    const label = makeElement('label', '', field.label);
+    const input = document.createElement('textarea');
+    input.id = `nano-${spec.id}-artifact-${field.id}`;
+    input.name = `artifact-${field.id}`;
+    input.dataset.artifactField = field.id;
+    input.required = true;
+    input.maxLength = 20000;
+    input.disabled = completed;
+    input.value = record?.artifacts?.[field.id] ?? '';
+    label.htmlFor = input.id;
+    form.append(label, input);
+    return input;
+  });
+  const checkboxes = spec.checklist.map((item) => {
     const label = makeElement('label', 'option-label');
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
-    checkbox.name = 'nano-requirement';
-    checkbox.value = String(index + 1);
-    checkbox.id = `nano-requirement-${index + 1}`;
+    checkbox.name = 'nano-confirmation';
+    checkbox.value = item.id;
+    checkbox.dataset.confirmationId = item.id;
+    checkbox.id = `nano-${spec.id}-confirmation-${item.id}`;
     checkbox.disabled = completed;
+    checkbox.checked = record?.confirmations?.[item.id] === true;
     label.htmlFor = checkbox.id;
-    label.append(checkbox, makeElement('span', '', requirement));
+    label.append(checkbox, makeElement('span', '', item.label));
     form.append(label);
     return checkbox;
   });
-  const button = makeElement('button', '', completed ? 'Milestone completed' : 'Mark nano-project complete');
+  const button = makeElement('button', '', completed ? 'Nano-project recorded' : 'Record nano-project evidence');
   button.id = 'nano-complete';
-  button.type = 'button';
-  button.disabled = completed;
-  const update = () => { button.disabled = completed || checkboxes.some((checkbox) => !checkbox.checked); };
+  button.type = 'submit';
+  const update = () => {
+    button.disabled = completed || artifactInputs.some((input) => !input.value.trim()) || checkboxes.some((checkbox) => !checkbox.checked);
+  };
+  form.addEventListener('input', update);
   form.addEventListener('change', update);
-  button.addEventListener('click', () => {
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
     if (progressReadOnly) {
       setStatus('Progress is read-only until a valid backup is imported.', true);
       return;
     }
-    progress = completeMilestone(progress, 'PHD-NANO');
-    persist();
-    renderSidebar();
-    button.textContent = 'Milestone completed';
-    button.disabled = true;
-    for (const checkbox of checkboxes) checkbox.disabled = true;
-    setStatus('Nano-project milestone recorded. Lesson 29 is now available.');
+    const evidence = {
+      completedAt: new Date().toISOString(),
+      artifacts: Object.fromEntries(artifactInputs.map((input) => [input.dataset.artifactField, input.value])),
+      confirmations: Object.fromEntries(checkboxes.map((checkbox) => [checkbox.dataset.confirmationId, checkbox.checked])),
+    };
+    try {
+      const next = spec.id === 'PhD'
+        ? completeMilestone(progress, 'PHD-NANO', evidence, spec)
+        : recordNanoProjectEvidence(progress, spec.id, evidence, spec);
+      progress = next;
+      persist();
+      renderSidebar();
+      renderPagination(lesson);
+      button.textContent = 'Nano-project recorded';
+      button.disabled = true;
+      for (const input of [...artifactInputs, ...checkboxes]) input.disabled = true;
+      setStatus(spec.id === 'PhD' ? 'PhD artifact evidence recorded. Lesson 29 is available; this is not independent capstone assessment.' : `${spec.level} nano-project artifact evidence recorded locally; no new lesson gate was added.`);
+    } catch (error) {
+      setStatus(`Nano-project recording rejected: ${error.message}`, true);
+    }
   });
   form.append(button);
   panel.append(form);
@@ -238,8 +300,256 @@ function renderNanoProject(lesson) {
   update();
 }
 
+function renderProposalReview(lesson) {
+  if (lesson.id !== 'CE-PHD-29') return;
+  const record = progress.proposalReview;
+  const panel = makeElement('section', 'manual-section proposal-review-panel');
+  panel.id = 'proposal-review-panel';
+  panel.append(makeElement('h2', '', 'Local proposal readiness review'));
+  panel.append(makeElement('p', '', 'Lesson 30 requires Lesson 29 and an approved or revised proposal record. Passing the quiz or clicking the lab is insufficient.'));
+  panel.append(makeElement('p', 'metric warning', 'Local attestation is unverified · not independent human proof or review'));
+  const form = makeElement('form', 'proposal-review-form');
+  form.setAttribute('aria-label', 'Unverified local proposal review');
+  const statusLabel = makeElement('label', '', 'Local status (unverified)');
+  const status = document.createElement('select');
+  status.id = 'proposal-status';
+  for (const value of ['approved', 'revised']) {
+    const option = makeElement('option', '', `${value} (local/unverified)`);
+    option.value = value;
+    status.append(option);
+  }
+  status.value = record?.status ?? 'approved';
+  statusLabel.htmlFor = status.id;
+  form.append(statusLabel, status);
+  const fields = {};
+  for (const [key, id, labelText, multiline] of [
+    ['proposalArtifact', 'proposal-artifact', 'Proposal artifact or reference', true],
+    ['panelFeedback', 'proposal-panel-feedback', 'Panel feedback', true],
+    ['revisionLog', 'proposal-revision-log', 'Revision log and decision rationale', true],
+    ['reviewerName', 'proposal-reviewer-name', 'Reviewer name/metadata (local, unverified)', false],
+    ['reviewerRole', 'proposal-reviewer-role', 'Reviewer role/metadata (local, unverified)', false],
+    ['reviewedAt', 'proposal-reviewed-at', 'Reviewed at (ISO date)', false],
+  ]) {
+    const label = makeElement('label', '', labelText);
+    const input = document.createElement(multiline ? 'textarea' : 'input');
+    input.id = id;
+    input.required = true;
+    input.maxLength = multiline ? 20000 : 160;
+    input.value = key === 'reviewerName' ? record?.reviewer?.name ?? '' : key === 'reviewerRole' ? record?.reviewer?.role ?? '' : key === 'reviewedAt' ? record?.reviewedAt ?? new Date().toISOString() : record?.[key] ?? '';
+    label.htmlFor = id;
+    form.append(label, input);
+    fields[key] = input;
+  }
+  const attestationLabel = makeElement('label', 'option-label');
+  const attestation = document.createElement('input');
+  attestation.type = 'checkbox';
+  attestation.id = 'proposal-local-attestation';
+  attestation.checked = record?.localAttestation === true;
+  attestationLabel.htmlFor = attestation.id;
+  attestationLabel.append(attestation, makeElement('span', '', 'I attest that this is a local proposal-readiness record. I understand it is unverified and is not independent human proof.'));
+  form.append(attestationLabel);
+  const button = makeElement('button', '', record ? 'Update local proposal review' : 'Record local proposal review');
+  button.id = 'proposal-review-save';
+  button.type = 'submit';
+  form.append(button);
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (progressReadOnly) {
+      setStatus('Progress is read-only until a valid backup is imported.', true);
+      return;
+    }
+    try {
+      const next = recordLocalProposalReview(progress, {
+        status: status.value,
+        proposalArtifact: fields.proposalArtifact.value,
+        panelFeedback: fields.panelFeedback.value,
+        revisionLog: fields.revisionLog.value,
+        reviewedAt: fields.reviewedAt.value,
+        reviewer: { name: fields.reviewerName.value, role: fields.reviewerRole.value },
+        localAttestation: attestation.checked,
+        attestationStatus: 'unverified-local',
+      });
+      progress = next;
+      persist();
+      renderSidebar();
+      renderPagination(lesson);
+      button.textContent = 'Update local proposal review';
+      setStatus(`Local ${status.value} proposal review recorded with unverified attestation; this is not independent human approval.`);
+    } catch (error) {
+      setStatus(`Proposal review rejected: ${error.message}`, true);
+    }
+  });
+  panel.append(form);
+  elements.content.append(panel);
+}
+
+function renderCaseSelector(lesson) {
+  if (!Array.isArray(lesson.casePacks) || lesson.casePacks.length === 0) return;
+  const selected = progress.selectedCase;
+  const panel = makeElement('section', 'manual-section case-selection-panel');
+  panel.id = 'case-selection-panel';
+  panel.append(makeElement('h2', '', 'Selected case orientation'));
+  panel.append(makeElement('p', '', 'Choose a fictional pack or an authorised, sanitised own-organisation case. Selection guides transfer work only; it never gates lessons, passing, or certificates.'));
+  const label = makeElement('label', '', 'Case pack (optional)');
+  const selector = document.createElement('select');
+  selector.id = 'case-selector';
+  const placeholder = makeElement('option', '', 'Choose a case');
+  placeholder.value = '';
+  placeholder.disabled = true;
+  placeholder.selected = !selected;
+  selector.append(placeholder);
+  for (const id of lesson.casePacks) {
+    const option = makeElement('option', '', `${CASE_LABELS[id] ?? id} (fictional)`);
+    option.value = id;
+    option.selected = selected?.id === id;
+    selector.append(option);
+  }
+  const ownOption = makeElement('option', '', 'Own organisation — authorised and sanitised');
+  ownOption.value = 'own-organisation';
+  ownOption.selected = selected?.source === 'own-organisation';
+  selector.append(ownOption);
+  label.htmlFor = selector.id;
+  panel.append(label, selector);
+  const ownFields = makeElement('div', 'own-case-fields');
+  ownFields.id = 'own-case-fields';
+  ownFields.hidden = selected?.source !== 'own-organisation';
+  const ownLabel = makeElement('label', '', 'Own-case label');
+  const ownLabelInput = document.createElement('input');
+  ownLabelInput.id = 'own-case-label';
+  ownLabelInput.maxLength = 120;
+  ownLabelInput.value = selected?.source === 'own-organisation' ? selected.label : '';
+  ownLabel.htmlFor = ownLabelInput.id;
+  ownFields.append(ownLabel, ownLabelInput);
+  const ownAuthorised = document.createElement('input');
+  ownAuthorised.type = 'checkbox';
+  ownAuthorised.id = 'own-case-authorised';
+  ownAuthorised.checked = selected?.authorisedSanitised === true;
+  const authorisedLabel = makeElement('label', 'option-label', 'Authorisation and sanitisation are documented (unverified local attestation)');
+  authorisedLabel.htmlFor = ownAuthorised.id;
+  authorisedLabel.prepend(ownAuthorised);
+  const ownProtections = document.createElement('input');
+  ownProtections.type = 'checkbox';
+  ownProtections.id = 'own-case-protections';
+  ownProtections.checked = selected?.equivalentProtections === true;
+  const protectionsLabel = makeElement('label', 'option-label', 'Equivalent protections and evidence will be documented (unverified local attestation)');
+  protectionsLabel.htmlFor = ownProtections.id;
+  protectionsLabel.prepend(ownProtections);
+  const saveOwn = makeElement('button', '', 'Save own-case selection');
+  saveOwn.id = 'own-case-save';
+  saveOwn.type = 'button';
+  ownFields.append(authorisedLabel, protectionsLabel, saveOwn);
+  panel.append(ownFields);
+  panel.append(makeElement('p', 'helper-text', 'The selector does not verify authorisation, sanitisation, equivalent protections, or current vendor claims.'));
+  const showSelectedGuidance = () => {
+    renderExercise(lesson);
+    if (currentLessonId === 'CE-PHD-30') renderCapstone();
+  };
+  selector.addEventListener('change', () => {
+    ownFields.hidden = selector.value !== 'own-organisation';
+    if (!selector.value || selector.value === 'own-organisation') return;
+    if (progressReadOnly) {
+      setStatus('Progress is read-only until a valid backup is imported.', true);
+      return;
+    }
+    try {
+      progress = recordLocalCaseSelection(progress, { id: selector.value, label: CASE_LABELS[selector.value] ?? selector.value, source: 'course-pack' }, lessons);
+      persist();
+      showSelectedGuidance();
+      setStatus('Fictional case selection saved locally for transfer guidance.');
+    } catch (error) {
+      setStatus(`Case selection rejected: ${error.message}`, true);
+    }
+  });
+  saveOwn.addEventListener('click', () => {
+    if (progressReadOnly) {
+      setStatus('Progress is read-only until a valid backup is imported.', true);
+      return;
+    }
+    try {
+      progress = recordLocalCaseSelection(progress, {
+        id: 'own-organisation',
+        label: ownLabelInput.value,
+        source: 'own-organisation',
+        authorisedSanitised: ownAuthorised.checked,
+        equivalentProtections: ownProtections.checked,
+        attestationStatus: 'unverified-local',
+      }, lessons);
+      persist();
+      showSelectedGuidance();
+      setStatus('Own-case selection saved with unverified local attestations; authorisation and equivalent protections still require artifact evidence.');
+    } catch (error) {
+      setStatus(`Own-case selection rejected: ${error.message}`, true);
+    }
+  });
+  elements.content.append(panel);
+}
+
+function renderDiagnostic(lesson) {
+  if (lesson.number !== 1 || !course.diagnostic) return;
+  const diagnostic = course.diagnostic;
+  const panel = makeElement('section', 'manual-section diagnostic-panel');
+  panel.id = 'diagnostic-panel';
+  panel.append(makeElement('h2', '', diagnostic.title));
+  panel.append(makeElement('p', '', diagnostic.instructions));
+  panel.append(makeElement('p', 'helper-text', 'Ungraded · locksContent: false · responses do not affect passing or certificates.'));
+  const form = makeElement('form', 'diagnostic-form');
+  form.id = 'diagnostic-form';
+  const selectors = diagnostic.areas.map((area) => {
+    const label = makeElement('label', '', area.question);
+    const select = document.createElement('select');
+    select.id = `diagnostic-${area.id}`;
+    select.dataset.areaId = area.id;
+    const placeholder = makeElement('option', '', 'Prefer not to say');
+    placeholder.value = '';
+    select.append(placeholder);
+    area.options.forEach((text, index) => {
+      const option = makeElement('option', '', text);
+      option.value = String(index);
+      select.append(option);
+    });
+    label.htmlFor = select.id;
+    form.append(label, select);
+    return { area, select };
+  });
+  const button = makeElement('button', '', 'Show optional support');
+  button.type = 'submit';
+  const output = makeElement('div', 'lab-output');
+  output.id = 'diagnostic-support';
+  output.setAttribute('role', 'status');
+  output.setAttribute('aria-live', 'polite');
+  form.append(button, output);
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    output.replaceChildren();
+    const selected = selectors.filter(({ select }) => select.value !== '');
+    if (selected.length === 0) {
+      output.textContent = 'No responses selected. All course content remains open; you can revisit this optional diagnostic at any time.';
+      return;
+    }
+    const list = makeElement('ul');
+    for (const { area } of selected) list.append(makeElement('li', '', area.support));
+    output.append(makeElement('p', '', 'Optional support only — no content is locked and no score was recorded.'), list);
+  });
+  panel.append(form);
+  elements.content.append(panel);
+}
+
 function renderCapstone() {
-  const capstone = course.capstone;
+  let capstone = course.capstone;
+  const selected = progress.selectedCase;
+  if (capstone && selected?.source === 'course-pack' && capstone.caseSafetyMinimums?.[selected.id]) {
+    capstone = { ...capstone, caseSafetyMinimums: { [CASE_LABELS[selected.id] ?? selected.id]: capstone.caseSafetyMinimums[selected.id] } };
+  } else if (capstone && selected?.source === 'own-organisation') {
+    capstone = {
+      ...capstone,
+      caseSafetyMinimums: {
+        'Own organisation · unverified local selection': [
+          capstone.dataUseRule,
+          'Document equivalent protections for people, permissions, human approval, negative outcomes, and audit evidence.',
+        ].filter(Boolean),
+      },
+    };
+  }
   if (currentLessonId !== 'CE-PHD-30' || !capstone) {
     elements.capstone.hidden = true;
     elements.capstone.replaceChildren();
@@ -250,6 +560,7 @@ function renderCapstone() {
     <p class="eyebrow">Independent assessment</p>
     <h2 id="capstone-heading">${escapeHtml(capstone.title)}</h2>
     <p>${escapeHtml(capstone.independenceRule)}</p>
+    ${selected ? `<p class="helper-text" id="capstone-case-selection">Selected case: ${escapeHtml(selected.label)} · safety guidance below reflects this local selection.</p>` : ''}
     <p class="metric warning">Independent human review required · never auto-passed</p>
     <h3>Dossier requirements</h3>
     <ol>${capstone.dossierRequirements.map((item) => `<li><strong>${escapeHtml(item.title)}</strong> — ${escapeHtml(item.description)}</li>`).join('')}</ol>
@@ -295,13 +606,15 @@ function renderLesson(id) {
     makeElement('span', '', `${lesson.quiz.questions.length} question bank`),
   );
   elements.outcomes.replaceChildren(...lesson.outcomes.map((outcome) => makeElement('li', '', outcome)));
-  elements.content.innerHTML = lesson.content.map((section) => `
+  elements.content.innerHTML = `<section id="opening-example" class="lesson-section"><h3>Opening example</h3><p>${escapeHtml(lesson.openingExample)}</p></section>${lesson.content.map((section) => `
     <section class="lesson-section">
       <h3>${sanitizeHtml(section.heading)}</h3>
       <div>${sanitizeHtml(section.body)}</div>
     </section>
-  `).join('');
+  `).join('')}`;
+  renderDiagnostic(lesson);
   renderNanoProject(lesson);
+  renderProposalReview(lesson);
   elements.business.innerHTML = sanitizeHtml(lesson.businessLens);
   elements.technical.innerHTML = sanitizeHtml(lesson.technicalLens);
   elements.worked.innerHTML = `
@@ -310,6 +623,7 @@ function renderLesson(id) {
     <p><strong>Result:</strong> ${sanitizeHtml(lesson.workedExample.result)}</p>
   `;
   renderExercise(lesson);
+  renderCaseSelector(lesson);
   elements.misconception.innerHTML = `
     <p class="misconception-claim">“${sanitizeHtml(lesson.misconception.claim)}”</p>
     <p><strong>Self-check:</strong> ${sanitizeHtml(lesson.misconception.selfCheck)}</p>
@@ -339,17 +653,41 @@ const navigator = createNavigator({
   setHash: (value) => window.history.replaceState(null, '', value),
 });
 
+window.addEventListener('hashchange', () => {
+  const requestedId = parseLessonHash(window.location.hash);
+  if (requestedId === currentLessonId) return;
+  const result = requestedId ? navigator.goTo(requestedId, 'hashchange') : { ok: false, reason: 'unknown', id: null };
+  if (result.ok) return;
+  const fallbackId = currentLessonId && canAccess(currentLessonId) ? currentLessonId : lessons[0]?.id;
+  if (fallbackId) navigator.goTo(fallbackId, 'hashchange-fallback');
+  setStatus(requestedId ? `Lesson ${requestedId} is locked. Complete its prerequisites and proposal evidence first; returned to ${fallbackId}.` : 'Unknown lesson hash; returned to the current accessible lesson.', true);
+});
+
+const mobileNav = window.matchMedia('(max-width: 800px)');
+
+function syncNavAccessibility() {
+  const open = mobileNav.matches && document.body.classList.contains('nav-open');
+  elements.sidebar.inert = mobileNav.matches && !open;
+  elements.main.inert = open;
+  elements.header.inert = open;
+}
+
 function closeNav(restoreFocus = false) {
   document.body.classList.remove('nav-open');
   elements.menu.setAttribute('aria-expanded', 'false');
+  syncNavAccessibility();
   if (restoreFocus) elements.menu.focus();
 }
 
 function setNavOpen(open) {
-  document.body.classList.toggle('nav-open', open);
-  elements.menu.setAttribute('aria-expanded', String(open));
-  if (open) elements.nav.querySelector('button:not(:disabled)')?.focus();
-  else closeNav(true);
+  if (!open) {
+    closeNav(true);
+    return;
+  }
+  document.body.classList.add('nav-open');
+  elements.menu.setAttribute('aria-expanded', 'true');
+  syncNavAccessibility();
+  elements.nav.querySelector('button:not(:disabled)')?.focus();
 }
 
 function applyTheme() {
@@ -359,6 +697,13 @@ function applyTheme() {
 }
 
 function applyReviewResults(current, details) {
+  if (!Array.isArray(details)) throw new Error('Review results must be an array.');
+  for (const detail of details) {
+    const questionId = detail?.questionId;
+    if (typeof questionId !== 'string' || !authoritativeQuestionIds.has(questionId)) {
+      throw new Error(`Unknown review question ID: ${questionId ?? '(missing)'}`);
+    }
+  }
   const next = JSON.parse(JSON.stringify(current));
   const reviewedAt = new Date();
   next.reviewQueue = addReviewItems(next.reviewQueue, details, 500);
@@ -380,15 +725,47 @@ const api = {
   escapeHtml,
   recordAttempt(lessonId, attempt) {
     if (progressReadOnly) throw new Error('Progress is read-only until a valid backup is imported.');
-    let next = recordQuizAttempt(progress, lessonId, attempt, lessons.find((lesson) => lesson.id === lessonId));
-    if (attempt.reviewResults) next = applyReviewResults(next, attempt.reviewResults);
+    if (!canAccess(lessonId)) throw new Error(`Lesson ${lessonId} is locked until its prerequisites are complete.`);
+    const { reviewResults, ...attemptEvidence } = attempt;
+    let next = recordQuizAttempt(progress, lessonId, attemptEvidence, lessons.find((lesson) => lesson.id === lessonId));
+    if (reviewResults) next = applyReviewResults(next, reviewResults);
     progress = next;
     persist();
     renderSidebar();
     return progress;
   },
+  recordNanoProject(projectId, evidence) {
+    if (progressReadOnly) throw new Error('Progress is read-only until a valid backup is imported.');
+    const spec = course.nanoProjects?.find((item) => item.id === projectId);
+    if (!spec) throw new Error(`Unknown nano-project: ${projectId}`);
+    progress = projectId === 'PhD'
+      ? completeMilestone(progress, 'PHD-NANO', evidence, spec)
+      : recordNanoProjectEvidence(progress, projectId, evidence, spec);
+    persist();
+    renderSidebar();
+    return progress;
+  },
+  recordProposalReview(review) {
+    if (progressReadOnly) throw new Error('Progress is read-only until a valid backup is imported.');
+    progress = recordLocalProposalReview(progress, review);
+    persist();
+    renderSidebar();
+    return progress;
+  },
+  recordCaseSelection(selection) {
+    if (progressReadOnly) throw new Error('Progress is read-only until a valid backup is imported.');
+    progress = recordLocalCaseSelection(progress, selection, lessons);
+    persist();
+    if (currentLessonId) {
+      const lesson = lessons.find((item) => item.id === currentLessonId);
+      if (lesson) renderExercise(lesson);
+      if (currentLessonId === 'CE-PHD-30') renderCapstone();
+    }
+    return progress;
+  },
   recordCapstoneResult(capstone, scores, options) {
     if (progressReadOnly) throw new Error('Progress is read-only until a valid backup is imported.');
+    if (!canAccess('CE-PHD-30')) throw new Error('Lesson 30 is locked until its prerequisites and proposal review are complete.');
     progress = recordIndependentCapstone(progress, capstone, scores, options);
     persist();
     renderSidebar();
@@ -427,7 +804,29 @@ elements.theme.addEventListener('click', () => {
 elements.menu.addEventListener('click', () => setNavOpen(!document.body.classList.contains('nav-open')));
 byId('nav-scrim').addEventListener('click', () => closeNav(true));
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && document.body.classList.contains('nav-open')) closeNav(true);
+  if (event.key === 'Escape' && document.body.classList.contains('nav-open')) {
+    closeNav(true);
+    return;
+  }
+  if (event.key !== 'Tab' || !mobileNav.matches || !document.body.classList.contains('nav-open')) return;
+  const focusable = [...elements.sidebar.querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href]')]
+    .filter((element) => element.getClientRects().length > 0);
+  const first = focusable[0];
+  const last = focusable.at(-1);
+  if (!first || !last) {
+    event.preventDefault();
+    return;
+  }
+  if (!elements.sidebar.contains(document.activeElement)) {
+    event.preventDefault();
+    (event.shiftKey ? last : first).focus();
+  } else if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
 });
 byId('brand-link').addEventListener('click', (event) => {
   event.preventDefault();
@@ -457,7 +856,7 @@ elements.export.addEventListener('click', () => {
   }
   let blob;
   try {
-    blob = new Blob([exportProgress(progress, lessons, undefined, course.capstone)], { type: 'application/json' });
+    blob = new Blob([exportProgress(progress, lessons, undefined, course.capstone, course.nanoProjects)], { type: 'application/json' });
   } catch (error) {
     setStatus(`Export rejected: ${error.message}`, true);
     return;
@@ -475,7 +874,7 @@ byId('import-file').addEventListener('change', async (event) => {
   const file = event.target.files[0];
   if (!file) return;
   try {
-    progress = importProgress(await file.text(), lessons, course.capstone);
+    progress = importProgress(await file.text(), lessons, course.capstone, course.nanoProjects);
     progressReadOnly = false;
     elements.export.disabled = false;
     elements.export.textContent = 'Export';
@@ -537,6 +936,8 @@ window.addEventListener('beforeprint', () => document.body.classList.add('certif
 byId('certificate-dialog').addEventListener('close', () => document.body.classList.remove('certificate-mode'));
 window.addEventListener('afterprint', () => document.body.classList.remove('certificate-mode'));
 
+syncNavAccessibility();
+mobileNav.addEventListener('change', syncNavAccessibility);
 applyTheme();
 renderSidebar();
 const requestedHash = window.location.hash;

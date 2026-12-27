@@ -79,9 +79,9 @@
         "question": "How does AI product positioning differ from infrastructure commoditisation?",
         "options": [
           {"id": "a", "text": "Positioning concerns customer value and differentiation; commoditisation concerns components becoming interchangeable or price-competitive"},
-          {"id": "b", "text": "They are identical"},
-          {"id": "c", "text": "Infrastructure commoditisation proves the product has no value"},
-          {"id": "d", "text": "Positioning is only a model name"}
+          {"id": "c", "text": "Infrastructure commoditisation implies lower product differentiation when switching costs fall, even if trusted integration supports customer outcomes"},
+          {"id": "b", "text": "When customers adopt a standard, product positioning and infrastructure commoditisation describe the same market shift"},
+          {"id": "d", "text": "Product positioning can be inferred from infrastructure price when assembly becomes standardised"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Customer value and component evolution occupy different layers. One does not determine the other.",
@@ -89,25 +89,25 @@
       },
       {
         "id": "CE-401-24-Q2", "type": "multi-select", "cognitiveLevel": "recall",
-        "question": "Which options belong in an evolution roadmap? Select all that apply.",
+        "question": "Which practices belong in a conditional portfolio roadmap? Select all that apply.",
         "options": [
-          {"id": "a", "text": "Build"},
-          {"id": "b", "text": "Buy"},
-          {"id": "c", "text": "Partner or exit"},
-          {"id": "d", "text": "Remain differentiated"}
+          {"id": "b", "text": "Use the current market map as a dated forecast with portfolio reviews tied to the annual planning cycle"},
+          {"id": "a", "text": "Compare build, buy, partner, and exit options using customer evidence, economics, and decision triggers"},
+          {"id": "d", "text": "Prioritise buying assembly when inference price falls, treating the price signal as sufficient evidence for commoditisation"},
+          {"id": "c", "text": "Include a remain-differentiated branch where trust, integration, regulation, or niche customer value persists"}
         ],
-        "correctOptionIds": ["a", "b", "c", "d"],
-        "explanation": "A roadmap compares portfolio choices and includes the possibility that differentiation persists.",
+        "correctOptionIds": ["a", "c"],
+        "explanation": "A roadmap compares build, buy, partner, and exit options and includes a remain-differentiated future, using evidence and review triggers rather than assuming commoditisation is inevitable.",
         "difficulty": "expert", "concept": "roadmap options"
       },
       {
         "id": "CE-401-24-Q3", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "How should Northstar classify generic assembly and authorised evidence?",
         "options": [
-          {"id": "a", "text": "Assembly may be commoditising infrastructure; authorised evidence may remain differentiating capability"},
-          {"id": "b", "text": "Both are guaranteed to commoditise at the same time"},
-          {"id": "c", "text": "Assembly is the only possible customer value"},
-          {"id": "d", "text": "Authorised evidence has no technical constraints"}
+          {"id": "b", "text": "Classify assembly and authorised evidence as commoditising infrastructure when interchangeable assembly vendors enter the market"},
+          {"id": "c", "text": "Classify authorised evidence as commodity infrastructure when a standard schema makes its records portable"},
+          {"id": "d", "text": "Classify generic assembly as custom differentiation when Northstar developed it internally"},
+          {"id": "a", "text": "Assembly may be commoditising infrastructure; authorised evidence may remain differentiating capability"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Layers can evolve differently. Permissions, provenance, and integration may remain difficult to reproduce even as assembly becomes common.",
@@ -117,10 +117,10 @@
         "id": "CE-401-24-Q4", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "A new standard or price drop occurs. What should the team do?",
         "options": [
+          {"id": "b", "text": "Keep the roadmap unchanged until annual review because customers have not adopted the standard"},
           {"id": "a", "text": "Revisit stage evidence, alternatives, economics, and decision triggers rather than follow a fixed date"},
-          {"id": "b", "text": "Ignore the change because the roadmap is fixed"},
-          {"id": "c", "text": "Assume every component is now commodity"},
-          {"id": "d", "text": "Remove all signposts"}
+          {"id": "c", "text": "Shift assembly investment to buying commodity components after a price drop"},
+          {"id": "d", "text": "Update the map’s evolution labels to match the new price before gathering customer or standards evidence"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Conditional roadmaps respond to new evidence and preserve alternative paths.",
@@ -130,10 +130,10 @@
         "id": "CE-401-24-Q5", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "Which is a credible case for enduring differentiation?",
         "options": [
+          {"id": "b", "text": "A temporary assembly lead is sufficient evidence of enduring differentiation while competitors catch up"},
           {"id": "a", "text": "Trusted integrations, regulatory requirements, exceptional-case service, or a valuable niche supported by evidence"},
-          {"id": "b", "text": "A claim that commoditisation can never occur"},
-          {"id": "c", "text": "A Wardley Map without customer evidence"},
-          {"id": "d", "text": "Ignoring alternatives and switching costs"}
+          {"id": "c", "text": "A Wardley Map’s custom-built stage provides sufficient customer evidence for enduring differentiation"},
+          {"id": "d", "text": "Trusted integration in one customer niche supports the same differentiation case across the product market"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Differentiation can persist where trust, integration, regulation, service quality, or niche needs remain valuable and defensible.",
@@ -143,10 +143,10 @@
         "id": "CE-401-24-Q6", "type": "multiple-choice", "cognitiveLevel": "analysis",
         "question": "What evidence should support an evolution-stage hypothesis?",
         "options": [
-          {"id": "a", "text": "Alternatives, adoption, price/cost, standards, switching costs, margins, and customer evidence"},
-          {"id": "b", "text": "A map’s visual position alone"},
-          {"id": "c", "text": "A vendor’s announcement alone"},
-          {"id": "d", "text": "No evidence is needed if the map looks precise"}
+          {"id": "b", "text": "A map’s visual position as sufficient evidence when component owners agree on the evolution stage"},
+          {"id": "c", "text": "A vendor’s announcement when its infrastructure price matches the current market average"},
+          {"id": "d", "text": "Customer adoption counts as sufficient evidence when margins and switching costs point in the opposite direction"},
+          {"id": "a", "text": "Alternatives, adoption, price/cost, standards, switching costs, margins, and customer evidence"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Stage hypotheses require external and economic evidence and must remain open to falsification.",
@@ -157,9 +157,9 @@
         "question": "Which practice challenges inevitable-commoditisation and map-as-proof thinking?",
         "options": [
           {"id": "a", "text": "Compare alternatives and name evidence that would falsify the stage hypothesis, including persistent niches"},
-          {"id": "b", "text": "Treat every component as destined for commodity"},
-          {"id": "c", "text": "Use a map as a dated forecast"},
-          {"id": "d", "text": "Ignore regulation and trust"}
+          {"id": "c", "text": "Use a map’s current evolution labels to set roadmap dates when customer adoption is growing"},
+          {"id": "b", "text": "Treat interchangeable assembly offerings as evidence that authorised evidence will follow the same commodity path"},
+          {"id": "d", "text": "Prioritise price convergence evidence and defer trust or integration review until the commodity stage is confirmed by the map"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Maps are perspective-dependent models. Good strategy tests them against alternatives and counterevidence.",
@@ -169,10 +169,10 @@
         "id": "CE-401-24-Q8", "type": "multiple-choice", "cognitiveLevel": "artifact",
         "question": "A roadmap is a fixed timeline with no evidence gates or non-commodity future. What is the best revision?",
         "options": [
+          {"id": "b", "text": "Add detailed dates and owner names while retaining the market map as the forecast"},
+          {"id": "c", "text": "Add a buy option for assembly while keeping decision triggers unchanged"},
           {"id": "a", "text": "Add signposts, strategic alternatives, decision triggers, and a remain-differentiated path"},
-          {"id": "b", "text": "Make the timeline more precise without evidence"},
-          {"id": "c", "text": "Remove build/buy/partner choices"},
-          {"id": "d", "text": "Assume every layer follows the same path"}
+          {"id": "d", "text": "Add customer interviews while retaining a single commodity future for infrastructure"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "A useful roadmap is conditional and evidence-aware rather than a deterministic promise.",

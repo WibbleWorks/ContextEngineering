@@ -78,10 +78,10 @@
         "id": "CE-401-21-Q1", "type": "multi-select", "cognitiveLevel": "recall",
         "question": "Which artifacts should be governed and versioned? Select all that apply.",
         "options": [
-          {"id": "a", "text": "Sources and prompts"},
           {"id": "b", "text": "Indexes and memory rules"},
-          {"id": "c", "text": "Tools and assembly logic"},
-          {"id": "d", "text": "Only the model weights"}
+          {"id": "d", "text": "Source and prompt artifacts use informal change control when model weights already have formal versioning"},
+          {"id": "a", "text": "Sources and prompts"},
+          {"id": "c", "text": "Tools and assembly logic"}
         ],
         "correctOptionIds": ["a", "b", "c"],
         "explanation": "Behavior can change across the entire context path, not only in model weights. Every mutable critical component needs governance.",
@@ -91,10 +91,10 @@
         "id": "CE-401-21-Q2", "type": "multiple-choice", "cognitiveLevel": "recall",
         "question": "How does audit evidence differ from versioning?",
         "options": [
+          {"id": "b", "text": "Audit evidence identifies a state; versioning reconstructs who changed what, when, why, and with which approval"},
           {"id": "a", "text": "Versioning identifies a state; audit evidence reconstructs who changed what, when, why, and with which approval"},
-          {"id": "b", "text": "They are identical"},
-          {"id": "c", "text": "Audit evidence is only a version number"},
-          {"id": "d", "text": "Versioning replaces approval records"}
+          {"id": "c", "text": "Versioning captures approval rationale for signed releases, while audit evidence summarizes the current model and source state"},
+          {"id": "d", "text": "A signed policy document supplies audit evidence when source versions are managed in a separate change system"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "A version label alone cannot reconstruct authority, rationale, or the complete decision path.",
@@ -104,10 +104,10 @@
         "id": "CE-401-21-Q3", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "Aster’s draft used old indexed guidance. What should the team link to the draft?",
         "options": [
+          {"id": "b", "text": "Link the deployed model and prompt versions when the retrieval service maintains a separate audit log"},
           {"id": "a", "text": "Guidance, index, retrieval, prompt/assembly, tool versions, and approver"},
-          {"id": "b", "text": "Only the final answer text"},
-          {"id": "c", "text": "Only the model name"},
-          {"id": "d", "text": "No version information"}
+          {"id": "c", "text": "Link prompt and assembly versions in the model release record"},
+          {"id": "d", "text": "Link the source version and approver when retrieval IDs are captured in model monitoring"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "The full assembly path is needed to identify the stale component and reconstruct the decision.",
@@ -117,10 +117,10 @@
         "id": "CE-401-21-Q4", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "What should an emergency context update require?",
         "options": [
-          {"id": "a", "text": "Explicit authorisation, testing, audit evidence, and a safe rollback path"},
-          {"id": "b", "text": "No approval because it is urgent"},
-          {"id": "c", "text": "No tests or audit"},
-          {"id": "d", "text": "Automatic restoration of any older version"}
+          {"id": "b", "text": "Use retrospective approval for an urgent prompt change when the service owner is on call"},
+          {"id": "c", "text": "Rollback to the previous release while current policy checks are pending"},
+          {"id": "d", "text": "Use model approval for an assembly-only emergency change"},
+          {"id": "a", "text": "Explicit authorisation, testing, audit evidence, and a safe rollback path"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Urgency does not eliminate governance. Emergency change needs controlled approval, evidence, and safe recovery.",
@@ -131,9 +131,9 @@
         "question": "Which audit evidence is most useful while limiting sensitive exposure?",
         "options": [
           {"id": "a", "text": "Source/index/tool versions, retrieval IDs, approver, timestamp, rationale, and redacted trace metadata"},
-          {"id": "b", "text": "Every raw customer document in a public log"},
-          {"id": "c", "text": "Only an unlabelled screenshot"},
-          {"id": "d", "text": "No approver or timestamp"}
+          {"id": "c", "text": "Use a prompt screenshot as the draft audit record when versions are in separate registers"},
+          {"id": "b", "text": "Retain raw retrieval payloads when redacted metadata can reconstruct the source context"},
+          {"id": "d", "text": "Use a signed compliance attestation as the draft audit record after a joint source review"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Structured metadata supports reconstruction while redaction limits unnecessary sensitive exposure.",
@@ -143,10 +143,10 @@
         "id": "CE-401-21-Q6", "type": "multiple-choice", "cognitiveLevel": "analysis",
         "question": "How should central and federated approval models be compared?",
         "options": [
+          {"id": "b", "text": "Prefer central approval when the platform team owns the index"},
+          {"id": "c", "text": "Prefer federated approval when reviewer seniority can substitute for shared audit standards"},
           {"id": "a", "text": "By ownership clarity, domain authority, risk, scale, and escalation effectiveness"},
-          {"id": "b", "text": "By assuming central is always best"},
-          {"id": "c", "text": "By assuming federation removes accountability"},
-          {"id": "d", "text": "By counting committees only"}
+          {"id": "d", "text": "Compare approval models by committee count when governance evidence is available in a central register"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "The appropriate model depends on domain authority and operational risk. Both need clear ownership and escalation.",
@@ -156,10 +156,10 @@
         "id": "CE-401-21-Q7", "type": "multiple-choice", "cognitiveLevel": "failure",
         "question": "Which practice challenges model-only versioning and document-only compliance?",
         "options": [
+          {"id": "b", "text": "Add a model version tag when index changes use a separate release train"},
+          {"id": "c", "text": "Attach the compliance policy when the model approver signs the release"},
           {"id": "a", "text": "Reconstruct the decision across every mutable component and its approver"},
-          {"id": "b", "text": "Version only the model and ignore indexes"},
-          {"id": "c", "text": "Treat a policy PDF as proof of compliance"},
-          {"id": "d", "text": "Skip rollback testing"}
+          {"id": "d", "text": "Use the previous model release for rollback when sources are unchanged"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Governance requires full-path reconstruction and qualified obligation review, not a single artifact.",
@@ -170,9 +170,9 @@
         "question": "A governance register lists artifact names but no versions, approvers, audit links, or rollback owner. What is the best revision?",
         "options": [
           {"id": "a", "text": "Add versions, approvals, audit evidence, and rollback ownership and tests"},
-          {"id": "b", "text": "Accept it because the artifacts are named"},
-          {"id": "c", "text": "Remove approval fields"},
-          {"id": "d", "text": "Version only the model"}
+          {"id": "c", "text": "Record approver names in meeting minutes for the register"},
+          {"id": "b", "text": "Add model version and owner fields to the register"},
+          {"id": "d", "text": "Add a model version and rollback owner while index artifacts remain outside the register"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "A usable register connects each artifact to its state, authority, evidence, and recovery responsibility.",

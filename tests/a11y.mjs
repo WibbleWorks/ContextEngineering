@@ -29,6 +29,7 @@ async function reset() {
     localStorage.clear();
     for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
     document.body.classList.remove('nav-open', 'certificate-mode');
+    history.replaceState(null, '', '#lesson=CE-101-01');
   });
   await page.reload({ waitUntil: 'networkidle' });
 }
@@ -36,7 +37,8 @@ async function reset() {
 async function setCompleted(ids, currentLessonId) {
   await page.evaluate((progress) => {
     localStorage.setItem('contextEngineeringCourseProgress', JSON.stringify(progress));
-  }, progressFixture(ids, currentLessonId));
+    history.replaceState(null, '', `#lesson=${progress.currentLessonId}`);
+  }, progressFixture(ids, currentLessonId, lessons));
 }
 
 try {
@@ -112,7 +114,7 @@ try {
     progress.capstoneResult = { reviewer: 'Accessibility Reviewer', reviewedAt: '2026-12-27T00:00:00Z', total: 24, riskScore: 4, passed: true, independentAttestation: true, noZero: true, criticalIssue: false, scores: { C1: 4, C2: 4, C3: 4, C4: 4, C5: 4, C6: 4 } };
     localStorage.setItem('contextEngineeringCourseProgress', JSON.stringify(progress));
   });
-  await page.goto(`${server.origin}/index.html`, { waitUntil: 'networkidle' });
+  await page.reload({ waitUntil: 'networkidle' });
   await page.locator('#certificate-button').click();
   await scan('10-certificate-dialog');
   await page.locator('#certificate-close').click();

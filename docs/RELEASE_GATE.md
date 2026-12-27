@@ -1,30 +1,30 @@
 # Context Engineering Release Gate
 
 **Decision date:** 2026-12-27  
-**Decision:** **TECHNICAL RELEASE CANDIDATE — human release approval is still open.**
+**Decision:** **INTEGRATED FIX CANDIDATE — 396-test gate passed; fresh whole-branch verdict and human release approval remain open.**
 
-The interactive course and automated verification are complete. This is not approval to announce a human-reviewed learner release. The repository may be public, but the open gates below must not be represented as completed.
+The interactive course is implemented and the integrated candidate gate passes 396 tests. Earlier whole-branch findings have focused fixes and regressions, but a fresh independent whole-branch verdict is still required. This is not approval to integrate or announce a human-reviewed learner release; the open gates below must not be represented as completed.
 
 ## Evidence matrix
 
 | Design gate | Status | Evidence / remaining action |
 |---|---|---|
 | Curriculum coverage | **Complete — automated** | Strict final validation: 30 lessons, 242 questions, 1,500 minutes; all approved IDs/titles/prerequisites and five levels of six. |
-| Full lesson and quiz authoring | **Complete — automated** | All lessons have substantive content, both lenses, exercises, failure modes, labs, and 8–10 full questions with explanations. |
-| Assessment validity | **Complete — automated** | Sampling, all question types, raw-ratio pass boundary, review/retake, capstone 18/24/no-zero/C5 rules, ordinary-quiz capstone exclusion, non-passing self-audit, separate review-recording action, rubric-evidence validation, and attestation path tested. Human calibration remains open. |
-| Token’omics arithmetic | **Complete — automated** | 44,000 input, 3,000 output, 7,500 ms, 1.0/1.6/2.0 cost denominators, cache subset, integer enforcement in pure and public lab evaluators, sensitivity, and zero-success behavior independently checked. |
-| Security and privacy engineering | **Complete — automated** | Locked navigation, sanitisation, consistent stored/export/import evidence checks, raw score/pass validation, transactional recording/review updates, durable completion evidence, prerequisite closure, persisted attestation, invalid-storage backup/read-only export, note safety, no unexpected external requests, and offline reload passed. Local imports cannot prove reviewer identity or independence; human security review remains open. |
+| Full lesson and quiz authoring | **Integrated fixes verified — re-review pending** | Structural totals, repaired bank mappings/model answers, exercise datasets, five nano-artifact workflows, opening examples, case selection, and diagnostic rendering pass focused and integrated tests. Independent fidelity review and learner piloting remain open. |
+| Assessment validity | **Integrated checks verified — human calibration open** | Strict attempt/evidence checks, proposal/nano artifacts, semantic lab feedback, capstone rules, and answer-bias suites pass. Independent assessment review, learner piloting, and capstone calibration remain open. |
+| Token’omics arithmetic | **Integrated fixes verified — re-review pending** | Published 44,000/3,000 and 1.0/1.6/2.0 examples remain correct. Actual trace links, split-token reconciliation, tool/failure costs, outcome remainders, attempt measurements, and 104 focused lab/Token’omics tests pass. |
+| Security and privacy engineering | **Integrated checks verified — independent review open** | Strict imported/recorded evidence, transactional updates, prerequisite/proposal checks, sanitisation, recovery, and the persistent-certificate regressions pass in the 396-test gate. Independent whole-branch and human security reviews remain open. Local attestation is not proof of identity or independence. |
 | Case equivalence | **Content present — human pilot open** | Northstar, Aster, and Meridian variants exist with equivalent outcomes. Mixed-case learner equivalence has not been piloted. |
-| Source currency | **Verified with limits** | F1–F6 primary sources and exact URLs reviewed. Current prices, limits, APIs, standards adoption, and market positioning are explicitly excluded pending fresh review. |
-| Accessibility engineering | **Complete — automated** | Ten deterministic axe states report 0 violations; keyboard controls, labels, focus restoration, responsive layouts, reduced motion, and text alternatives are present. Manual screen-reader review remains open. |
-| Offline and PWA | **Complete — automated and Chromium** | Eighteen local assets including the classic IIFE bundle, install/activate cleanup, stale-asset revalidation, mocked offline fallback, direct `file://` rendering, and real offline reload passed. |
+| Source currency | **OPEN — bounded reviews recorded; other gates remain** | F1–F6 and 38 topic sources are registered with limitations. Seven mandatory rows have bounded topic closure; five prioritized vendor/market/obligations rows and other lesson-specific reviews remain OPEN. No unperformed vendor, market, API, or adoption review is claimed. |
+| Accessibility engineering | **Automated fixes verified — manual review open** | Ten deterministic axe states and mobile drawer/reflow/contrast/target regressions pass in the integrated gate. Manual screen-reader, dynamic-text, keyboard/mobile, and print reviews remain open. |
+| Offline and PWA | **Integrated gate verified — re-review pending** | Twenty-one precache assets, real Chromium online-update/offline-navigation, HTTP 503 fallback, offline reload, and isolated direct `file://` IIFE tests pass. Whole-branch re-review remains open. |
 | Capstone calibration | **Open — human evidence required** | Rubric and defence artifacts exist, but no independent double-scored dossiers or defence recordings have been calibrated. |
 | Learner piloting | **Open — human evidence required** | No mixed business/technical target-learner pilot has been performed. |
 | Qualified human reviews | **Open — human evidence required** | Legal, regulatory, privacy, sector-safety, and human security reviews have not been performed. |
-| Independent whole-branch review | **Open — required before integration** | Task 1 and the scoped runtime re-review at `3c58ca1` are clean for their stated scopes, with one documented Minor deferred. A separate whole-branch independent review has not yet completed; the scoped verdict is not integration or human approval. |
+| Independent whole-branch review | **OPEN — fresh verdict required** | The `6d05421` NO-GO findings now have integrated fixes and a 396-test gate. A fresh independent review of the complete integrated branch is required before integration; the earlier scoped verdict is not sufficient. |
 | Operator documentation | **Complete** | `README.md`, `docs/IMPLEMENTATION.md`, `docs/VALIDATION.md`, source register, and this gate are present. |
 
-## Final command evidence
+## Integrated candidate command evidence (fresh whole-branch review pending)
 
 ```text
 npm run check:final
@@ -32,12 +32,16 @@ npm run check:final
 Valid final course: 30 lessons, 242 questions.
 course-data.js is up to date: 30 lessons, 242 questions.
 course-bundle.js is up to date.
-tests 221
-pass 221
+tests 396
+pass 396
 fail 0
 Capstone UI smoke passed: self-audit is non-passing and review recording is separate.
 Recovery UI smoke passed: invalid storage is preserved and read-only saves are rejected.
 Recording UI smoke passed: invalid attempts and export failures are rejected cleanly.
+Mobile accessibility smoke passed: drawer focus, reflow, placeholder, and summary targets.
+Offline update smoke passed: online revalidation updates Cache Storage and offline reload uses it.
+Targeted quiz smoke passed: fixed-question helpers are formative and non-completing.
+Capstone guidance UI smoke passed: scale, artifact routes, case safety, and data rule render.
 Security smoke passed: locked navigation, sanitisation, tamper rejection, note safety, offline reload, and certificate print.
 Browser smoke passed: 30 lessons, 30 labs, 30 quizzes, review and retake flows.
 Focus smoke passed: mobile drawer and ordering keyboard focus.

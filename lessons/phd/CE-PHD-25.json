@@ -60,9 +60,10 @@
     "description": "Critique a claim and specify question, baselines, holdouts, metrics, slices, limitations, and reversal evidence.",
     "data": {
       "claim": "Long context always beats retrieval",
+      "evidenceStatus": "All study results below are fictional teaching artifacts, not current empirical findings.",
       "studies": [
-        {"id": "A", "task": "Narrative QA", "metric": "Average exact match", "model": "Model X"},
-        {"id": "B", "task": "Changing tenant policy", "metric": "Permission-safe task success", "model": "Model Y"}
+        {"id": "A", "task": "Narrative QA", "metric": "Average exact match", "model": "Model X", "abstract": "Fictional report A reports long-context exact match of 91% versus retrieval at 84% on narrative QA and generalises the result to policy work.", "methods": "Fictional methods: 400 synthetic narrative questions; Model X for long context and Model Y for retrieval; the retrieval index was tuned on 50 evaluation questions; no tenant slice or uncertainty is reported."},
+        {"id": "B", "task": "Changing tenant policy", "metric": "Permission-safe task success", "model": "Model Y", "abstract": "Fictional report B reports retrieval permission-safe task success of 86% versus long context at 81% on changing tenant policy questions.", "methods": "Fictional methods: 200 held-out synthetic policy questions across two tenants; the same Model Y and document snapshot for both options; preregistered permission and escalation metrics; urgent slices and confidence intervals are not reported."}
       ],
       "protocol": {
         "question": "Which approach meets policy-task quality, permission, freshness, and cost thresholds for Meridian?",
@@ -83,10 +84,10 @@
         "id": "CE-PHD-25-Q1", "type": "multi-select", "cognitiveLevel": "recall",
         "question": "Which evidence categories should be distinguished? Select all that apply.",
         "options": [
-          {"id": "a", "text": "Established findings"},
-          {"id": "b", "text": "Contextual judgement"},
           {"id": "c", "text": "Vendor claims"},
-          {"id": "d", "text": "Open questions"}
+          {"id": "d", "text": "Open questions"},
+          {"id": "a", "text": "Established findings"},
+          {"id": "b", "text": "Contextual judgement"}
         ],
         "correctOptionIds": ["a", "b", "c", "d"],
         "explanation": "These categories have different evidentiary weight and must not be presented as equivalent proof.",
@@ -96,10 +97,10 @@
         "id": "CE-PHD-25-Q2", "type": "multi-select", "cognitiveLevel": "recall",
         "question": "Which are threats to comparison validity? Select all that apply.",
         "options": [
+          {"id": "d", "text": "Documented holdouts and preregistered metrics"},
           {"id": "a", "text": "Data leakage"},
           {"id": "b", "text": "Confounding and non-comparable baselines"},
-          {"id": "c", "text": "Selective metrics"},
-          {"id": "d", "text": "Documented holdouts and preregistered metrics"}
+          {"id": "c", "text": "Selective metrics"}
         ],
         "correctOptionIds": ["a", "b", "c"],
         "explanation": "Leakage, confounding, and selective reporting undermine validity; holdouts and preregistration help control them.",
@@ -110,9 +111,9 @@
         "question": "Two long-context versus retrieval reports use different tasks, data, metrics, and models. What is the best critique?",
         "options": [
           {"id": "a", "text": "Their results are not directly comparable; assess methods and applicability before reconciling them"},
-          {"id": "b", "text": "The report with more citations automatically wins"},
-          {"id": "c", "text": "The differences prove one approach is universal"},
-          {"id": "d", "text": "Methods do not matter"}
+          {"id": "b", "text": "The report with the larger citation count provides the stronger architectural evidence"},
+          {"id": "c", "text": "The differences show that at least one approach generalises to every production task"},
+          {"id": "d", "text": "Only the reported winner matters when tasks and metrics differ"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Different constructs and conditions can explain apparent conflicts. Direct comparison requires aligned methods or careful applicability analysis.",
@@ -122,10 +123,10 @@
         "id": "CE-PHD-25-Q4", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "How should a holdout be designed for an architecture comparison?",
         "options": [
-          {"id": "a", "text": "Keep unseen questions and tenants out of tuning and preregister metrics before evaluation"},
           {"id": "b", "text": "Tune on the evaluation set"},
           {"id": "c", "text": "Choose metrics after seeing the winner"},
-          {"id": "d", "text": "Reuse training documents as the only test"}
+          {"id": "d", "text": "Reuse training documents as the only test"},
+          {"id": "a", "text": "Keep unseen questions and tenants out of tuning and preregister metrics before evaluation"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Holdouts and preregistration reduce optimistic bias and selective reporting.",
@@ -135,10 +136,10 @@
         "id": "CE-PHD-25-Q5", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "Which slice and metric best test a safety-critical architecture claim?",
         "options": [
+          {"id": "c", "text": "A single aggregate token-count metric across all tenants"},
+          {"id": "d", "text": "Cross-tenant slices without permission or escalation outcomes"},
           {"id": "a", "text": "Urgent and cross-tenant slices with permission-safe task success and escalation outcomes"},
-          {"id": "b", "text": "Only easy questions with average fluency"},
-          {"id": "c", "text": "Only token count"},
-          {"id": "d", "text": "No risk slices"}
+          {"id": "b", "text": "Routine questions with average fluency and answer-length metrics"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Safety claims require relevant risk slices and outcome measures, not just aggregate quality or efficiency.",
@@ -148,10 +149,10 @@
         "id": "CE-PHD-25-Q6", "type": "multiple-choice", "cognitiveLevel": "analysis",
         "question": "How should conflicting studies be weighed?",
         "options": [
+          {"id": "d", "text": "By selecting the result that supports the preferred architecture"},
           {"id": "a", "text": "By methods, validity, uncertainty, replication, and applicability to the target context"},
-          {"id": "b", "text": "By counting papers regardless of quality"},
-          {"id": "c", "text": "By choosing the most recent paper automatically"},
-          {"id": "d", "text": "By ignoring conflicting results"}
+          {"id": "b", "text": "By publication count, treating each paper as an equal vote"},
+          {"id": "c", "text": "By recency alone, assuming newer methods invalidate older evidence"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Evidence synthesis evaluates quality and applicability rather than treating every study as an equal vote.",
@@ -162,9 +163,9 @@
         "question": "Which practice challenges leaderboard or demo overclaiming?",
         "options": [
           {"id": "a", "text": "Identify population, baseline, confounders, uncertainty, reproducibility, and generalisation limits"},
-          {"id": "b", "text": "Treat a demo as proof for every production task"},
-          {"id": "c", "text": "Hide conflicting evidence"},
-          {"id": "d", "text": "Ignore dataset provenance"}
+          {"id": "b", "text": "Use a persuasive demo to establish production suitability before method review"},
+          {"id": "c", "text": "Report only results that agree with the leaderboard"},
+          {"id": "d", "text": "Limit the critique to model accuracy without dataset provenance"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Strong claims require inspectable methods and bounded generalisation, not persuasive presentation.",
@@ -189,7 +190,7 @@
     {"id": "F1", "title": "Lewis et al., Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks", "url": "https://arxiv.org/abs/2005.11401"},
     {"id": "F2", "title": "Li et al., Retrieval Augmented Generation or Long-Context LLMs?", "url": "https://arxiv.org/abs/2407.16833"},
     {"id": "F5", "title": "Gu et al., A Survey on LLM-as-a-Judge", "url": "https://arxiv.org/html/2411.15594v3"},
-    {"id": "F6", "title": "Wu et al., From Human Memory to AI Memory", "url": "https://arxiv.org/html/2504.15965v1"}
+    {"id": "F6", "title": "Wu et al., From Human Memory to AI Memory", "url": "https://arxiv.org/abs/2504.15965"}
   ],
   "casePacks": ["northstar", "aster", "meridian"]
 }

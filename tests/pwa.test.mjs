@@ -127,3 +127,45 @@ test('online requests revalidate stale cached assets instead of serving them ind
   assert.equal(fetches, 1);
   assert.equal(puts.length, 1);
 });
+
+test('HTTP errors use cached navigation or assets without HTML asset substitution', async () => {
+  const listeners = {};
+  const context = {
+    self: {
+      location: { origin: 'https://course.test' },
+      addEventListener: (type, callback) => { listeners[type] = callback; },
+      skipWaiting: () => Promise.resolve(),
+      clients: { claim: () => Promise.resolve() },
+    },
+    caches: {
+      open: async () => ({ put: async () => { throw new Error('HTTP errors must not be cached'); } }),
+      match: async (request) => {
+        const key = typeof request === 'string' ? request : request.url;
+        if (key === './index.html') return { body: 'cached index', status: 200, ok: true };
+        if (key === 'https://course.test/styles.css') return { body: 'cached css', status: 200, ok: true };
+        return undefined;
+      },
+      keys: async () => ['context-engineering-v1'],
+      delete: async () => true,
+    },
+    fetch: async () => ({ ok: false, status: 503, body: 'unavailable' }),
+    Response: { error: () => ({ type: 'error', status: 0 }) },
+    console,
+    Promise,
+    URL,
+    setTimeout,
+  };
+  vm.runInNewContext(worker, context);
+  async function request(url, mode) {
+    let responsePromise;
+    listeners.fetch({ request: { method: 'GET', url, mode }, respondWith: (promise) => { responsePromise = promise; }, waitUntil: () => {} });
+    return responsePromise;
+  }
+  const navigation = await request('https://course.test/index.html', 'navigate');
+  assert.equal(navigation.body, 'cached index');
+  const style = await request('https://course.test/styles.css', 'same-origin');
+  assert.equal(style.body, 'cached css');
+  const missing = await request('https://course.test/missing.js', 'same-origin');
+  assert.equal(missing.status, 503);
+  assert.equal(missing.body, 'unavailable');
+});

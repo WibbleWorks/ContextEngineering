@@ -77,10 +77,10 @@
         "id": "CE-401-23-Q1", "type": "multiple-choice", "cognitiveLevel": "recall",
         "question": "What does RACI clarify?",
         "options": [
-          {"id": "a", "text": "Who is Responsible, Accountable, Consulted, and Informed"},
-          {"id": "b", "text": "Only model architecture"},
-          {"id": "c", "text": "Only token costs"},
-          {"id": "d", "text": "A guarantee that one team owns every decision"}
+          {"id": "b", "text": "RACI assigns decision authority and reviewer capacity"},
+          {"id": "c", "text": "RACI sequences policy and incident handoffs across teams"},
+          {"id": "d", "text": "RACI measures reviewer capacity for escalation decisions"},
+          {"id": "a", "text": "Who is Responsible, Accountable, Consulted, and Informed"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "RACI assigns roles, but effective operating models also require actual decision rights, capacity, and escalation.",
@@ -90,10 +90,10 @@
         "id": "CE-401-23-Q2", "type": "multi-select", "cognitiveLevel": "recall",
         "question": "Which operating models are compared in this lesson? Select all that apply.",
         "options": [
-          {"id": "a", "text": "Central"},
-          {"id": "b", "text": "Federated"},
           {"id": "c", "text": "Embedded"},
-          {"id": "d", "text": "A model with no accountable owner"}
+          {"id": "d", "text": "A rotational operating model where accountability moves with the incident on-call schedule"},
+          {"id": "a", "text": "Central"},
+          {"id": "b", "text": "Federated"}
         ],
         "correctOptionIds": ["a", "b", "c"],
         "explanation": "Central, federated, and embedded models distribute authority and capability differently. Every model still needs accountability.",
@@ -103,10 +103,10 @@
         "id": "CE-401-23-Q3", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "Who should approve policy meaning in Meridian’s operating model?",
         "options": [
+          {"id": "b", "text": "The retrieval engineer when policy is stored as structured metadata and the index supports semantic search"},
           {"id": "a", "text": "The authorised policy owner, with the retrieval engineer responsible for index operation"},
-          {"id": "b", "text": "The retrieval engineer alone"},
-          {"id": "c", "text": "The model itself"},
-          {"id": "d", "text": "No one"}
+          {"id": "c", "text": "The central AI team when it operates the production retrieval service"},
+          {"id": "d", "text": "The service owner when customer outcomes are measured through the copilot"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Domain meaning requires domain authority; technical operation and policy approval are different accountabilities.",
@@ -116,10 +116,10 @@
         "id": "CE-401-23-Q4", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "How should a cross-organisation incident be handled?",
         "options": [
+          {"id": "b", "text": "For a cross-team incident, service teams choose their own rollback timing"},
           {"id": "a", "text": "A named incident owner coordinates stop, rollback, communication, and recovery decisions"},
-          {"id": "b", "text": "Every team acts independently without a lead"},
-          {"id": "c", "text": "No one is informed"},
-          {"id": "d", "text": "The model chooses the incident owner"}
+          {"id": "c", "text": "When the index triggers an incident, the retrieval team approves policy changes"},
+          {"id": "d", "text": "The service owner handles communication after each team closes its own incident record without a shared recovery decision"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Cross-boundary incidents need explicit coordination and decision rights rather than diffused responsibility.",
@@ -129,10 +129,10 @@
         "id": "CE-401-23-Q5", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "What makes reviewer capacity meaningful?",
         "options": [
-          {"id": "a", "text": "Sufficient time, source access, authority, escalation routes, and backup coverage"},
-          {"id": "b", "text": "A name in a RACI with no time or authority"},
-          {"id": "c", "text": "Unlimited alerts with no prioritisation"},
-          {"id": "d", "text": "Speed targets that punish verification"}
+          {"id": "b", "text": "A named reviewer with authority when source access arrives after review"},
+          {"id": "c", "text": "Reviewer capacity is measured by alert count with fixed review time"},
+          {"id": "d", "text": "A backup reviewer with escalation authority while source access is pending"},
+          {"id": "a", "text": "Sufficient time, source access, authority, escalation routes, and backup coverage"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Oversight requires the capacity and authority to inspect and act, not just a named reviewer.",
@@ -143,9 +143,9 @@
         "question": "How should centralisation and federation be evaluated?",
         "options": [
           {"id": "a", "text": "By domain authority, risk, scale, standards, and escalation effectiveness"},
-          {"id": "b", "text": "By assuming central always works"},
-          {"id": "c", "text": "By assuming federation eliminates accountability"},
-          {"id": "d", "text": "By team count alone"}
+          {"id": "c", "text": "Prefer a federated model when domain teams move faster"},
+          {"id": "b", "text": "Prefer centralisation when the platform team has more reviewers"},
+          {"id": "d", "text": "Use platform cost to choose the operating model when incident ownership is documented"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Operating-model trade-offs depend on domain and operational context, not a universal organisational preference.",
@@ -155,10 +155,10 @@
         "id": "CE-401-23-Q7", "type": "multiple-choice", "cognitiveLevel": "failure",
         "question": "Which practice challenges ‘one AI team owns everything’ and automatic human-in-the-loop accountability?",
         "options": [
+          {"id": "b", "text": "Assign policy approval to the central team when it has the largest reviewer pool and operates the retrieval service"},
+          {"id": "c", "text": "Add a reviewer to the RACI and measure oversight by completed review counts across policy and incident queues"},
           {"id": "a", "text": "Name the accountable person and verify their authority, time, information, and escalation route"},
-          {"id": "b", "text": "Assign every decision to one central team"},
-          {"id": "c", "text": "Add a reviewer with no capacity or authority"},
-          {"id": "d", "text": "Ignore domain owners"}
+          {"id": "d", "text": "Treat the service owner as accountable because the central team handles incident escalation"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Accountability is demonstrated by capable decision rights and operation, not by team labels or reviewer presence.",
@@ -168,10 +168,10 @@
         "id": "CE-401-23-Q8", "type": "multiple-choice", "cognitiveLevel": "artifact",
         "question": "An operating-model canvas lists teams but no decision rights, capacity, incentives, or escalation path. What is the best revision?",
         "options": [
+          {"id": "b", "text": "Add an org-chart link and reviewer names when the canvas already lists team missions and retrieval ownership"},
+          {"id": "c", "text": "Add decision rights for policy owners while leaving incident escalation to informal handoffs"},
           {"id": "a", "text": "Add RACI, decision rights, reviewer capacity, incentive safeguards, and incident escalation"},
-          {"id": "b", "text": "Accept it because every team is named"},
-          {"id": "c", "text": "Remove domain owners"},
-          {"id": "d", "text": "Give one team every decision without support"}
+          {"id": "d", "text": "Add reviewer capacity targets without decision authority or incentive safeguards"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "The canvas needs to explain how decisions and incidents actually work, not only show an org chart.",

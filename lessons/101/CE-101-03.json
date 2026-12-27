@@ -78,9 +78,9 @@
         "question": "What does ‘socio-technical system’ emphasise in this lesson?",
         "options": [
           {"id": "a", "text": "People, incentives, workflows, artifacts, and technology interact"},
-          {"id": "b", "text": "Only software components matter"},
-          {"id": "c", "text": "Only organisational charts matter"},
-          {"id": "d", "text": "Model output is always the final service outcome"}
+          {"id": "b", "text": "The technical pipeline can be evaluated independently of the people using it"},
+          {"id": "c", "text": "The organisational chart alone determines how context is used"},
+          {"id": "d", "text": "A generated answer is the final outcome regardless of subsequent human action"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Socio-technical analysis connects human and technical elements rather than treating either in isolation.",
@@ -90,62 +90,63 @@
         "id": "CE-101-03-Q2", "type": "multi-select", "cognitiveLevel": "recall",
         "question": "What does meaningful human accountability require? Select all that apply.",
         "options": [
-          {"id": "a", "text": "A named responsible role"},
           {"id": "b", "text": "Time and evidence to review"},
           {"id": "c", "text": "Authority and an escalation route"},
-          {"id": "d", "text": "A name in a diagram with no ability to act"}
+          {"id": "d", "text": "A name in a diagram with no ability to act"},
+          {"id": "a", "text": "A named responsible role"}
         ],
         "correctOptionIds": ["a", "b", "c"],
         "explanation": "Accountability requires capacity, information, and authority. A name without the ability to act is not meaningful oversight.",
         "difficulty": "foundation", "concept": "human accountability"
       },
       {
-        "id": "CE-101-03-Q3", "type": "multiple-choice", "cognitiveLevel": "application",
-        "question": "Meridian retrieves the correct policy but rewards only closure speed. What is the most likely system outcome?",
+        "id": "CE-101-03-Q3", "type": "multi-select", "cognitiveLevel": "application",
+        "question": "Which rows belong in a Meridian stakeholder–context–action map? Select all that apply.",
         "options": [
-          {"id": "a", "text": "Agents may accept plausible drafts without verification"},
-          {"id": "b", "text": "Retrieval accuracy guarantees safe action"},
-          {"id": "c", "text": "The policy owner becomes unnecessary"},
-          {"id": "d", "text": "Review time automatically increases"}
+          {"id": "b", "text": "Policy owner — accountable for approved meaning — sees authoritative policy versions"},
+          {"id": "c", "text": "Quality reviewer — sees draft and sources — can stop and escalate harm"},
+          {"id": "d", "text": "Customer — affected by the response — needs a fair resolution and explanation"},
+          {"id": "e", "text": "Retrieval engine — owns organisational incentives — approves the final customer action"},
+          {"id": "a", "text": "Service agent — speed incentive — sees the draft only — cannot stop unsafe action"}
         ],
-        "correctOptionIds": ["a"],
-        "explanation": "The incentive shapes reviewer behavior even when the technical retrieval result is correct.",
-        "difficulty": "foundation", "concept": "incentive effects"
+        "correctOptionIds": ["a", "b", "c", "d"],
+        "explanation": "The map connects each actor’s incentive, evidence, action, and authority. The retrieval engine is a technical component, not the owner of organisational incentives or final action.",
+        "difficulty": "foundation", "concept": "Meridian actor mapping"
       },
       {
         "id": "CE-101-03-Q4", "type": "multiple-choice", "cognitiveLevel": "application",
-        "question": "Which intervention best addresses both the technical and organisational parts of Meridian’s failure?",
+        "question": "Meridian retrieves the correct policy but rewards only closure speed. What behaviour should the map predict?",
         "options": [
-          {"id": "a", "text": "Evidence-completeness checks plus review capacity and balanced metrics"},
-          {"id": "b", "text": "A larger prompt with no workflow change"},
-          {"id": "c", "text": "More retrieval results with the same speed-only reward"},
-          {"id": "d", "text": "Removing the policy owner"}
+          {"id": "d", "text": "Retrieval rank will fall because agents respond to the speed incentive"},
+          {"id": "a", "text": "Agents may accept plausible drafts without checking evidence because verification costs time"},
+          {"id": "b", "text": "Agents are likely to spend more time verifying because accurate retrieval removes workload pressure"},
+          {"id": "c", "text": "The policy owner will automatically approve every draft because retrieval found the correct version"}
         ],
         "correctOptionIds": ["a"],
-        "explanation": "The combined intervention addresses evidence visibility and the incentive/capacity problem rather than only one layer.",
-        "difficulty": "foundation", "concept": "combined intervention"
+        "explanation": "The incentive shapes reviewer behavior even when the technical retrieval result is correct. Faster acceptance can externalise verification risk.",
+        "difficulty": "foundation", "concept": "incentive effects"
       },
       {
-        "id": "CE-101-03-Q5", "type": "ordering", "cognitiveLevel": "application",
-        "question": "Order the socio-technical failure chain.",
+        "id": "CE-101-03-Q5", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "Which escalation design gives Northstar a meaningful human accountability point?",
         "options": [
-          {"id": "a", "text": "Correct policy is retrieved"},
-          {"id": "b", "text": "A plausible draft is generated"},
-          {"id": "c", "text": "A speed incentive discourages source review"},
-          {"id": "d", "text": "An unsupported action reaches the customer"}
+          {"id": "a", "text": "Send low-confidence alerts to a shared inbox while the on-duty agent decides whether to continue"},
+          {"id": "b", "text": "Give the operations controller a stop button without source evidence or an escalation threshold"},
+          {"id": "c", "text": "Require two reviewers for every recommendation while leaving the speed-only incentive unchanged"},
+          {"id": "d", "text": "When the current safety rule is missing, suppress expediting and escalate the source gap to the named operations controller, who can stop action"}
         ],
-        "correctOrder": ["a", "b", "c", "d"],
-        "explanation": "Technical success can coexist with organisational failure. The incentive turns a plausible draft into an unsupported action.",
-        "difficulty": "foundation", "concept": "failure chain"
+        "correctOptionIds": ["d"],
+        "explanation": "A usable escalation design combines an observable trigger, a safe decision change, evidence for review, and a named role with stop authority.",
+        "difficulty": "foundation", "concept": "Northstar escalation design"
       },
       {
         "id": "CE-101-03-Q6", "type": "multiple-choice", "cognitiveLevel": "analysis",
         "question": "Why can improving retrieval rank fail to improve the service outcome?",
         "options": [
-          {"id": "a", "text": "Because reviewers may lack time, evidence, authority, or incentives to use it well"},
-          {"id": "b", "text": "Because rank never affects output"},
-          {"id": "c", "text": "Because organisational incentives are always irrelevant"},
-          {"id": "d", "text": "Because service outcomes do not involve people"}
+          {"id": "b", "text": "Because retrieval rank is unrelated to the evidence shown to reviewers"},
+          {"id": "c", "text": "Because organisational incentives can be replaced by a higher similarity threshold"},
+          {"id": "d", "text": "Because service outcomes depend only on the generated answer’s fluency"},
+          {"id": "a", "text": "Because reviewers may lack time, evidence, authority, or incentives to use it well"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Technical quality is necessary in many systems but insufficient when human workflow and incentives prevent its effective use.",
@@ -155,10 +156,10 @@
         "id": "CE-101-03-Q7", "type": "multiple-choice", "cognitiveLevel": "failure",
         "question": "Which signal indicates a responsibility gap?",
         "options": [
-          {"id": "a", "text": "No role has authority to stop a harmful action"},
-          {"id": "b", "text": "A reviewer successfully escalates a suspicious draft"},
           {"id": "c", "text": "A policy owner approves a new version"},
-          {"id": "d", "text": "A trace identifies the source version"}
+          {"id": "d", "text": "A trace identifies the source version"},
+          {"id": "a", "text": "No role has authority to stop a harmful action"},
+          {"id": "b", "text": "A reviewer successfully escalates a suspicious draft"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "If nobody can stop or own the action, accountability is structurally incomplete regardless of how many names appear in a chart.",
@@ -168,10 +169,10 @@
         "id": "CE-101-03-Q8", "type": "multiple-choice", "cognitiveLevel": "artifact",
         "question": "A stakeholder map lists roles but no incentives, evidence seen, or stop authority. What is the best critique?",
         "options": [
+          {"id": "d", "text": "Replace stop authority with a more detailed retrieval architecture diagram"},
           {"id": "a", "text": "Add those dimensions so the map explains behavior rather than only reporting titles"},
           {"id": "b", "text": "The map is sufficient because every role is named"},
-          {"id": "c", "text": "Remove the customers from the map"},
-          {"id": "d", "text": "Replace the map with a model architecture diagram only"}
+          {"id": "c", "text": "Remove incentive and evidence fields so the map contains only reporting titles"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Behavior depends on incentives, information, and authority. A role list alone cannot reveal those mechanisms.",

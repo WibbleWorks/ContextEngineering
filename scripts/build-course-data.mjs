@@ -90,6 +90,45 @@ function validateManifest(manifest) {
   });
 }
 
+function validateNanoProjects(nanoProjects) {
+  if (!Array.isArray(nanoProjects) || nanoProjects.length !== 5) fail('Invalid nano-projects.json: expected five project specs.');
+  const expected = [
+    ['101', 'CE-101-06'],
+    ['201', 'CE-201-12'],
+    ['301', 'CE-301-18'],
+    ['401', 'CE-401-24'],
+    ['PhD', 'CE-PHD-28'],
+  ];
+  nanoProjects.forEach((spec, index) => {
+    if (!isObject(spec) || spec.id !== expected[index][0] || spec.level !== expected[index][0] || spec.anchorLesson !== expected[index][1]) {
+      fail(`Nano-project drift at index ${index}: expected ${expected[index].join(' / ')}.`);
+    }
+    for (const key of ['title', 'input', 'artifact', 'extension']) {
+      if (typeof spec[key] !== 'string' || !spec[key].trim()) fail(`Invalid nano-project ${spec.id}: ${key} must be non-empty.`);
+    }
+    for (const key of ['checklist', 'requiredArtifactFields']) {
+      if (!Array.isArray(spec[key]) || spec[key].length === 0 || spec[key].some((entry) => !isObject(entry) || typeof entry.id !== 'string' || !entry.id.trim() || typeof entry.label !== 'string' || !entry.label.trim())) {
+        fail(`Invalid nano-project ${spec.id}: ${key} must contain labelled IDs.`);
+      }
+    }
+    for (const key of ['failureSignatures', 'businessEvidenceOptions', 'technicalEvidenceOptions']) {
+      if (!Array.isArray(spec[key]) || spec[key].some((item) => typeof item !== 'string' || !item.trim())) fail(`Invalid nano-project ${spec.id}: ${key}.`);
+    }
+  });
+  return nanoProjects;
+}
+
+function validateDiagnostic(diagnostic) {
+  if (!isObject(diagnostic) || diagnostic.ungraded !== true || diagnostic.locksContent !== false || typeof diagnostic.title !== 'string' || typeof diagnostic.instructions !== 'string' || !Array.isArray(diagnostic.areas)) {
+    fail('Invalid diagnostic.json: diagnostic must be ungraded and must not lock content.');
+  }
+  const expected = ['terminology', 'artifacts', 'evidenceFormat', 'reviewTopics'];
+  if (diagnostic.areas.length !== expected.length || diagnostic.areas.some((area, index) => !isObject(area) || area.id !== expected[index] || typeof area.question !== 'string' || typeof area.support !== 'string' || !Array.isArray(area.options) || area.options.length === 0 || area.options.some((option) => typeof option !== 'string' || !option.trim()))) {
+    fail('Invalid diagnostic.json: expected four labelled ungraded areas with options and support text.');
+  }
+  return diagnostic;
+}
+
 function resolveLessonPath(lessonsDirectory, entry) {
   if (typeof entry !== 'string' || entry.trim() === '') fail('Invalid manifest: lesson paths must be non-empty strings.');
   if (isAbsolute(entry)) fail(`Invalid manifest: absolute lesson path is not allowed: ${entry}`);
@@ -140,6 +179,10 @@ export function loadCourse(root = process.cwd()) {
   const result = { course: { ...manifest.course }, levels };
   const capstonePath = resolve(root, 'capstone.json');
   if (existsSync(capstonePath)) result.capstone = readJson(capstonePath, 'capstone.json');
+  const nanoProjectsPath = resolve(root, 'nano-projects.json');
+  if (existsSync(nanoProjectsPath)) result.nanoProjects = validateNanoProjects(readJson(nanoProjectsPath, 'nano-projects.json'));
+  const diagnosticPath = resolve(root, 'diagnostic.json');
+  if (existsSync(diagnosticPath)) result.diagnostic = validateDiagnostic(readJson(diagnosticPath, 'diagnostic.json'));
   return result;
 }
 

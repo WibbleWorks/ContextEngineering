@@ -2,7 +2,7 @@
 
 A working, local-first **30-lesson Context Engineering course** for mixed business and technical learners, from **101 to PhD**.
 
-> **Status:** Interactive course and automated verification are complete. This is a technical release candidate, not an approved human-reviewed release. Learner piloting, independent capstone calibration, and qualified human reviews remain open; see `docs/RELEASE_GATE.md`.
+> **Status:** Integrated fix candidate. The complete gate passes 396 tests, but a fresh whole-branch verdict and human release gates remain open. Learner piloting, independent capstone calibration, qualified human reviews, manual accessibility review, and bounded currency checks are not claimed; see `docs/RELEASE_GATE.md`.
 
 ## Run the course
 
@@ -44,20 +44,23 @@ course-data.js             Generated offline data bundle — do not edit directl
 course-bundle.js           Generated classic IIFE runtime — do not edit directly
 browser-entry.js           Runtime entry point for the IIFE build
 capstone.json              Independent dossier and rubric source
+nano-projects.json         Five artifact-based integrative project specifications
+diagnostic.json            Ungraded, non-blocking starting diagnostic
 lessons/
   manifest.json            Course and level ordering
   lesson.schema.json       Lesson/question authoring contract
   101/ 201/ 301/ 401/ phd/  Authored lesson JSON
 js/
   course.js                Data helpers, search, and HTML allowlist renderer
-  progress.js              Progress, prerequisites, import/export, review queue
+  progress.js              Durable evidence, prerequisites, proposal/nano artifacts, import/export
+  review.js                Review scheduling and due-review selection
   navigation.js            Central guarded navigation
   quiz.js                  Sampling, scoring, and quiz UI
   labs.js                  28-type accessible lab registry
   tokenomics.js            Token, latency, and unit-economics calculations
   capstone.js              Independent capstone review UI
   capstone-shared.js       Pure capstone rubric and evidence validation
-  study-tools.js           Spaced review and certificates
+  study-tools.js           Strict certificate eligibility and local certificate rendering
 sw.js                      Offline precache and fallback
 manifest.webmanifest       Install metadata
 scripts/                   Validator and deterministic data/browser builders
@@ -73,7 +76,7 @@ docs/
 
 ## Author content
 
-Edit lesson JSON, `lessons/manifest.json`, or `capstone.json`; never edit `course-data.js` or `course-bundle.js` directly. Then regenerate both bundles and verify:
+Edit lesson JSON, `lessons/manifest.json`, `capstone.json`, `nano-projects.json`, or `diagnostic.json`; never edit `course-data.js` or `course-bundle.js` directly. Then regenerate both bundles and verify:
 
 ```bash
 npm run validate:final
@@ -105,7 +108,7 @@ npm run test:a11y        # Axe WCAG A/AA scans in 10 UI states
 npm run bundle           # Rebuild only the classic IIFE runtime
 ```
 
-Latest result: **221 Node tests passed, all 30 browser lessons/labs/quizzes passed, security and keyboard-focus smoke passed, and 10 axe states reported 0 violations**. Exact output and environment are recorded in `docs/VALIDATION.md`.
+Integrated candidate gate: **396 Node tests passed, all 30 browser lessons/labs/quizzes passed, security, recording, recovery, offline-update, mobile-accessibility and keyboard-focus smoke passed, and 10 axe states reported 0 violations**. A fresh whole-branch verdict and human gates remain open; see `docs/VALIDATION.md` and `docs/RELEASE_GATE.md`.
 
 ## Privacy and progress
 
@@ -118,7 +121,7 @@ Latest result: **221 Node tests passed, all 30 browser lessons/labs/quizzes pass
 
 ## Sources and current claims
 
-`docs/sources/source-register.md` records F1–F6 with exact URLs, publication details, access dates, supported claims, and limitations. `docs/sources/verification-2026-12.md` records the claim matrix and exclusions.
+`docs/sources/source-register.md` records F1–F6 with exact URLs, publication details, access dates, supported claims, and limitations. `docs/sources/verification-2026-12.md` records the claim matrix and exclusions. `docs/sources/lesson-currency-matrix.md` tracks all 30 lesson-specific reviews and explicitly marks unperformed topic/current-state reviews OPEN.
 
 Current vendor prices, context-window limits, cache/tool-charging semantics, API support, standards adoption, and current market positioning are deliberately excluded pending fresh primary-source review. Economic examples use illustrative units.
 

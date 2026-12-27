@@ -4,6 +4,9 @@ import { readFileSync } from 'node:fs';
 import { resolve, sep } from 'node:path';
 import vm from 'node:vm';
 
+const fixtureNanoProjects = JSON.parse(readFileSync(resolve(import.meta.dirname, '..', 'nano-projects.json'), 'utf8'));
+const FIXTURE_DATE = '2026-12-27T00:00:00Z';
+
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -51,11 +54,42 @@ export function loadCourse(root) {
   return JSON.parse(JSON.stringify(context.CONTEXT_COURSE));
 }
 
-export function progressFixture(completedLessons, currentLessonId = null) {
+function fixtureNanoEvidence(spec) {
+  return {
+    completedAt: FIXTURE_DATE,
+    artifacts: Object.fromEntries(spec.requiredArtifactFields.map((field) => [field.id, `Fixture ${field.label} artifact (test data)`])),
+    confirmations: Object.fromEntries(spec.checklist.map((item) => [item.id, true])),
+  };
+}
+
+function fixtureProposalReview() {
+  return {
+    status: 'approved',
+    proposalArtifact: 'Fixture proposal artifact/reference (test data)',
+    panelFeedback: 'Fixture panel feedback (test data; not human review)',
+    revisionLog: 'Fixture revision log (test data)',
+    reviewedAt: FIXTURE_DATE,
+    reviewer: { name: 'Fixture Reviewer (test data)', role: 'Automated fixture metadata; not independent human review' },
+    localAttestation: true,
+    attestationStatus: 'unverified-local',
+  };
+}
+
+export function progressFixture(completedLessons, currentLessonId = null, lessons = []) {
   const quizAttempts = Object.fromEntries(completedLessons
     .filter((id) => id.startsWith('CE-') && id !== 'CE-PHD-30')
-    .map((id) => [id, [{ passed: true, score: 100, earned: 1, possible: 1, completedAt: '2026-12-27T00:00:00Z' }]]));
+    .map((id) => {
+      const lesson = lessons.find((item) => item.id === id);
+      const questions = lesson?.quiz?.questions?.slice(0, lesson.quiz.sampleSize) ?? [];
+      const possible = questions.reduce((total, question) => total + (question.type === 'constructed-response' ? question.rubric.reduce((sum, criterion) => sum + criterion.points, 0) : 1), 0) || 1;
+      return [id, [{ passed: true, score: 100, earned: possible, possible, completedAt: '2026-12-27T00:00:00Z', questionIds: questions.map((question) => question.id), conceptScores: {} }]];
+    }));
   const completionEvidence = Object.fromEntries(Object.entries(quizAttempts).map(([id, attempts]) => [id, attempts[0]]));
+  const nanoProjects = Object.fromEntries(fixtureNanoProjects
+    .filter((spec) => spec.id === 'PhD' ? completedLessons.includes('PHD-NANO') : completedLessons.includes(spec.anchorLesson))
+    .map((spec) => [spec.id, fixtureNanoEvidence(spec)]));
+  const hasPhdMilestone = completedLessons.includes('PHD-NANO');
+  const proposalRequired = currentLessonId === 'CE-PHD-30' || completedLessons.includes('CE-PHD-30');
   return {
     version: 1,
     completedLessons: [...completedLessons],
@@ -63,17 +97,15 @@ export function progressFixture(completedLessons, currentLessonId = null) {
     completionEvidence,
     notes: {},
     currentLessonId,
+    selectedCase: null,
     reviewQueue: [],
     reviewSchedule: {},
-    milestoneEvidence: completedLessons.includes('PHD-NANO') ? {
-      completedAt: '2026-12-27T00:00:00Z',
-      requirements: [
-        'Research question and comparable baseline',
-        'Holdout, metrics, and risk slices',
-        'Limitations and reproducibility materials',
-        'Risk review and a decision-changing result',
-      ],
+    milestoneEvidence: hasPhdMilestone ? {
+      completedAt: FIXTURE_DATE,
+      requirements: fixtureNanoProjects.find((spec) => spec.id === 'PhD').checklist.map((item) => item.label),
     } : null,
+    nanoProjects,
+    proposalReview: proposalRequired ? fixtureProposalReview() : null,
     capstoneResult: null,
     theme: 'light',
     lastVisited: null,

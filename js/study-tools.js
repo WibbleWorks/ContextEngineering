@@ -1,102 +1,31 @@
 import { flattenLessons } from './course.js';
-import { capstoneResultPasses } from './capstone-shared.js';
+import { createProgress, normaliseProgress } from './progress.js';
+import { validDate } from './review.js';
 
-const DAY_MS = 86400000;
-const INTERVALS = [1, 3, 7];
-
-function isObject(value) {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function validDate(value) {
-  return typeof value === 'string' && value.length >= 10 && Number.isFinite(Date.parse(value));
-}
-
-export function normaliseReviewSchedule(input) {
-  if (!isObject(input)) throw new Error('Review schedule must be an object.');
-  const output = {};
-  for (const [questionId, value] of Object.entries(input)) {
-    if (!questionId.startsWith('CE-') || !isObject(value)) throw new Error(`Invalid review schedule entry: ${questionId}`);
-    for (const key of Object.keys(value)) {
-      if (!['intervalDays', 'repetitions', 'dueAt', 'lastReviewed'].includes(key)) throw new Error(`Unsafe review schedule field: ${key}`);
-    }
-    if (![0, 1, 3, 7].includes(value.intervalDays)) throw new Error(`Invalid review interval for ${questionId}`);
-    if (!Number.isInteger(value.repetitions) || value.repetitions < 0) throw new Error(`Invalid repetitions for ${questionId}`);
-    if (!validDate(value.dueAt) || !validDate(value.lastReviewed)) throw new Error(`Invalid review date for ${questionId}`);
-    output[questionId] = {
-      intervalDays: value.intervalDays,
-      repetitions: value.repetitions,
-      dueAt: value.dueAt,
-      lastReviewed: value.lastReviewed,
-    };
-  }
-  return output;
-}
-
-export function reviewScheduled(schedule, questionId, correct, now = new Date()) {
-  if (typeof questionId !== 'string' || !questionId.startsWith('CE-')) throw new Error('A valid question ID is required.');
-  const timestamp = now instanceof Date ? now : new Date(now);
-  if (!Number.isFinite(timestamp.getTime())) throw new Error('Invalid review timestamp.');
-  const current = normaliseReviewSchedule(schedule);
-  const previous = current[questionId] ?? { intervalDays: 0, repetitions: 0 };
-  const repetitions = correct ? previous.repetitions + 1 : 0;
-  const intervalDays = correct ? INTERVALS[Math.min(repetitions - 1, INTERVALS.length - 1)] : 0;
-  return {
-    ...current,
-    [questionId]: {
-      intervalDays,
-      repetitions,
-      dueAt: new Date(timestamp.getTime() + intervalDays * DAY_MS).toISOString(),
-      lastReviewed: timestamp.toISOString(),
-    },
-  };
-}
-
-export function dueReviews(schedule, now = new Date()) {
-  const timestamp = now instanceof Date ? now : new Date(now);
-  if (!Number.isFinite(timestamp.getTime())) throw new Error('Invalid review timestamp.');
-  return Object.entries(normaliseReviewSchedule(schedule))
-    .filter(([, value]) => Date.parse(value.dueAt) <= timestamp.getTime())
-    .sort(([leftId, left], [rightId, right]) => Date.parse(left.dueAt) - Date.parse(right.dueAt) || leftId.localeCompare(rightId))
-    .map(([questionId]) => questionId);
-}
-
-export function getReviewIds(progress, now = new Date()) {
-  return [...new Set([...(progress.reviewQueue ?? []), ...dueReviews(progress.reviewSchedule ?? {}, now)])];
-}
+export { normaliseReviewSchedule, reviewScheduled, dueReviews, getReviewIds } from './review.js';
 
 export function certificateEligible(progress, course) {
   const lessons = flattenLessons(course);
   if (lessons.length === 0) return false;
   const completed = new Set(progress.completedLessons ?? []);
-  for (const lesson of lessons) {
-    if (!completed.has(lesson.id)) return false;
-    for (const prerequisite of lesson.prerequisites ?? []) {
-      if (!completed.has(prerequisite)) return false;
-    }
-    if (lesson.id === 'CE-PHD-30') {
-      if (!capstoneResultPasses(progress.capstoneResult, course.capstone)) return false;
-      continue;
-    }
-    const passingScore = lesson.quiz?.passingScore;
-    const retainedEvidence = progress.completionEvidence?.[lesson.id];
-    const attempts = retainedEvidence ? [retainedEvidence, ...(progress.quizAttempts?.[lesson.id] ?? [])] : (progress.quizAttempts?.[lesson.id] ?? []);
-    const hasPassingAttempt = attempts.some((attempt) => {
-      if (attempt?.passed !== true) return false;
-      if (typeof passingScore !== 'number') return true;
-      if (typeof attempt.earned === 'number' && typeof attempt.possible === 'number' && attempt.possible > 0) {
-        return attempt.score === Math.round((attempt.earned / attempt.possible) * 100) && (attempt.earned / attempt.possible) * 100 >= passingScore;
-      }
-      return typeof attempt.score === 'number' && attempt.score >= passingScore;
-    });
-    if (!hasPassingAttempt) return false;
+  if (!lessons.every((lesson) => completed.has(lesson.id))) return false;
+  const nanoProjects = Array.isArray(course.nanoProjects) ? course.nanoProjects : null;
+  const anchors = ['CE-101-06', 'CE-201-12', 'CE-301-18', 'CE-401-24', 'CE-PHD-28'];
+  const expectsNanoProjects = anchors.every((id) => lessons.some((lesson) => lesson.id === id));
+  if (expectsNanoProjects) {
+    if (!nanoProjects || ['101', '201', '301', '401', 'PhD'].some((id) => !nanoProjects.some((spec) => spec.id === id))) return false;
   }
-  if (completed.has('PHD-NANO') && (!completed.has('CE-PHD-28') || !progress.milestoneEvidence)) return false;
-  return true;
+  if (nanoProjects && nanoProjects.some((spec) => !progress.nanoProjects?.[spec.id])) return false;
+  try {
+    normaliseProgress({ ...createProgress(), ...progress }, lessons, { requirePassingAttempts: true, capstone: course.capstone, nanoProjects });
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function createCertificateModel(course, progress, { learnerName = '', issuedAt = new Date().toISOString() } = {}) {
-  if (!certificateEligible(progress, course)) throw new Error('Certificate requires all lessons to be complete.');
+  if (!certificateEligible(progress, course)) throw new Error('Certificate requires all lessons to be complete and valid.');
   const name = learnerName.trim() || 'Independent learner';
   if (name.length > 80) throw new Error('Learner name must be 80 characters or fewer.');
   if (!validDate(issuedAt)) throw new Error('Invalid certificate issue date.');
@@ -108,7 +37,7 @@ export function createCertificateModel(course, progress, { learnerName = '', iss
     issuedAt,
     lessonsCompleted: lessons.length,
     totalLessons: lessons.length,
-    statement: `${name} completed all ${lessons.length} lessons in ${course.course.title}, including lessons, assessments, labs, and the independent capstone brief.`,
+    statement: `${name} completed all ${lessons.length} lessons and recorded the required local assessment evidence in ${course.course.title}.`,
   };
 }
 

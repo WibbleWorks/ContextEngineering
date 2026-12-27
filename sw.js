@@ -7,10 +7,13 @@ const ASSETS = [
   './course-bundle.js',
   './course-data.js',
   './capstone.json',
+  './nano-projects.json',
+  './diagnostic.json',
   './icon.svg',
   './manifest.webmanifest',
   './js/course.js',
   './js/progress.js',
+  './js/review.js',
   './js/navigation.js',
   './js/quiz.js',
   './js/capstone.js',
@@ -38,30 +41,32 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+async function networkFirst(request, cacheKey, navigation) {
+  try {
+    const response = await fetch(request);
+    if (response.ok) {
+      const cache = await caches.open(CACHE);
+      await cache.put(cacheKey, response.clone());
+      return response;
+    }
+    const cached = await caches.match(cacheKey);
+    return cached || response;
+  } catch {
+    const cached = await caches.match(cacheKey);
+    if (cached) return cached;
+    if (navigation) {
+      const index = await caches.match('./index.html');
+      if (index) return index;
+    }
+    return Response.error();
+  }
+}
+
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-
-  if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          event.waitUntil(caches.open(CACHE).then((cache) => cache.put('./index.html', response.clone())));
-          return response;
-        })
-        .catch(() => caches.match('./index.html')),
-    );
-    return;
-  }
-
-  event.respondWith(
-    fetch(request)
-      .then((response) => {
-        if (response.ok) event.waitUntil(caches.open(CACHE).then((cache) => cache.put(request, response.clone())));
-        return response;
-      })
-      .catch(() => caches.match(request).then((cached) => cached || caches.match('./index.html'))),
-  );
+  const navigation = request.mode === 'navigate';
+  event.respondWith(networkFirst(request, navigation ? './index.html' : request, navigation));
 });

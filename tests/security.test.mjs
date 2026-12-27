@@ -26,7 +26,7 @@ async function importPayload(text) {
 
 try {
   await page.goto(`${server.origin}/index.html`, { waitUntil: 'networkidle' });
-  await page.goto(`${server.origin}/index.html#lesson=CE-101-02`, { waitUntil: 'networkidle' });
+  await page.evaluate(() => history.replaceState(null, '', '#lesson=CE-101-02'));
   await page.reload({ waitUntil: 'networkidle' });
   assert.equal(await page.locator('#lesson-title').textContent(), lessons[0].title, 'Locked direct hash must not open Lesson 2');
   assert.match(await page.locator('#status-message').textContent(), /locked/i, 'Locked navigation should explain the fallback');
@@ -60,7 +60,7 @@ try {
 
   await page.evaluate((progress) => {
     localStorage.setItem('contextEngineeringCourseProgress', JSON.stringify(progress));
-  }, progressFixture([...lessons.map((lesson) => lesson.id), 'PHD-NANO'], 'CE-101-01'));
+  }, progressFixture([...lessons.map((lesson) => lesson.id), 'PHD-NANO'], 'CE-101-01', lessons));
   await page.evaluate(() => {
     const progress = JSON.parse(localStorage.getItem('contextEngineeringCourseProgress'));
     progress.capstoneResult = { reviewer: 'Security Reviewer', reviewedAt: '2026-12-27T00:00:00Z', total: 24, riskScore: 4, passed: true, independentAttestation: true, noZero: true, criticalIssue: false, scores: { C1: 4, C2: 4, C3: 4, C4: 4, C5: 4, C6: 4 } };

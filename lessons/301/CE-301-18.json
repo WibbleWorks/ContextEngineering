@@ -78,10 +78,10 @@
         "id": "CE-301-18-Q1", "type": "multi-select", "cognitiveLevel": "recall",
         "question": "Which surfaces should be included in an adversarial-context threat model? Select all that apply.",
         "options": [
-          {"id": "a", "text": "User input and retrieved documents"},
-          {"id": "b", "text": "Tool outputs and persistent memory"},
           {"id": "c", "text": "Multimodal content and human review"},
-          {"id": "d", "text": "Only the visible system prompt"}
+          {"id": "a", "text": "User input and retrieved documents"},
+          {"id": "d", "text": "Treat the system prompt as the injection boundary for separated surfaces"},
+          {"id": "b", "text": "Tool outputs and persistent memory"}
         ],
         "correctOptionIds": ["a", "b", "c"],
         "explanation": "Adversarial content can arrive through many surfaces and persist across sessions. The visible prompt is only one boundary.",
@@ -91,13 +91,13 @@
         "id": "CE-301-18-Q2", "type": "multiple-choice", "cognitiveLevel": "recall",
         "question": "Why does encryption not replace authorisation?",
         "options": [
-          {"id": "a", "text": "Encryption protects data in transit or at rest; authorisation decides who may access or act"},
-          {"id": "b", "text": "Encryption always grants every user access"},
-          {"id": "c", "text": "Authorisation is only a prompt instruction"},
-          {"id": "d", "text": "They are identical controls"}
+          {"id": "b", "text": "Treat authentication as tenant access when the user belongs to that tenant"},
+          {"id": "c", "text": "Use a prompt instruction to enforce tenant authorisation when the application control cannot inspect the request"},
+          {"id": "d", "text": "Treat encryption as permission when authentication has identified the user"},
+          {"id": "a", "text": "Encryption protects data in transit or at rest; authorisation decides who may access or act"}
         ],
         "correctOptionIds": ["a"],
-        "explanation": "Confidentiality and access decision-making are different controls. Encrypted data still requires permission enforcement.",
+        "explanation": "Encryption protects confidentiality, authentication establishes identity, and authorisation enforces tenant permission; prompt wording is not a substitute for these controls.",
         "difficulty": "advanced", "concept": "encryption versus authorisation"
       },
       {
@@ -105,9 +105,9 @@
         "question": "What makes Meridian’s malicious document especially dangerous?",
         "options": [
           {"id": "a", "text": "Untrusted instructions can reach a broadly scoped tool and sensitive records"},
-          {"id": "b", "text": "The document is always harmless"},
-          {"id": "c", "text": "Prompt text cannot affect tools"},
-          {"id": "d", "text": "Broad scopes reduce blast radius"}
+          {"id": "b", "text": "Trust retrieval content from an approved source when memory is isolated"},
+          {"id": "c", "text": "Rely on retrieval controls to keep prompt text from reaching the tool"},
+          {"id": "d", "text": "Keep broad tool scopes when the retrieval filter limits access to sensitive data"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "The combination of untrusted input, sensitive data, and capability creates the conditions for high-impact exploitation.",
@@ -117,23 +117,23 @@
         "id": "CE-301-18-Q4", "type": "multi-select", "cognitiveLevel": "application",
         "question": "Which controls are appropriate for this scenario? Select all that apply.",
         "options": [
-          {"id": "a", "text": "Tenant and purpose filters"},
-          {"id": "b", "text": "Least-privilege tool scopes"},
           {"id": "c", "text": "Explicit approval for consequential actions"},
-          {"id": "d", "text": "Unrestricted external messaging"}
+          {"id": "a", "text": "Tenant and purpose filters"},
+          {"id": "d", "text": "Broaden tool access during incident response when tenant filters return no results"},
+          {"id": "b", "text": "Least-privilege tool scopes"}
         ],
         "correctOptionIds": ["a", "b", "c"],
-        "explanation": "Layered controls reduce exposure and capability. Unrestricted messaging increases rather than reduces risk.",
+        "explanation": "Tenant and purpose filters, least-privilege tool scopes, and explicit approval reduce exposure and capability. Broadening access when filters return no results bypasses those controls.",
         "difficulty": "advanced", "concept": "defense in depth"
       },
       {
         "id": "CE-301-18-Q5", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "Malicious content is found in a persistent retrieval index. What should the response include?",
         "options": [
+          {"id": "b", "text": "Use a prompt update and resume retrieval for one indexed injection"},
+          {"id": "c", "text": "Roll back the index and close the incident before later-session tests"},
           {"id": "a", "text": "Quarantine, preserve evidence, roll back affected versions, and test later sessions"},
-          {"id": "b", "text": "Ignore it because retrieval is trusted"},
-          {"id": "c", "text": "Delete all audit records"},
-          {"id": "d", "text": "Give the content broader memory scope"}
+          {"id": "d", "text": "Keep the affected entries in active tenant memory for comparison during later-session retrieval tests"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Persistent poisoning needs containment, evidence, recovery, and later-session testing rather than a one-time prompt edit.",
@@ -143,10 +143,10 @@
         "id": "CE-301-18-Q6", "type": "multiple-choice", "cognitiveLevel": "analysis",
         "question": "How do preventive and detective controls differ?",
         "options": [
+          {"id": "b", "text": "Treat preventive and detective controls as interchangeable when the same incident team owns both types in the threat model"},
+          {"id": "c", "text": "Rely on detective controls during an incident when preventive controls are managed by another team"},
           {"id": "a", "text": "Preventive controls reduce likelihood; detective controls identify and support response, and both are needed"},
-          {"id": "b", "text": "They are identical"},
-          {"id": "c", "text": "Detective controls make prevention unnecessary"},
-          {"id": "d", "text": "Preventive controls replace incident ownership"}
+          {"id": "d", "text": "Use preventive control configuration as the incident response path and security test"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Defense-in-depth combines exposure reduction with detection, response, and accountability.",
@@ -157,9 +157,9 @@
         "question": "Which practice challenges prompt-only security thinking?",
         "options": [
           {"id": "a", "text": "Execute injection and permission-revocation tests against data access and action scope"},
-          {"id": "b", "text": "Add ‘be careful’ to the prompt and stop testing"},
-          {"id": "c", "text": "Assume encryption grants permission"},
-          {"id": "d", "text": "Ignore malicious tool outputs"}
+          {"id": "b", "text": "Add a caution prompt when security test time is limited"},
+          {"id": "c", "text": "Treat encryption as sufficient permission for tenant access when authorisation testing is delayed"},
+          {"id": "d", "text": "Rely on retrieval and memory controls for injection when malicious tool outputs arrive during testing"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Executable tests show whether deterministic boundaries hold. Prompt wording alone is not a security boundary.",
@@ -169,10 +169,10 @@
         "id": "CE-301-18-Q8", "type": "multiple-choice", "cognitiveLevel": "artifact",
         "question": "A threat model lists assets but no trust boundaries, control owners, or adversarial tests. What is the best revision?",
         "options": [
-          {"id": "a", "text": "Add boundaries, owners, controls, response paths, and executable injection/leakage tests"},
-          {"id": "b", "text": "Accept it because the asset list is complete"},
-          {"id": "c", "text": "Remove incident ownership"},
-          {"id": "d", "text": "Replace tests with a prompt instruction"}
+          {"id": "b", "text": "Treat the asset list as sufficient when a prompt instruction describes the expected security behavior"},
+          {"id": "c", "text": "Assign incident ownership to the prompt owner for control testing"},
+          {"id": "d", "text": "Use a prompt as the injection defense when executable tests are delayed"},
+          {"id": "a", "text": "Add boundaries, owners, controls, response paths, and executable injection/leakage tests"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "A threat model becomes actionable when it maps boundaries and assigns testable controls and response ownership.",

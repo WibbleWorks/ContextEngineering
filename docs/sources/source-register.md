@@ -4,6 +4,8 @@
 **Scope:** Sources cited by lesson JSON as F1–F6, plus supplementary evidence used to bound claims.  
 **Method:** Primary publications and official project pages were preferred. Search results were used for discovery, not as final evidence. Direct page fetches are distinguished from search leads. No current vendor prices or unsupported current-state claims are admitted.
 
+**Lesson-specific gaps:** See `lesson-currency-matrix.md`; central F1–F6 registration does not mark those topic reviews complete.
+
 ### F1 — Retrieval-augmented generation foundations
 
 - **Title:** Patrick Lewis et al., *Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks*
@@ -59,8 +61,8 @@
 ### F6 — Memory, state, and adaptation taxonomy
 
 - **Title:** Yaxiong Wu, Sheng Liang, Chen Zhang, Yichao Wang, Yongyue Zhang, Huifeng Guo, Ruiming Tang, and Yong Liu, *From Human Memory to AI Memory: A Survey on Memory Mechanisms in the Era of LLMs*
-- **URL:** https://arxiv.org/html/2504.15965v1
-- **Publication/version:** arXiv:2504.15965v1, 22 April 2025.
+- **URL:** https://arxiv.org/abs/2504.15965
+- **Publication/version:** arXiv:2504.15965v2; submitted 22 April 2025, revised 23 April 2025.
 - Accessed: 2026-12-27
 - Status: verified-primary-survey-with-limits
 - **Supported claims:** The authors organise memory across object, form, and time dimensions and eight quadrants, including personal/system memory and parametric/non-parametric forms. This supports distinguishing conversation history, external memory, operational state, and model-parameter adaptation.

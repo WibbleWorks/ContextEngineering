@@ -11,6 +11,11 @@ const context = {};
 vm.runInNewContext(readFileSync(resolve(root, 'course-data.js'), 'utf8'), context);
 const course = JSON.parse(JSON.stringify(context.CONTEXT_COURSE));
 const lessons = flattenLessons(course);
+for (const relativePath of ['lessons/301/CE-301-16.json', 'lessons/401/CE-401-20.json', 'lessons/401/CE-401-22.json']) {
+  const editedLesson = JSON.parse(readFileSync(resolve(root, relativePath), 'utf8'));
+  const index = lessons.findIndex((lesson) => lesson.id === editedLesson.id);
+  if (index >= 0) lessons[index] = editedLesson;
+}
 
 test('every lesson lab type resolves in the 28-type registry', () => {
   assert.equal(Object.keys(LAB_CONFIGS).length, 28);
@@ -69,15 +74,19 @@ test('every lab evaluates default form input without crashing', () => {
   }
 });
 
-test('Token’omics lab rejects fractional attempts and impossible cache subsets', () => {
+test('Token’omics lab rejects fractional trace tokens and impossible cache subsets', () => {
   const lesson = lessons.find((item) => item.id === 'CE-301-16');
-  const fields = LAB_CONFIGS['tokenomics-calculator'].fields(lesson.lab.data);
-  const values = Object.fromEntries(fields.map((field) => [field.name, field.default]));
-  values.attempts = 3.5;
-  assert.throws(() => evaluateLab('tokenomics-calculator', values, lesson.lab.data, { course }), /integer/i);
-  values.attempts = 3;
-  values.cached = 50000;
-  assert.throws(() => evaluateLab('tokenomics-calculator', values, lesson.lab.data, { course }), /cached.*input|subset/i);
+  const values = {
+    attemptIds: lesson.lab.data.attempts.map((attempt) => attempt.id),
+    retrievalCallIds: lesson.lab.data.additionalRetrievalCalls.map((call) => call.id),
+    protectEvidence: true,
+  };
+  const fractional = structuredClone(lesson.lab.data);
+  fractional.attempts[0].instructionTokens = 1.5;
+  assert.throws(() => evaluateLab('tokenomics-calculator', values, fractional, { course }), /integer/i);
+  const impossibleCache = structuredClone(lesson.lab.data);
+  impossibleCache.attempts[0].cachedTokensIncludedInInput = 50000;
+  assert.throws(() => evaluateLab('tokenomics-calculator', values, impossibleCache, { course }), /cached.*input|subset/i);
 });
 
 test('token-budget evaluator rejects fractional token and latency counts', () => {
@@ -91,14 +100,19 @@ test('token-budget evaluator rejects fractional token and latency counts', () =>
   assert.throws(() => evaluateLab('token-budget', values, lesson.lab.data, { course }), /integer/i);
 });
 
-test('Token’omics calculator rejects fractional and negative latency', () => {
+test('Token’omics calculator rejects fractional and negative trace latency', () => {
   const lesson = lessons.find((item) => item.id === 'CE-301-16');
-  const fields = LAB_CONFIGS['tokenomics-calculator'].fields(lesson.lab.data);
-  const values = Object.fromEntries(fields.map((field) => [field.name, field.default]));
-  values['latency-retrieval'] = 0.5;
-  assert.throws(() => evaluateLab('tokenomics-calculator', values, lesson.lab.data, { course }), /integer/i);
-  values['latency-retrieval'] = -1;
-  assert.throws(() => evaluateLab('tokenomics-calculator', values, lesson.lab.data, { course }), /non-negative|integer/i);
+  const values = {
+    attemptIds: lesson.lab.data.attempts.map((attempt) => attempt.id),
+    retrievalCallIds: lesson.lab.data.additionalRetrievalCalls.map((call) => call.id),
+    protectEvidence: true,
+  };
+  const fractional = structuredClone(lesson.lab.data);
+  fractional.attempts[0].latencyMs.retrieval = 0.5;
+  assert.throws(() => evaluateLab('tokenomics-calculator', values, fractional, { course }), /integer/i);
+  const negative = structuredClone(lesson.lab.data);
+  negative.attempts[0].latencyMs.retrieval = -1;
+  assert.throws(() => evaluateLab('tokenomics-calculator', values, negative, { course }), /non-negative|integer/i);
 });
 
 test('roadmap lab rejects deterministic routes without evidence or alternatives', () => {

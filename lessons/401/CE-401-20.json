@@ -57,13 +57,13 @@
   "lab": {
     "type": "unit-economics",
     "title": "Model cost per verified outcome",
-    "description": "Edit service costs and success rates, compare optimisation scenarios, and test sensitivity and incentives.",
+    "description": "Edit service, tool, and failure costs and success rates, compare optimisation scenarios, and test sensitivity and incentives.",
     "data": {
-      "baseline": {"attempts": 100, "modelCost": 100, "reviewCost": 30, "reworkCost": 20, "oversightCost": 10, "verifiedSuccesses": 80, "harmfulCases": 2, "unresolvedCases": 18},
+      "baseline": {"attempts": 100, "modelCost": 100, "reviewCost": 30, "reworkCost": 20, "oversightCost": 10, "toolCost": 0, "failureCost": 0, "verifiedSuccesses": 80, "harmfulCases": 2, "unresolvedCases": 18},
       "scenarios": [
-        {"id": "acceptance-drop", "verifiedSuccesses": 60, "reviewCost": 45, "reworkCost": 35},
-        {"id": "price-drop", "modelCost": 60, "reviewCost": 30, "reworkCost": 20, "oversightCost": 10, "verifiedSuccesses": 80},
-        {"id": "demand-shock", "attempts": 200, "modelCost": 200, "reviewCost": 80, "reworkCost": 60, "oversightCost": 15, "verifiedSuccesses": 140}
+        {"id": "acceptance-drop", "verifiedSuccesses": 60, "reviewCost": 45, "reworkCost": 35, "toolCost": 50, "failureCost": 5},
+        {"id": "price-drop", "modelCost": 60, "reviewCost": 30, "reworkCost": 20, "oversightCost": 10, "toolCost": 0, "failureCost": 0, "verifiedSuccesses": 80},
+        {"id": "demand-shock", "attempts": 200, "modelCost": 200, "reviewCost": 80, "reworkCost": 60, "oversightCost": 15, "toolCost": 80, "failureCost": 10, "verifiedSuccesses": 140}
       ],
       "rates": {"note": "Illustrative units only; replace with verified internal costs and current provider rates at implementation"},
       "optimisationGuardrails": ["freshness", "tenantScope", "taskQuality", "failureBehavior", "reviewBurden"]

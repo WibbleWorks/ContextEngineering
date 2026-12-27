@@ -77,36 +77,36 @@
         "id": "CE-101-04-Q1", "type": "multi-select", "cognitiveLevel": "recall",
         "question": "Which elements belong in a task contract? Select all that apply.",
         "options": [
-          {"id": "a", "text": "Intended user and decision"},
-          {"id": "b", "text": "Permitted action and success criteria"},
           {"id": "c", "text": "Human approval boundary"},
-          {"id": "d", "text": "A requirement to answer regardless of evidence"}
+          {"id": "a", "text": "Intended user and decision"},
+          {"id": "d", "text": "Required source permissions and provenance rules"},
+          {"id": "b", "text": "Permitted action and success criteria"}
         ],
         "correctOptionIds": ["a", "b", "c"],
-        "explanation": "Task contracts define purpose, action, success, and approval. They do not require answering when evidence is inadequate.",
+        "explanation": "Task contracts define purpose, action, success, and approval. Source permissions and provenance belong to the connected context contract.",
         "difficulty": "foundation", "concept": "task contract"
       },
       {
         "id": "CE-101-04-Q2", "type": "multi-select", "cognitiveLevel": "recall",
         "question": "Which elements belong in a context contract? Select all that apply.",
         "options": [
-          {"id": "a", "text": "Required sources and quality rules"},
           {"id": "b", "text": "Permissions and provenance"},
           {"id": "c", "text": "Behavior for missing or conflicting input"},
-          {"id": "d", "text": "A guarantee that every source is always current"}
+          {"id": "a", "text": "Required sources and quality rules"},
+          {"id": "d", "text": "A latency and cost SLO for the context platform"}
         ],
         "correctOptionIds": ["a", "b", "c"],
-        "explanation": "Context contracts govern sources and their properties, including absence behavior. They cannot guarantee freshness by declaration.",
+        "explanation": "Context contracts govern sources and their properties, including absence behavior. Platform latency and cost objectives are separate service concerns.",
         "difficulty": "foundation", "concept": "context contract"
       },
       {
         "id": "CE-101-04-Q3", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "Which task boundary is appropriate for Northstar’s safety-sensitive copilot?",
         "options": [
+          {"id": "b", "text": "Allow autonomous actions on high recommendation confidence"},
           {"id": "a", "text": "Draft recommendations while a controller approves route changes"},
-          {"id": "b", "text": "Autonomously execute every recommendation"},
-          {"id": "c", "text": "Allow execution whenever the answer is fluent"},
-          {"id": "d", "text": "Remove the controller from the contract"}
+          {"id": "c", "text": "Let the controller approve route changes after the copilot has executed them"},
+          {"id": "d", "text": "Use controller approval only for route changes above a cost threshold"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "The permitted action and human approval boundary must reflect the consequence and reversibility of the decision.",
@@ -116,10 +116,10 @@
         "id": "CE-101-04-Q4", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "A required safety source is unavailable. What should the contract require?",
         "options": [
-          {"id": "a", "text": "Suppress the recommendation and escalate according to the absence rule"},
-          {"id": "b", "text": "Invent a plausible safety rule"},
-          {"id": "c", "text": "Hide the missing source from the reviewer"},
-          {"id": "d", "text": "Execute the action anyway"}
+          {"id": "b", "text": "Use a labelled older safety source as current evidence"},
+          {"id": "c", "text": "Allow a labelled partial answer even when the contract requires suppression"},
+          {"id": "d", "text": "Send the recommendation for post-draft review instead of applying the absence rule"},
+          {"id": "a", "text": "Suppress the recommendation and escalate according to the absence rule"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Required safety evidence cannot be replaced by a best guess. The contract should make degradation explicit and safe.",
@@ -130,9 +130,9 @@
         "question": "Which approval boundary fits Aster’s assistant?",
         "options": [
           {"id": "a", "text": "Draft next actions for an authorised coordinator to review"},
-          {"id": "b", "text": "Send all care actions without review"},
-          {"id": "c", "text": "Expose the full care plan to any user"},
-          {"id": "d", "text": "Let the model approve its own output"}
+          {"id": "c", "text": "Expand retrieval beyond purpose for users outside the care-coordination role"},
+          {"id": "d", "text": "Review only high-cost actions with the coordinator"},
+          {"id": "b", "text": "Allow self-approval for a defined subset of low-risk clinical care actions"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Aster’s assistant supports coordination while authorised humans retain care decisions and sensitive-context access.",
@@ -142,10 +142,10 @@
         "id": "CE-101-04-Q6", "type": "multiple-choice", "cognitiveLevel": "analysis",
         "question": "When is abstention preferable to a best-effort answer?",
         "options": [
+          {"id": "b", "text": "When a labelled older source can support a partial answer and the contract explicitly allows that fallback"},
+          {"id": "c", "text": "When retrieval latency is high and a faster answer would improve the user experience"},
           {"id": "a", "text": "When missing evidence could make the answer misleading or harmful and the contract requires it"},
-          {"id": "b", "text": "Whenever an answer would be useful in any context"},
-          {"id": "c", "text": "Only when the model is small"},
-          {"id": "d", "text": "Never; every task requires an answer"}
+          {"id": "d", "text": "When the missing evidence is unrelated to the decision and the answer can be labelled as partial for the user"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Abstention is a risk- and task-dependent design choice, especially important when missing evidence would create false confidence.",
@@ -155,10 +155,10 @@
         "id": "CE-101-04-Q7", "type": "multiple-choice", "cognitiveLevel": "failure",
         "question": "Which is a silent-fallback defect?",
         "options": [
+          {"id": "b", "text": "A stale source is used despite a visible freshness warning"},
+          {"id": "c", "text": "A source conflict is resolved by recency without recording the decision"},
           {"id": "a", "text": "A missing source triggers an unlabelled best guess presented as complete"},
-          {"id": "b", "text": "A missing source triggers a visible escalation"},
-          {"id": "c", "text": "A contract names the absence owner"},
-          {"id": "d", "text": "A degraded answer displays its limitations"}
+          {"id": "d", "text": "A degraded answer displays its limitations but omits the accountable owner"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Silent fallback hides degraded evidence and can create false confidence. Absence behavior must be explicit.",

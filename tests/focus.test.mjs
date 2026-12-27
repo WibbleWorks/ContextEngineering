@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { progressFixture, startServer } from './server-helper.mjs';
+import { loadCourse, progressFixture, startServer } from './server-helper.mjs';
+import { flattenLessons } from '../js/course.js';
 
 const root = resolve(import.meta.dirname, '..');
+const lessons = flattenLessons(loadCourse(root));
 const server = await startServer(root);
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 375, height: 812 } });
@@ -16,8 +18,8 @@ try {
 
   await page.evaluate((progress) => {
     localStorage.setItem('contextEngineeringCourseProgress', JSON.stringify(progress));
-  }, progressFixture(['CE-101-01'], 'CE-101-02'));
-  await page.goto(`${server.origin}/index.html#lesson=CE-101-02`, { waitUntil: 'networkidle' });
+    history.replaceState(null, '', '#lesson=CE-101-02');
+  }, progressFixture(['CE-101-01'], 'CE-101-02', lessons));
   await page.reload({ waitUntil: 'networkidle' });
   await page.evaluate(async () => {
     const { renderQuiz } = await import('./js/quiz.js');

@@ -61,9 +61,9 @@
     "data": {
       "decisionTime": "2026-12-27T10:00:00Z",
       "signals": [
-        {"id": "image", "modality": "image", "eventTime": "2026-12-27T09:59:00Z", "identity": "driver-17", "consent": true},
-        {"id": "telematics", "modality": "location", "eventTime": "2026-12-27T09:30:00Z", "identity": "vehicle-8", "consent": true, "late": true},
-        {"id": "preference", "modality": "saved preference", "eventTime": "2025-01-01T00:00:00Z", "identity": "driver-17", "consent": false}
+        {"id": "image", "modality": "image", "eventTime": "2026-12-27T09:59:00Z", "arrivalTime": "2026-12-27T09:59:10Z", "identity": "driver-17", "consent": true},
+        {"id": "telematics", "modality": "location", "eventTime": "2026-12-27T09:59:30Z", "arrivalTime": "2026-12-27T10:00:05Z", "identity": "vehicle-8", "consent": true, "late": true},
+        {"id": "preference", "modality": "saved preference", "eventTime": "2025-01-01T00:00:00Z", "arrivalTime": "2026-12-27T09:59:45Z", "identity": "driver-17", "consent": false}
       ],
       "scenarios": ["delayed location", "missing image", "consent withdrawn"],
       "fallback": "Suppress route recommendation and request authorised current state"
@@ -90,10 +90,10 @@
         "id": "CE-PHD-27-Q2", "type": "multiple-choice", "cognitiveLevel": "recall",
         "question": "How does stream freshness differ from decision-time validity?",
         "options": [
-          {"id": "a", "text": "A stream can be active while its latest event is too old or otherwise invalid for the current decision"},
-          {"id": "b", "text": "They are identical"},
-          {"id": "c", "text": "Real-time always means current and correct"},
-          {"id": "d", "text": "Freshness removes the need for timestamps"}
+          {"id": "b", "text": "A stream is decision-time valid whenever new events continue to arrive"},
+          {"id": "c", "text": "Real-time establishes both freshness and correctness for the current decision"},
+          {"id": "d", "text": "Freshness can be inferred from stream activity without comparing timestamps"},
+          {"id": "a", "text": "A stream can be active while its latest event is too old or otherwise invalid for the current decision"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Activity does not prove that the latest event is fresh or valid for the decision being made.",
@@ -103,10 +103,10 @@
         "id": "CE-PHD-27-Q3", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "Northstar’s location update arrives after the route decision. What should happen?",
         "options": [
+          {"id": "c", "text": "Execute the route while recording that the update arrived late"},
+          {"id": "d", "text": "Delay the decision timestamp so the eventual update appears current"},
           {"id": "a", "text": "Mark it stale for that decision and suppress or fallback according to the contract"},
-          {"id": "b", "text": "Treat it as current because it eventually arrived"},
-          {"id": "c", "text": "Execute the route anyway"},
-          {"id": "d", "text": "Hide the timestamp"}
+          {"id": "b", "text": "Use it if its event time is newer than the previous location"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Decision-time validity depends on event and decision timestamps, not eventual arrival.",
@@ -116,10 +116,10 @@
         "id": "CE-PHD-27-Q4", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "A user withdraws consent for a saved preference. What should the system do?",
         "options": [
+          {"id": "d", "text": "Hide the withdrawal"},
           {"id": "a", "text": "Stop the relevant use and apply the defined deletion, retention, and derived-context rules"},
           {"id": "b", "text": "Continue personalisation indefinitely"},
-          {"id": "c", "text": "Share the preference with partners"},
-          {"id": "d", "text": "Hide the withdrawal"}
+          {"id": "c", "text": "Share the preference with partners"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Consent withdrawal must change later behavior and any derived use according to policy.",
@@ -130,9 +130,9 @@
         "question": "Which test best evaluates accessibility and equity?",
         "options": [
           {"id": "a", "text": "Measure subgroup outcomes and provide alternative modalities or channels where needed"},
-          {"id": "b", "text": "Report only the overall average"},
-          {"id": "c", "text": "Remove alternative channels"},
-          {"id": "d", "text": "Assume one modality works for everyone"}
+          {"id": "b", "text": "Measure overall averages and provide alternatives only after complaints"},
+          {"id": "c", "text": "Evaluate one modality across subgroups without alternative channels"},
+          {"id": "d", "text": "Assume accessibility is proven when the interface passes a visual review"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Equity requires subgroup evidence and meaningful alternatives, not just aggregate performance.",
@@ -142,10 +142,10 @@
         "id": "CE-PHD-27-Q6", "type": "multiple-choice", "cognitiveLevel": "analysis",
         "question": "How should capability be weighed against surveillance and privacy risk?",
         "options": [
-          {"id": "a", "text": "By purpose limitation, data minimisation, consent, retention, and evidence of benefit to affected people"},
-          {"id": "b", "text": "By collecting every available signal"},
-          {"id": "c", "text": "By assuming capability justifies any use"},
-          {"id": "d", "text": "By ignoring affected groups"}
+          {"id": "b", "text": "By technical capability and the volume of signals collected"},
+          {"id": "c", "text": "By user engagement, with consent handled after deployment"},
+          {"id": "d", "text": "By average model quality, without reporting affected-group outcomes"},
+          {"id": "a", "text": "By purpose limitation, data minimisation, consent, retention, and evidence of benefit to affected people"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "New capability needs legitimate purpose and evidence of benefit, not merely technical feasibility.",
@@ -155,10 +155,10 @@
         "id": "CE-PHD-27-Q7", "type": "multiple-choice", "cognitiveLevel": "failure",
         "question": "Which test challenges ‘more data and real-time are always better’?",
         "options": [
-          {"id": "a", "text": "Test timestamp skew, missing modalities, consent withdrawal, accessibility, and subgroup outcomes"},
-          {"id": "b", "text": "Collect every signal without a purpose"},
           {"id": "c", "text": "Assume real-time means correct"},
-          {"id": "d", "text": "Skip consent and accessibility tests"}
+          {"id": "d", "text": "Skip consent and accessibility tests"},
+          {"id": "a", "text": "Test timestamp skew, missing modalities, consent withdrawal, accessibility, and subgroup outcomes"},
+          {"id": "b", "text": "Collect every signal without a purpose"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "These tests reveal when additional signals reduce validity, legitimacy, or equity rather than improve service.",
@@ -168,10 +168,10 @@
         "id": "CE-PHD-27-Q8", "type": "multiple-choice", "cognitiveLevel": "artifact",
         "question": "A frontier design joins image, location, and preference data with no timestamps, consent fields, or fallback. What is the best revision?",
         "options": [
+          {"id": "d", "text": "Use stream arrival order as a substitute for event and decision timestamps"},
           {"id": "a", "text": "Add event/decision timestamps, identity and consent rules, freshness checks, and degraded paths"},
-          {"id": "b", "text": "Join everything immediately"},
-          {"id": "c", "text": "Remove accessibility analysis"},
-          {"id": "d", "text": "Assume the newest stream is always valid"}
+          {"id": "b", "text": "Join all available signals first and add governance fields after evaluation"},
+          {"id": "c", "text": "Add timestamps while removing consent and accessibility analysis"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Frontier designs need temporal, permission, and fallback controls before signals can be joined responsibly.",
@@ -184,7 +184,7 @@
     {"id": "F3", "title": "OWASP GenAI Security Project — LLM01:2026 Prompt Injection", "url": "https://genai.owasp.org/llm2026/llm012026-prompt-injection/"},
     {"id": "F4", "title": "NIST AI Risk Management Framework: Generative AI Profile", "url": "https://doi.org/10.6028/NIST.AI.600-1"},
     {"id": "F5", "title": "Gu et al., A Survey on LLM-as-a-Judge", "url": "https://arxiv.org/html/2411.15594v3"},
-    {"id": "F6", "title": "Wu et al., From Human Memory to AI Memory", "url": "https://arxiv.org/html/2504.15965v1"}
+    {"id": "F6", "title": "Wu et al., From Human Memory to AI Memory", "url": "https://arxiv.org/abs/2504.15965", "reviewedAt": "2026-12-27"}
   ],
   "casePacks": ["northstar", "aster", "meridian"]
 }

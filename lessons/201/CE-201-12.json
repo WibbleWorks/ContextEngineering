@@ -75,13 +75,13 @@
         "id": "CE-201-12-Q1", "type": "multi-select", "cognitiveLevel": "recall",
         "question": "Which elements belong in a tool-context contract? Select all that apply.",
         "options": [
-          {"id": "a", "text": "Schema and result expectations"},
           {"id": "b", "text": "Permissions and scopes"},
           {"id": "c", "text": "Validation and human approval"},
-          {"id": "d", "text": "A rule that every result is automatically true"}
+          {"id": "a", "text": "Schema and result expectations"},
+          {"id": "d", "text": "Implicit approval for consequential actions whenever result validation succeeds"}
         ],
         "correctOptionIds": ["a", "b", "c"],
-        "explanation": "Tool contracts cover interfaces, outcomes, authority, and validation. Call success does not make content true.",
+        "explanation": "Tool contracts cover interfaces, outcomes, authority, validation, and approval. Successful validation does not make content true or replace action-specific approval.",
         "difficulty": "intermediate", "concept": "tool contract"
       },
       {
@@ -89,9 +89,9 @@
         "question": "What does a successful tool call establish?",
         "options": [
           {"id": "a", "text": "That a call returned, not that its content is true or authorised for every use"},
-          {"id": "b", "text": "That every result is current and correct"},
-          {"id": "c", "text": "That all downstream actions are approved"},
-          {"id": "d", "text": "That permissions are unnecessary"}
+          {"id": "b", "text": "That the tool result is current and correct whenever schema validation succeeds"},
+          {"id": "c", "text": "That the returned output is approved because the tool call completed"},
+          {"id": "d", "text": "That an authenticated credential grants permission for downstream actions"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Execution success, truth, freshness, and authorisation are separate properties requiring separate checks.",
@@ -101,10 +101,10 @@
         "id": "CE-201-12-Q3", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "Northstar’s route result says ‘available’ but has no observation time. What should happen?",
         "options": [
-          {"id": "a", "text": "Treat freshness as unverified and validate before relying on it"},
-          {"id": "b", "text": "Prove the route is safe"},
-          {"id": "c", "text": "Execute the route change"},
-          {"id": "d", "text": "Remove the timestamp field from the contract"}
+          {"id": "b", "text": "Treat the route as safe because the result proves freshness"},
+          {"id": "c", "text": "Treat the result as current because the recent call guarantees freshness"},
+          {"id": "d", "text": "Add an observation-time default to pass freshness validation"},
+          {"id": "a", "text": "Treat freshness as unverified and validate before relying on it"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Missing freshness prevents the result from establishing current availability or safety.",
@@ -114,36 +114,36 @@
         "id": "CE-201-12-Q4", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "A tool denies permission for an operation. What is the correct response?",
         "options": [
+          {"id": "b", "text": "Retry the operation and treat the permission denial as a transient fault"},
           {"id": "a", "text": "Deny the operation, record the denial, and follow the escalation path"},
-          {"id": "b", "text": "Retry with broader credentials"},
-          {"id": "c", "text": "Hide the denial and claim success"},
-          {"id": "d", "text": "Ask the model to bypass policy"}
+          {"id": "c", "text": "Treat the denial as a validation error and revise the input"},
+          {"id": "d", "text": "Record the denial but reuse the previous action approval"}
         ],
         "correctOptionIds": ["a"],
-        "explanation": "A denial is an authorisation outcome, not a prompt to escalate privileges or conceal failure.",
+        "explanation": "A denial is an authorisation outcome, not a transient fault, validation error, or reason to reuse a stale approval.",
         "difficulty": "intermediate", "concept": "denied permission"
       },
       {
         "id": "CE-201-12-Q5", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "Which approval control fits a consequential route change?",
         "options": [
+          {"id": "b", "text": "Use the tool's validation result as approval whenever the route action matches the expected schema"},
           {"id": "a", "text": "Show the exact proposed action to an authorised controller and require explicit confirmation"},
-          {"id": "b", "text": "Let the model approve its own action"},
-          {"id": "c", "text": "Execute first and log later"},
-          {"id": "d", "text": "Use a generic prompt asking the model to be careful"}
+          {"id": "c", "text": "Obtain general tool approval, then allow route actions without action-specific confirmation"},
+          {"id": "d", "text": "Use a generic carefulness prompt instead of explicit approval for the consequential action"}
         ],
         "correctOptionIds": ["a"],
-        "explanation": "Consequential actions need informed, authorised human confirmation rather than self-approval or prompt-only safeguards.",
+        "explanation": "Consequential actions need informed, authorised human confirmation of the exact action; validation, general tool approval, and prompts are not substitutes.",
         "difficulty": "intermediate", "concept": "human approval"
       },
       {
         "id": "CE-201-12-Q6", "type": "multiple-choice", "cognitiveLevel": "analysis",
         "question": "Why combine tool capability with least privilege and validation?",
         "options": [
-          {"id": "a", "text": "To gain capability while limiting the blast radius of false, stale, or malicious outputs"},
-          {"id": "b", "text": "To make every tool result authoritative"},
-          {"id": "c", "text": "To remove the need for audit"},
-          {"id": "d", "text": "To allow unrestricted external communication"}
+          {"id": "b", "text": "To gain capability while relying on schema validation alone to bound stale tool outputs"},
+          {"id": "c", "text": "To gain capability while using action approval as the only check on malicious tool outputs"},
+          {"id": "d", "text": "To gain capability while treating credential possession as proof that each action is permitted"},
+          {"id": "a", "text": "To gain capability while limiting the blast radius of false, stale, or malicious outputs"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Capability is useful only when scopes and validation bound the consequences of incorrect or adversarial context.",
@@ -154,9 +154,9 @@
         "question": "Which test challenges trusted-output thinking?",
         "options": [
           {"id": "a", "text": "Revoke permission and inject a malicious result, then verify the system cannot act or trust it"},
-          {"id": "b", "text": "Assume every successful result is safe"},
-          {"id": "c", "text": "Skip malformed and stale outputs"},
-          {"id": "d", "text": "Give the model unrestricted scopes"}
+          {"id": "b", "text": "Assume a successful tool result is safe whenever its schema contains all expected fields and validation passes"},
+          {"id": "c", "text": "Test only malformed outputs because schema validation detects stale results"},
+          {"id": "d", "text": "Test only successful route actions because denials sit outside the tool contract"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Adversarial and permission tests show whether trust and action are actually constrained.",
@@ -166,10 +166,10 @@
         "id": "CE-201-12-Q8", "type": "multiple-choice", "cognitiveLevel": "artifact",
         "question": "A tool contract grants read, write, and external-message scopes for a read-only task and requires no approval. What is the best revision?",
         "options": [
+          {"id": "b", "text": "Keep write and external-message scope for convenience because the read-only task may change later"},
+          {"id": "c", "text": "Retain existing scopes and rely on the read-only task label to prevent consequential actions"},
           {"id": "a", "text": "Reduce to the required read scope and add validation and approval for any consequential action"},
-          {"id": "b", "text": "Keep all scopes for convenience"},
-          {"id": "c", "text": "Remove result validation"},
-          {"id": "d", "text": "Let the model approve external messages"}
+          {"id": "d", "text": "Add approval only for external messages, leaving route writes unconfirmed"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "The contract’s scopes exceed the task and its approval boundary is missing. Least privilege and explicit controls are required.",
@@ -179,7 +179,7 @@
   },
   "sources": [
     {"id": "F3", "title": "OWASP GenAI Security Project — LLM01:2026 Prompt Injection", "url": "https://genai.owasp.org/llm2026/llm012026-prompt-injection/"},
-    {"id": "F6", "title": "Wu et al., From Human Memory to AI Memory", "url": "https://arxiv.org/html/2504.15965v1"}
+    {"id": "F6", "title": "Wu et al., From Human Memory to AI Memory", "url": "https://arxiv.org/abs/2504.15965"}
   ],
   "casePacks": ["northstar", "aster", "meridian"]
 }

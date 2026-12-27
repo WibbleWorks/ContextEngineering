@@ -55,6 +55,17 @@ test('Token’omics arithmetic and independent human review gates are explicit',
   assert.match(document, /mixed business.*technical|business.*technical.*learner/i);
 });
 
+test('lesson currency matrix covers all 30 lessons and keeps unperformed reviews open', () => {
+  const document = readFileSync(resolve(root, 'docs/sources/lesson-currency-matrix.md'), 'utf8');
+  const rows = document.split('\n').filter((line) => line.startsWith('| CE-'));
+  assert.equal(rows.length, 30);
+  for (const lesson of courseLessons()) assert.ok(rows.some((row) => row.includes(lesson.id)), `Missing currency row for ${lesson.id}`);
+  assert.match(document, /Status:\*\* \*\*OPEN/);
+  for (const topic of ['Chunking', 'Ranking', 'tool/agent documentation', 'Orchestration', 'fine-tuning', 'billing', 'Observability', 'Multimodal', 'standards-body', 'market, customer']) {
+    assert.ok(document.toLowerCase().includes(topic.toLowerCase()), `Missing mandatory topic ${topic}`);
+  }
+});
+
 test('lesson review dates are real ISO dates and current vendor prices are excluded', () => {
   const lessons = courseLessons();
   for (const lesson of lessons) {

@@ -15,7 +15,7 @@ try {
   const recording = await page.evaluate(() => {
     const api = window.ContextCourse;
     try {
-      api.recordAttempt('CE-101-01', { passed: true, score: 60, earned: 119, possible: 200, completedAt: '2026-12-27T00:00:00Z', reviewResults: [{ questionId: 'CE-101-01-Q1', correct: false }] });
+      api.recordAttempt('CE-101-01', { passed: true, score: 40, earned: 2, possible: 5, completedAt: '2026-12-27T00:00:00Z', questionIds: ['CE-101-01-Q1', 'CE-101-01-Q2', 'CE-101-01-Q3', 'CE-101-01-Q4', 'CE-101-01-Q5'], reviewResults: [{ questionId: 'CE-101-01-Q1', correct: false }] });
       return { error: null, completed: api.getProgress().completedLessons.includes('CE-101-01'), reviewQueue: api.getProgress().reviewQueue };
     } catch (error) {
       return { error: error.message, completed: api.getProgress().completedLessons.includes('CE-101-01'), reviewQueue: api.getProgress().reviewQueue };

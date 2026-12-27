@@ -335,12 +335,18 @@ export function renderQuiz(container, lesson, api, options = {}) {
   const start = element('button', '', 'Start knowledge check');
   start.type = 'button';
   start.addEventListener('click', () => {
-    const quiz = createQuiz(lesson);
-    const questions = options.questionIds
-      ? options.questionIds.map((id) => lesson.quiz.questions.find((question) => question.id === id)).filter(Boolean)
-      : quiz.questions;
-    if (options.questionIds && questions.length !== options.questionIds.length) throw new Error('Unknown question ID in targeted quiz.');
-    renderForm(container, lesson, questions, { record: true, api });
+    const targeted = options.questionIds !== undefined;
+    let questions;
+    if (targeted) {
+      if (!Array.isArray(options.questionIds) || options.questionIds.length === 0 || new Set(options.questionIds).size !== options.questionIds.length) {
+        throw new Error('Targeted formative quizzes require unique question IDs.');
+      }
+      questions = options.questionIds.map((id) => lesson.quiz.questions.find((question) => question.id === id)).filter(Boolean);
+      if (questions.length !== options.questionIds.length) throw new Error('Unknown question ID in targeted quiz.');
+    } else {
+      questions = createQuiz(lesson).questions;
+    }
+    renderForm(container, lesson, questions, { record: !targeted, api });
   });
   intro.append(start);
   if (reviewIds.length > 0) {

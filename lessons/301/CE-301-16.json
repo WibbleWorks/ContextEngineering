@@ -20,7 +20,7 @@
   "content": [
     {
       "heading": "Account for the whole trace",
-      "body": "<p>Separate instruction, retrieval, history, memory, tool-schema, tool-result, and output tokens. Record cached flags and tool calls without assuming that every provider charges or counts them identically. Current prices and caching semantics are deliberately excluded from this lesson and require implementation-time verification.</p><p>A void double-counting cached tokens: a cached portion may already be included in an input total depending on the trace representation.</p>"
+      "body": "<p>Separate instruction, retrieval, history, memory, tool-schema, tool-result, and output tokens. Record cached flags and tool calls without assuming that every provider charges or counts them identically. Current prices and caching semantics are deliberately excluded from this lesson and require implementation-time verification.</p><p>Avoid double-counting cached tokens: a cached portion may already be included in an input total depending on the trace representation.</p>"
     },
     {
       "heading": "Amplification is a system property",
@@ -35,7 +35,7 @@
     "scenario": "One attempt uses 2,000 instruction + 6,000 retrieval + 1,000 history + 3,000 tool-schema/result tokens = 12,000 input tokens, plus 1,000 output tokens.",
     "steps": [
       "Calculate one attempt as 12,000 input and 1,000 output tokens.",
-      "Repeat that attempt three times: 36,000 input and 3,000 output tokens.",
+      "Reconcile three nonidentical attempt records with different tool-token splits, cache flags, links, outcomes, and latency: 36,000 input and 3,000 output tokens in total.",
       "Add two additional 4,000-token retrieval calls: 36,000 + 8,000 = 44,000 input tokens; output remains 3,000 before tool-related charges.",
       "Note that a 20,000-token window holding 16,000 tokens still provides no relevance measure, then reconcile every entry to the trace."
     ],
@@ -58,15 +58,81 @@
   "lab": {
     "type": "tokenomics-calculator",
     "title": "Reconcile a retry-heavy trace",
-    "description": "Calculate input/output/cache/tool categories, amplification, and latency from synthetic attempts, then set a safe budget.",
+    "description": "Select actual trace entries and reconcile input/output/cache/tool categories, amplification, linkage, outcomes, and latency without cloning an aggregate template.",
     "data": {
-      "attemptTemplate": {"instructionTokens": 2000, "retrievalTokens": 6000, "historyTokens": 1000, "toolSchemaResultTokens": 3000, "outputTokens": 1000, "cachedTokensIncludedInInput": 0},
-      "attempts": [1, 2, 3],
-      "additionalRetrievalCalls": [{"id": "extra-1", "tokens": 4000}, {"id": "extra-2", "tokens": 4000}],
-      "latencyMs": {"retrieval": 900, "queue": 200, "generation": 4200, "tools": 700, "orchestration": 300, "retries": 1200},
+      "attempts": [
+        {
+          "id": "attempt-1",
+          "timestamp": "2026-12-27T10:00:00Z",
+          "instructionTokens": 2000,
+          "retrievalTokens": 6000,
+          "historyTokens": 1000,
+          "toolSchemaTokens": 1200,
+          "toolResultTokens": 1800,
+          "outputTokens": 1000,
+          "cachedTokensIncludedInInput": 0,
+          "cacheFlags": {"instruction": false, "retrieval": false, "history": false, "toolSchema": false, "toolResult": false},
+          "toolCalls": [
+            {"id": "tool-1a", "timestamp": "2026-12-27T10:00:01Z", "kind": "tool", "callKind": "contract.validate", "outcome": "success"},
+            {"id": "tool-1b", "timestamp": "2026-12-27T10:00:02Z", "kind": "tool", "callKind": "safety.check", "outcome": "success"}
+          ],
+          "duplicateRetrievalIds": [],
+          "retryOf": null,
+          "loopId": "loop-contract-1",
+          "outcome": "unsupported",
+          "latencyMs": {"retrieval": 900, "queue": 200, "generation": 4200, "tools": 700, "orchestration": 300, "retries": 0}
+        },
+        {
+          "id": "attempt-2",
+          "timestamp": "2026-12-27T10:01:00Z",
+          "instructionTokens": 2000,
+          "retrievalTokens": 6000,
+          "historyTokens": 1000,
+          "toolSchemaTokens": 1500,
+          "toolResultTokens": 1500,
+          "outputTokens": 1000,
+          "cachedTokensIncludedInInput": 2000,
+          "cacheFlags": {"instruction": false, "retrieval": true, "history": true, "toolSchema": false, "toolResult": false},
+          "toolCalls": [
+            {"id": "tool-2a", "timestamp": "2026-12-27T10:01:01Z", "kind": "tool", "callKind": "contract.validate", "retryOf": "tool-1a", "loopId": "loop-contract-1", "outcome": "retry"},
+            {"id": "tool-2b", "timestamp": "2026-12-27T10:01:02Z", "kind": "tool", "callKind": "safety.check", "duplicateOf": "tool-1b", "outcome": "success"}
+          ],
+          "duplicateRetrievalIds": ["retrieval-1"],
+          "retryOf": "attempt-1",
+          "loopId": "loop-contract-1",
+          "outcome": "retry",
+          "latencyMs": {"retrieval": 900, "queue": 200, "generation": 4200, "tools": 700, "orchestration": 300, "retries": 600}
+        },
+        {
+          "id": "attempt-3",
+          "timestamp": "2026-12-27T10:02:00Z",
+          "instructionTokens": 2000,
+          "retrievalTokens": 6000,
+          "historyTokens": 1000,
+          "toolSchemaTokens": 1800,
+          "toolResultTokens": 1200,
+          "outputTokens": 1000,
+          "cachedTokensIncludedInInput": 1000,
+          "cacheFlags": {"instruction": false, "retrieval": false, "history": true, "toolSchema": true, "toolResult": false},
+          "toolCalls": [
+            {"id": "tool-3a", "timestamp": "2026-12-27T10:02:01Z", "kind": "tool", "callKind": "contract.validate", "retryOf": "tool-2a", "loopId": "loop-contract-1", "outcome": "success"},
+            {"id": "tool-3b", "timestamp": "2026-12-27T10:02:02Z", "kind": "tool", "callKind": "safety.check", "duplicateOf": "tool-1b", "outcome": "success"}
+          ],
+          "duplicateRetrievalIds": ["retrieval-1", "retrieval-2"],
+          "retryOf": "attempt-2",
+          "loopId": "loop-contract-1",
+          "outcome": "unsupported",
+          "latencyMs": {"retrieval": 900, "queue": 200, "generation": 4200, "tools": 700, "orchestration": 300, "retries": 600}
+        }
+      ],
+      "additionalRetrievalCalls": [
+        {"id": "retrieval-1", "timestamp": "2026-12-27T09:59:59Z", "kind": "retrieval", "callKind": "contract.search", "tokens": 0, "outputTokens": 0, "cachedTokensIncludedInInput": 0, "includedInAttemptId": "attempt-1", "accounting": "cross-reference-only-already-counted-in-attempt-1", "duplicateOf": null, "retryOf": null, "loopId": "loop-contract-1", "outcome": "original", "latencyMs": {"retrieval": 0}},
+        {"id": "retrieval-2", "timestamp": "2026-12-27T10:01:03Z", "kind": "retrieval", "callKind": "contract.search", "tokens": 4000, "outputTokens": 0, "cachedTokensIncludedInInput": 0, "duplicateOf": "retrieval-1", "retryOf": null, "loopId": "loop-contract-1", "outcome": "duplicate", "latencyMs": {"retrieval": 300}},
+        {"id": "retrieval-3", "timestamp": "2026-12-27T10:02:03Z", "kind": "retrieval", "callKind": "contract.search", "tokens": 4000, "outputTokens": 0, "cachedTokensIncludedInInput": 0, "duplicateOf": "retrieval-1", "retryOf": "retrieval-2", "loopId": "loop-contract-1", "outcome": "retry-duplicate", "latencyMs": {"retrieval": 300}}
+      ],
       "pricing": {"inputPerMillion": null, "outputPerMillion": null, "cachedPerMillion": null, "toolCharges": null, "note": "Placeholders only; verify current provider semantics and prices at implementation time"},
       "requiredEvidence": "Current authorised contract and safety constraint",
-      "expectedTotals": {"inputTokens": 44000, "outputTokens": 3000}
+      "expectedTotals": {"inputTokens": 44000, "outputTokens": 3000, "cachedTokens": 3000, "toolCalls": 6, "totalLatencyMs": 20700}
     }
   },
   "quiz": {

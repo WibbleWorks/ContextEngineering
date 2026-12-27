@@ -15,8 +15,8 @@ try {
   await page.goto(`${server.origin}/index.html`, { waitUntil: 'networkidle' });
   await page.evaluate((progress) => {
     localStorage.setItem('contextEngineeringCourseProgress', JSON.stringify(progress));
-  }, progressFixture([...lessons.slice(0, -1).map((lesson) => lesson.id), 'PHD-NANO'], 'CE-PHD-30'));
-  await page.goto(`${server.origin}/index.html#lesson=CE-PHD-30`, { waitUntil: 'networkidle' });
+    history.replaceState(null, '', '#lesson=CE-PHD-30');
+  }, progressFixture([...lessons.slice(0, -1).map((lesson) => lesson.id), 'PHD-NANO'], 'CE-PHD-30', lessons));
   await page.reload({ waitUntil: 'networkidle' });
   for (const criterion of ['C1', 'C2', 'C3', 'C4', 'C5', 'C6']) await page.locator(`#capstone-${criterion}`).fill('4');
 

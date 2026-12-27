@@ -74,7 +74,25 @@
         {"id": "chunk-a", "text": "Requests require two approvals.", "parent": "policy-7"},
         {"id": "chunk-b", "text": "Low-risk address changes require one approval.", "parent": null}
       ],
-      "requiredMetadata": ["source", "version", "effectiveDate", "permission", "provenance"]
+      "requiredMetadata": ["source", "version", "effectiveDate", "permission", "provenance"],
+      "table": {
+        "id": "approval-matrix",
+        "heading": "Approval thresholds",
+        "headers": ["Request type", "Risk", "Required approvals"],
+        "rows": [
+          ["Address change", "Low", "One"],
+          ["Payment-detail change", "High", "Two"]
+        ]
+      },
+      "list": {
+        "id": "exception-list",
+        "heading": "Conditions for the low-risk exception",
+        "items": ["The request is an address change", "The customer is verified", "No payment detail changes"]
+      },
+      "effectiveVersions": [
+        {"id": "policy-7", "version": "7.2", "effectiveDate": "2026-01-01", "status": "superseded", "sourceAuthority": "Meridian Compliance", "permission": "policy:read", "provenance": "Approved change CHG-102", "rule": "Requests require two approvals.", "exception": "Low-risk address changes require one approval."},
+        {"id": "policy-7", "version": "7.3", "effectiveDate": "2026-12-01", "status": "current", "sourceAuthority": "Meridian Compliance", "permission": "policy:read", "provenance": "Approved change CHG-118", "rule": "Requests require two approvals.", "exception": "Verified low-risk address changes require one approval; payment-detail changes never qualify."}
+      ]
     }
   },
   "quiz": {
@@ -85,10 +103,10 @@
         "id": "CE-201-09-Q1", "type": "multi-select", "cognitiveLevel": "recall",
         "question": "Which chunking approaches can preserve document meaning? Select all that apply.",
         "options": [
-          {"id": "a", "text": "Structure-aware sections"},
-          {"id": "b", "text": "Parent-child chunk links"},
           {"id": "c", "text": "Fixed sizes evaluated against boundary loss"},
-          {"id": "d", "text": "Arbitrary splits with no boundary tests"}
+          {"id": "d", "text": "Arbitrary splits with no boundary tests"},
+          {"id": "a", "text": "Structure-aware sections"},
+          {"id": "b", "text": "Parent-child chunk links"}
         ],
         "correctOptionIds": ["a", "b", "c"],
         "explanation": "Structural and parent-child approaches can preserve meaning; fixed sizes may be useful only when evaluated for boundary loss. Arbitrary untested splits are unsafe.",
@@ -98,10 +116,10 @@
         "id": "CE-201-09-Q2", "type": "multi-select", "cognitiveLevel": "recall",
         "question": "Which metadata should travel with a policy chunk? Select all that apply.",
         "options": [
+          {"id": "d", "text": "No metadata is needed if the text looks official"},
           {"id": "a", "text": "Source and version"},
           {"id": "b", "text": "Effective date"},
-          {"id": "c", "text": "Permission and provenance"},
-          {"id": "d", "text": "No metadata is needed if the text looks official"}
+          {"id": "c", "text": "Permission and provenance"}
         ],
         "correctOptionIds": ["a", "b", "c"],
         "explanation": "Source, version, effective date, permission, and provenance support selection, authorisation, and audit. Appearance is not metadata.",
@@ -112,9 +130,9 @@
         "question": "Meridian retrieves a general rule without its exception. What is the best repair?",
         "options": [
           {"id": "a", "text": "Keep rule and exception together or link the child to its structural parent"},
-          {"id": "b", "text": "Delete the exception"},
-          {"id": "c", "text": "Increase the answer length"},
-          {"id": "d", "text": "Remove version metadata"}
+          {"id": "b", "text": "Move the exception into an unrelated document so the general rule stays unchanged"},
+          {"id": "c", "text": "Retrieve a longer passage from an unrelated section to provide more background"},
+          {"id": "d", "text": "Keep the existing split but remove the exception’s effective-date metadata"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "The condition needed for interpretation must survive retrieval, either in the same chunk or through parent context.",
@@ -124,10 +142,10 @@
         "id": "CE-201-09-Q4", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "How should a precise child passage retain its required context?",
         "options": [
-          {"id": "a", "text": "Link it to the parent section and inherit the correct permissions"},
           {"id": "b", "text": "Detach it from every parent"},
           {"id": "c", "text": "Make it publicly visible"},
-          {"id": "d", "text": "Remove its source ID"}
+          {"id": "d", "text": "Remove its source ID"},
+          {"id": "a", "text": "Link it to the parent section and inherit the correct permissions"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Parent links preserve interpretation while permission inheritance prevents a child from becoming more exposed than its source.",
@@ -137,10 +155,10 @@
         "id": "CE-201-09-Q5", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "Which metadata set is most appropriate for an Aster care-plan chunk?",
         "options": [
+          {"id": "c", "text": "Source and version with public permission for easier care coordination"},
+          {"id": "d", "text": "Effective date and owner with no permission or provenance fields"},
           {"id": "a", "text": "Source, approved version, effective date, care permission, and provenance"},
-          {"id": "b", "text": "Only the chunk’s token count"},
-          {"id": "c", "text": "A public permission for every chunk"},
-          {"id": "d", "text": "No owner or version"}
+          {"id": "b", "text": "Chunk token count, similarity score, and a generic public source label"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Sensitive care content needs approval, currency, access, and chain-of-custody metadata, not just size information.",
@@ -150,10 +168,10 @@
         "id": "CE-201-09-Q6", "type": "multiple-choice", "cognitiveLevel": "analysis",
         "question": "Why is fixed-versus-structural chunking a trade-off rather than a universal rule?",
         "options": [
+          {"id": "d", "text": "Token count is a reliable proxy for preserved decision meaning"},
           {"id": "a", "text": "The best choice depends on document structure, task, and measured boundary loss"},
-          {"id": "b", "text": "Fixed chunks always preserve every exception"},
-          {"id": "c", "text": "Structural chunks never need evaluation"},
-          {"id": "d", "text": "Token count determines meaning by itself"}
+          {"id": "b", "text": "Fixed chunks are preferable whenever exceptions occur in separate sections"},
+          {"id": "c", "text": "Structural chunks remove the need to test permission inheritance"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Different documents and tasks expose different boundary risks. Evaluation should determine the approach.",
@@ -176,10 +194,10 @@
         "id": "CE-201-09-Q8", "type": "multiple-choice", "cognitiveLevel": "artifact",
         "question": "A chunk sample separates an exception from its rule and drops the parent permission. What is the best critique?",
         "options": [
-          {"id": "a", "text": "Repair the structural link and permission inheritance, then add a boundary regression test"},
-          {"id": "b", "text": "Accept it because both chunks contain text"},
-          {"id": "c", "text": "Publish the parent to simplify access"},
-          {"id": "d", "text": "Remove the exception from the source"}
+          {"id": "b", "text": "Accept it if both chunks pass the same token-count check"},
+          {"id": "c", "text": "Broaden the parent permission so the child can be retrieved without mapping"},
+          {"id": "d", "text": "Remove the exception from evaluation so the remaining chunks agree"},
+          {"id": "a", "text": "Repair the structural link and permission inheritance, then add a boundary regression test"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "The sample has both meaning and authorisation defects. Structural and permission repairs need regression coverage.",

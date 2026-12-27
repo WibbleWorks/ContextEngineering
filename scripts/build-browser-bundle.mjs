@@ -3,7 +3,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
-const outfile = resolve(root, 'course-bundle.js');
+const outfile = process.env.COURSE_BUNDLE_OUTFILE ? resolve(process.env.COURSE_BUNDLE_OUTFILE) : resolve(root, 'course-bundle.js');
 const check = process.argv.includes('--check');
 
 try {
