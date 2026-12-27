@@ -1,6 +1,8 @@
 import { escapeHtml, flattenLessons, formatMinutes, getLesson, sanitizeHtml, searchLessons } from './js/course.js';
 import {
+  addReviewItems,
   canAccessLesson,
+  clearReviewItem,
   computeProgress,
   exportProgress,
   importProgress,
@@ -174,10 +176,6 @@ function renderCapstone() {
     return;
   }
   elements.capstone.hidden = false;
-  if (extensions.capstone) {
-    extensions.capstone(elements.capstone, capstone, api);
-    return;
-  }
   elements.capstone.innerHTML = `
     <p class="eyebrow">Independent assessment</p>
     <h2 id="capstone-heading">${escapeHtml(capstone.title)}</h2>
@@ -193,6 +191,7 @@ function renderCapstone() {
     <h3>Defence checklist</h3>
     <ul>${capstone.defenceChecklist.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>
   `;
+  if (extensions.capstone) extensions.capstone(elements.capstone, capstone, api);
 }
 
 function renderPagination(lesson) {
@@ -287,6 +286,13 @@ function applyTheme() {
   elements.theme.textContent = progress.theme === 'dark' ? 'Light theme' : 'Dark theme';
 }
 
+function updateReviewResults(details) {
+  progress.reviewQueue = addReviewItems(progress.reviewQueue, details, 500);
+  for (const detail of details) {
+    progress.reviewQueue = clearReviewItem(progress.reviewQueue, detail.questionId, detail.correct);
+  }
+}
+
 const api = {
   course,
   lessons,
@@ -297,10 +303,15 @@ const api = {
   sanitizeHtml,
   escapeHtml,
   recordAttempt(lessonId, attempt) {
+    if (attempt.reviewResults) updateReviewResults(attempt.reviewResults);
     progress = recordQuizAttempt(progress, lessonId, attempt);
     persist();
     renderSidebar();
     return progress;
+  },
+  reviewResults(details) {
+    updateReviewResults(details);
+    persist();
   },
   refresh() {
     renderSidebar();

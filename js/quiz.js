@@ -1,0 +1,330 @@
+import { addReviewItems, clearReviewItem } from './progress.js';
+
+export { addReviewItems, clearReviewItem };
+
+export function shuffle(items, rng = Math.random) {
+  const result = [...items];
+  for (let index = result.length - 1; index > 0; index -= 1) {
+    const value = rng();
+    if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value >= 1) {
+      throw new Error('Random value must be in the range [0, 1).');
+    }
+    const other = Math.floor(value * (index + 1));
+    [result[index], result[other]] = [result[other], result[index]];
+  }
+  return result;
+}
+
+export function sampleQuestions(bank, count = 5, rng = Math.random) {
+  if (!Number.isInteger(count) || count < 0 || count > bank.length) {
+    throw new Error(`Sample count must be between 0 and ${bank.length}.`);
+  }
+  return shuffle(bank, rng).slice(0, count);
+}
+
+export function createQuiz(lesson, rng = Math.random) {
+  const questions = sampleQuestions(lesson.quiz.questions, lesson.quiz.sampleSize, rng);
+  return {
+    lessonId: lesson.id,
+    passingScore: lesson.quiz.passingScore,
+    questions: questions.map((question) => ({
+      ...question,
+      options: question.options ? shuffle(question.options, rng) : undefined,
+    })),
+  };
+}
+
+function exactSet(actual, expected) {
+  if (!Array.isArray(actual) || actual.length !== expected.length) return false;
+  const actualSet = new Set(actual);
+  return actualSet.size === expected.length && expected.every((item) => actualSet.has(item));
+}
+
+export function scoreQuestion(question, response) {
+  const base = { earned: 0, possible: 1, correct: false, selfAssessed: false, explanation: question.explanation };
+  if (question.type === 'multiple-choice') {
+    const correct = typeof response === 'string' && question.correctOptionIds.includes(response);
+    return { ...base, earned: correct ? 1 : 0, correct };
+  }
+  if (question.type === 'multi-select') {
+    const correct = exactSet(response, question.correctOptionIds);
+    return { ...base, earned: correct ? 1 : 0, correct };
+  }
+  if (question.type === 'ordering') {
+    const correct = Array.isArray(response) && response.length === question.correctOrder.length && response.every((value, index) => value === question.correctOrder[index]);
+    return { ...base, earned: correct ? 1 : 0, correct };
+  }
+  if (question.type === 'numeric') {
+    const value = typeof response === 'number' ? response : Number(response);
+    const correct = response !== null && response !== '' && Number.isFinite(value) && Math.abs(value - question.answer) <= question.tolerance;
+    return { ...base, earned: correct ? 1 : 0, correct };
+  }
+  if (question.type === 'constructed-response') {
+    const possible = question.rubric.reduce((total, criterion) => total + criterion.points, 0);
+    const answer = response && typeof response === 'object' ? response : {};
+    const text = typeof answer.response === 'string' ? answer.response.trim() : '';
+    const criteria = Array.isArray(answer.criteria) ? answer.criteria : [];
+    const earned = text.length === 0 ? 0 : question.rubric.reduce((total, criterion, index) => total + (criteria[index] === true ? criterion.points : 0), 0);
+    return {
+      earned,
+      possible,
+      correct: earned === possible,
+      selfAssessed: true,
+      explanation: question.explanation,
+    };
+  }
+  throw new Error(`Unsupported question type: ${question.type}`);
+}
+
+export function scoreAttempt(lesson, responses, questions = lesson.quiz.questions) {
+  const details = questions.map((question) => {
+    const result = scoreQuestion(question, responses[question.id]);
+    return { questionId: question.id, concept: question.concept, question: question.question, modelAnswer: question.modelAnswer, ...result };
+  });
+  const earned = details.reduce((total, detail) => total + detail.earned, 0);
+  const possible = details.reduce((total, detail) => total + detail.possible, 0);
+  const percent = possible === 0 ? 0 : Math.round((earned / possible) * 100);
+  const conceptScores = {};
+  for (const detail of details) {
+    const current = conceptScores[detail.concept] ?? { earned: 0, possible: 0, percent: 0 };
+    current.earned += detail.earned;
+    current.possible += detail.possible;
+    conceptScores[detail.concept] = current;
+  }
+  for (const score of Object.values(conceptScores)) score.percent = score.possible === 0 ? 0 : Math.round((score.earned / score.possible) * 100);
+  return {
+    earned,
+    possible,
+    percent,
+    passed: possible > 0 && (earned / possible) * 100 >= lesson.quiz.passingScore,
+    selfAssessed: details.some((detail) => detail.selfAssessed),
+    conceptScores,
+    details,
+  };
+}
+
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function labeledInput(labelText, input) {
+  const label = element('label');
+  label.append(input, element('span', '', labelText));
+  return label;
+}
+
+function renderQuestion(question, orderingState) {
+  const fieldset = element('fieldset', 'quiz-question');
+  fieldset.dataset.questionId = question.id;
+  fieldset.append(element('legend', '', question.question));
+  fieldset.append(element('p', 'helper-text', `${question.cognitiveLevel} · ${question.concept} · ${question.difficulty}`));
+
+  if (question.type === 'multiple-choice' || question.type === 'multi-select') {
+    const inputType = question.type === 'multiple-choice' ? 'radio' : 'checkbox';
+    for (const option of question.options) {
+      const input = document.createElement('input');
+      input.type = inputType;
+      input.name = `${question.id}-${inputType}`;
+      input.value = option.id;
+      input.id = `${question.id}-${option.id}`;
+      const label = element('label', 'option-label');
+      label.htmlFor = input.id;
+      label.append(input, element('span', '', option.text));
+      fieldset.append(label);
+    }
+  } else if (question.type === 'ordering') {
+    const state = orderingState[question.id] ?? question.options.map((option) => option.id);
+    orderingState[question.id] = state;
+    const list = element('ol', 'ordering-list');
+    list.dataset.questionId = question.id;
+    state.forEach((optionId, index) => {
+      const option = question.options.find((item) => item.id === optionId);
+      const item = element('li', 'ordering-item');
+      item.append(element('span', '', option.text));
+      const up = element('button', 'secondary', 'Up');
+      up.type = 'button';
+      up.setAttribute('aria-label', `Move ${option.text} up`);
+      up.disabled = index === 0;
+      up.addEventListener('click', () => {
+        [state[index - 1], state[index]] = [state[index], state[index - 1]];
+        renderOrderingList(list, question, state, orderingState);
+      });
+      const down = element('button', 'secondary', 'Down');
+      down.type = 'button';
+      down.setAttribute('aria-label', `Move ${option.text} down`);
+      down.disabled = index === state.length - 1;
+      down.addEventListener('click', () => {
+        [state[index + 1], state[index]] = [state[index], state[index + 1]];
+        renderOrderingList(list, question, state, orderingState);
+      });
+      item.append(up, down);
+      list.append(item);
+    });
+    fieldset.append(list);
+  } else if (question.type === 'numeric') {
+    const input = document.createElement('input');
+    input.type = 'number';
+    input.step = 'any';
+    input.id = `${question.id}-answer`;
+    input.name = question.id;
+    input.setAttribute('aria-label', `${question.question} Answer in ${question.unit}`);
+    fieldset.append(element('label', '', `Answer in ${question.unit}`), input);
+    fieldset.querySelector('label').htmlFor = input.id;
+  } else if (question.type === 'constructed-response') {
+    fieldset.append(element('p', 'metric warning', 'Formative self-assessment · not an independent grade'));
+    const textarea = document.createElement('textarea');
+    textarea.id = `${question.id}-response`;
+    textarea.name = `${question.id}-response`;
+    textarea.rows = 5;
+    textarea.maxLength = 5000;
+    const label = element('label', '', 'Your response');
+    label.htmlFor = textarea.id;
+    fieldset.append(label, textarea);
+    question.rubric.forEach((criterion, index) => {
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.name = `${question.id}-rubric-${index}`;
+      checkbox.id = `${question.id}-rubric-${index}`;
+      const label = element('label', 'option-label');
+      label.htmlFor = checkbox.id;
+      label.append(checkbox, element('span', '', `Self-check: ${criterion.criterion} (${criterion.points} point${criterion.points === 1 ? '' : 's'})`));
+      fieldset.append(label);
+    });
+  }
+  return fieldset;
+}
+
+function renderOrderingList(list, question, state, orderingState) {
+  const fieldset = list.closest('fieldset');
+  const replacement = renderQuestion(question, orderingState);
+  const newList = replacement.querySelector('.ordering-list');
+  list.replaceWith(newList);
+  fieldset.replaceWith(replacement);
+}
+
+function collectResponses(form, questions, orderingState) {
+  const responses = {};
+  for (const question of questions) {
+    if (question.type === 'multiple-choice') {
+      responses[question.id] = form.querySelector(`input[name="${question.id}-radio"]:checked`)?.value ?? null;
+    } else if (question.type === 'multi-select') {
+      responses[question.id] = [...form.querySelectorAll(`input[name="${question.id}-checkbox"]:checked`)].map((input) => input.value);
+    } else if (question.type === 'ordering') {
+      responses[question.id] = [...orderingState[question.id]];
+    } else if (question.type === 'numeric') {
+      const input = form.querySelector(`#${CSS.escape(question.id)}-answer`);
+      responses[question.id] = input.value === '' ? null : Number(input.value);
+    } else if (question.type === 'constructed-response') {
+      responses[question.id] = {
+        response: form.querySelector(`#${CSS.escape(question.id)}-response`).value,
+        criteria: question.rubric.map((_, index) => form.querySelector(`#${CSS.escape(question.id)}-rubric-${index}`).checked),
+      };
+    }
+  }
+  return responses;
+}
+
+function renderResult(container, lesson, questions, result, { record, api, onRetry }) {
+  container.replaceChildren();
+  const summary = element('div', `lab-output${result.passed ? '' : ' warning'}`);
+  summary.setAttribute('role', 'status');
+  summary.setAttribute('aria-live', 'polite');
+  summary.append(element('h3', '', `${result.percent}% · ${result.passed ? 'Pass' : 'Not yet passed'}`));
+  summary.append(element('p', '', `${result.earned} / ${result.possible} points · ${lesson.quiz.passingScore}% required`));
+  if (result.selfAssessed) summary.append(element('p', 'metric warning', 'Includes formative self-assessment · not an independent grade'));
+  container.append(summary);
+
+  for (const detail of result.details) {
+    const card = element('section', 'lab-card');
+    card.append(element('h3', '', detail.question));
+    card.append(element('p', 'metric', detail.correct ? 'Correct' : 'Review needed'));
+    card.append(element('p', '', detail.explanation));
+    if (detail.modelAnswer) {
+      const model = element('details');
+      model.append(element('summary', '', 'Compare with the model answer'));
+      model.append(element('p', '', detail.modelAnswer));
+      card.append(model);
+    }
+    container.append(card);
+  }
+  const retry = element('button', '', record ? 'Try another sample' : 'Back to lesson');
+  retry.type = 'button';
+  retry.addEventListener('click', onRetry);
+  container.append(retry);
+}
+
+function renderForm(container, lesson, questions, { record, api }) {
+  const orderingState = {};
+  const form = element('form', 'quiz-form');
+  form.setAttribute('aria-label', record ? `${lesson.title} knowledge check` : 'Missed-question review');
+  for (const question of questions) form.append(renderQuestion(question, orderingState));
+  const submit = element('button', '', record ? 'Submit answers' : 'Check review answers');
+  submit.type = 'submit';
+  form.append(submit);
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const responses = collectResponses(form, questions, orderingState);
+    const result = scoreAttempt(lesson, responses, questions);
+    if (record) {
+      api.recordAttempt(lesson.id, {
+        passed: result.passed,
+        score: result.percent,
+        completedAt: new Date().toISOString(),
+        questionIds: questions.map((question) => question.id),
+        conceptScores: result.conceptScores,
+        selfAssessed: result.selfAssessed,
+        reviewResults: result.details,
+      });
+    } else {
+      api.reviewResults(result.details);
+    }
+    renderResult(container, lesson, questions, result, {
+      record,
+      api,
+      onRetry: () => {
+        const returnLesson = record ? lesson : api.lessons.find((item) => item.id === api.getProgress().currentLessonId) ?? lesson;
+        renderQuiz(container, returnLesson, api);
+      },
+    });
+    container.scrollIntoView({ block: 'start' });
+  });
+  container.replaceChildren(form);
+}
+
+export function renderQuiz(container, lesson, api) {
+  container.replaceChildren();
+  const intro = element('div', 'quiz-intro');
+  intro.append(element('p', '', `${lesson.quiz.questions.length} questions in the bank · ${lesson.quiz.sampleSize} sampled · ${lesson.quiz.passingScore}% required to complete this lesson.`));
+  const progress = api.getProgress();
+  if (progress.reviewQueue.length > 0) intro.append(element('p', 'helper-text', `${progress.reviewQueue.length} missed question${progress.reviewQueue.length === 1 ? '' : 's'} in your review queue.`));
+  const start = element('button', '', 'Start knowledge check');
+  start.type = 'button';
+  start.addEventListener('click', () => {
+    const quiz = createQuiz(lesson);
+    renderForm(container, lesson, quiz.questions, { record: true, api });
+  });
+  intro.append(start);
+  if (progress.reviewQueue.length > 0) {
+    const review = element('button', 'secondary', 'Review missed questions');
+    review.type = 'button';
+    review.addEventListener('click', () => {
+      const bank = api.lessons.flatMap((item) => item.quiz.questions);
+      const questions = progress.reviewQueue.map((id) => bank.find((question) => question.id === id)).filter(Boolean);
+      if (questions.length === 0) {
+        api.setStatus('No valid missed questions remain in the queue.');
+        return;
+      }
+      const reviewLesson = { ...lesson, id: 'review', quiz: { ...lesson.quiz, questions } };
+      renderForm(container, reviewLesson, questions.slice(0, 5), { record: false, api });
+    });
+    intro.append(review);
+  }
+  container.append(intro);
+}
+
+if (globalThis.ContextCourse) {
+  globalThis.ContextCourse.registerExtension('quiz', renderQuiz);
+}

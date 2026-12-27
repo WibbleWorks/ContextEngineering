@@ -54,6 +54,14 @@ test('export and import round-trip valid progress and reject tampering', () => {
   assert.throws(() => importProgress('{"format":"context-engineering-progress","version":1,"courseId":"context-engineering","progress":{"version":1,"completedLessons":[],"__proto__":{"polluted":true}}}', lessons), /unsafe/i);
 });
 
+test('formative self-assessment flags are preserved and validated', () => {
+  const progress = recordQuizAttempt(createProgress(), 'CE-101-01', { passed: true, score: 80, selfAssessed: true, completedAt: '2026-12-27T00:00:00Z' });
+  assert.equal(progress.quizAttempts['CE-101-01'][0].selfAssessed, true);
+  const restored = importProgress(exportProgress(progress, lessons), lessons);
+  assert.equal(restored.quizAttempts['CE-101-01'][0].selfAssessed, true);
+  assert.throws(() => recordQuizAttempt(createProgress(), 'CE-101-01', { passed: true, score: 80, selfAssessed: 'yes' }), /selfAssessed/);
+});
+
 test('attempt history is bounded and notes are size-limited', () => {
   let progress = createProgress();
   for (let index = 0; index < 60; index += 1) {

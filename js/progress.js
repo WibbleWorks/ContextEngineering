@@ -62,12 +62,16 @@ export function normaliseProgress(input, lessons) {
     progress.quizAttempts[lessonId] = attempts.map((attempt) => {
       if (!isObject(attempt)) throw new Error('Quiz attempt must be an object.');
       assertSafeKeys(attempt);
-      assertAllowedFields(attempt, new Set(['passed', 'score', 'completedAt', 'questionIds', 'conceptScores']), 'quiz attempt');
+      assertAllowedFields(attempt, new Set(['passed', 'score', 'completedAt', 'questionIds', 'conceptScores', 'selfAssessed']), 'quiz attempt');
       if (typeof attempt.passed !== 'boolean' || typeof attempt.score !== 'number' || !Number.isFinite(attempt.score) || attempt.score < 0 || attempt.score > 100) {
         throw new Error('Invalid quiz attempt score or pass flag.');
       }
       if (typeof attempt.completedAt !== 'string') throw new Error('Quiz attempt completedAt must be a string.');
       const clean = { passed: attempt.passed, score: attempt.score, completedAt: attempt.completedAt };
+      if (attempt.selfAssessed !== undefined) {
+        if (typeof attempt.selfAssessed !== 'boolean') throw new Error('selfAssessed must be a boolean.');
+        clean.selfAssessed = attempt.selfAssessed;
+      }
       if (attempt.questionIds !== undefined) {
         if (!Array.isArray(attempt.questionIds) || attempt.questionIds.some((id) => typeof id !== 'string')) throw new Error('Invalid questionIds.');
         clean.questionIds = [...attempt.questionIds];
@@ -131,9 +135,13 @@ export function recordQuizAttempt(progress, lessonId, attempt) {
   if (typeof attempt.passed !== 'boolean' || typeof attempt.score !== 'number' || !Number.isFinite(attempt.score) || attempt.score < 0 || attempt.score > 100) {
     throw new Error('Invalid quiz attempt.');
   }
+  if (attempt.selfAssessed !== undefined && typeof attempt.selfAssessed !== 'boolean') {
+    throw new Error('selfAssessed must be a boolean.');
+  }
   const next = JSON.parse(JSON.stringify(progress));
   const completedAt = attempt.completedAt ?? new Date().toISOString();
   const clean = { passed: attempt.passed, score: attempt.score, completedAt };
+  if (attempt.selfAssessed !== undefined) clean.selfAssessed = attempt.selfAssessed;
   if (attempt.questionIds) clean.questionIds = [...attempt.questionIds];
   if (attempt.conceptScores) clean.conceptScores = { ...attempt.conceptScores };
   const history = next.quizAttempts[lessonId] ?? [];
@@ -182,4 +190,14 @@ export function loadProgress(storage, lessons) {
 
 export function saveProgress(storage, progress) {
   storage.setItem(STORAGE_KEY, JSON.stringify(progress));
+}
+
+export function addReviewItems(queue, details, limit = 500) {
+  if (!Number.isInteger(limit) || limit < 1) throw new Error('Review queue limit must be positive.');
+  const missed = details.filter((detail) => !detail.correct && typeof detail.questionId === 'string').map((detail) => detail.questionId);
+  return [...new Set([...queue, ...missed])].slice(-limit);
+}
+
+export function clearReviewItem(queue, questionId, correct) {
+  return correct ? queue.filter((id) => id !== questionId) : [...queue];
 }
