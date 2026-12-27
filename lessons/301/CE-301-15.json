@@ -1,0 +1,188 @@
+{
+  "id": "CE-301-15",
+  "number": 15,
+  "level": "301",
+  "title": "Context Architecture Options: Long Context vs Retrieval vs Fine-Tuning",
+  "subtitle": "Compare alternatives on identical scenarios and criteria",
+  "estimatedMinutes": 45,
+  "difficulty": "advanced",
+  "prerequisites": ["CE-301-14"],
+  "outcomes": [
+    "Describe long-context, retrieval, fine-tuning, and hybrid options at a vendor-neutral level.",
+    "Compare all options on common scenarios and criteria.",
+    "Defend an architecture choice with evidence and explicit uncertainties."
+  ],
+  "concepts": ["long context", "retrieval", "fine-tuning", "hybrid architecture", "options analysis"],
+  "openingExample": "Meridian considers three designs for the same policy question: place a large document set in context, retrieve targeted passages, or fine-tune a model on policy material.",
+  "businessLens": "The choice affects freshness, control, cost-to-serve, explainability, and how quickly the service can change. No option automatically supplies permissions, provenance, or correct behaviour.",
+  "technicalLens": "The options alter different parts of the system. Long context supplies material at inference, retrieval selects external evidence, and fine-tuning changes model parameters; hybrids combine mechanisms.",
+  "content": [
+    {
+      "heading": "Different mechanisms, not rival labels",
+      "body": "<p>Long context places more material into the model input. Retrieval selects external evidence for the current request. Fine-tuning changes model weights using examples. A hybrid might retrieve current evidence while using a tuned model for stable behaviour.</p><p>These mechanisms can complement each other, but none automatically provides freshness, permission filtering, provenance, or correct task performance.</p>"
+    },
+    {
+      "heading": "Use common scenarios",
+      "body": "<p>For a one-off supplied document, long context may reduce retrieval complexity. For frequently changing policy, retrieval with authorised version controls may be easier to keep current. For stable desired behaviour or format, instructions, examples, or fine-tuning may help.</p><p>These are hypotheses to test, not universal rules. Model, data, task, and operational constraints can change the result.</p>"
+    },
+    {
+      "heading": "Use common criteria and evidence",
+      "body": "<p>Compare task quality, freshness, provenance, permission filtering, data sensitivity, latency, cost, maintainability, evaluation comparability, and failure behaviour. Long context is not proof of attention; retrieval is not proof of grounding; fine-tuning is not a dynamic access-control mechanism.</p><p>Record uncertainty and the evidence that would reverse the choice.</p>"
+    }
+  ],
+  "workedExample": {
+    "scenario": "Meridian must handle a frequently changing policy while preserving tenant isolation.",
+    "steps": [
+      "Define the same policy questions and risk slices for long context, retrieval, fine-tuning, and a hybrid.",
+      "Compare quality, freshness, provenance, permissions, latency, cost, maintainability, and failure behavior.",
+      "Favour authorised retrieval with version controls if it meets the agreed quality threshold; do not treat fine-tuning as an access-control substitute.",
+      "Record the result that would make long context or a hybrid preferable."
+    ],
+    "result": "The choice is conditional on comparable evidence and operational constraints rather than on a universal architecture claim."
+  },
+  "exercise": {
+    "guided": ["Complete a common option matrix for three supplied scenarios."],
+    "variation": ["Impose strict tenancy isolation and rapid policy change, then revisit the choice."],
+    "transfer": ["Submit an option decision record comparing at least three architectures on identical criteria and test cases."]
+  },
+  "misconception": {
+    "claim": "Fine-tuning solves freshness and access control, or long context replaces retrieval.",
+    "selfCheck": "Run the same quality, permission, staleness, and failure tests across options and record unexpected results."
+  },
+  "failureModes": [
+    {"mode": "Hidden retention", "signal": "Sensitive material is sent to a model or tuned without a clear retention rule.", "response": "Review data sensitivity, retention, and provider/hosting terms before selection."},
+    {"mode": "Stale learned material", "signal": "Fine-tuned behaviour relies on outdated policy knowledge.", "response": "Supply current authorised context and test update behavior."},
+    {"mode": "Incomparable evaluation", "signal": "Each architecture receives different questions or metrics.", "response": "Use identical scenarios, slices, metrics, and failure cases."}
+  ],
+  "lab": {
+    "type": "architecture-options",
+    "title": "Compare context architectures",
+    "description": "Score long context, retrieval, fine-tuning, and a hybrid on identical scenarios and operational criteria.",
+    "data": {
+      "options": ["long-context", "retrieval", "fine-tuning", "hybrid"],
+      "scenarios": [
+        {"id": "one-off", "name": "One-off analysis of a supplied large document"},
+        {"id": "changing-policy", "name": "Frequently changing policy with tenant isolation"},
+        {"id": "stable-format", "name": "Stable response format and behaviour"}
+      ],
+      "criteria": ["taskQuality", "freshness", "provenance", "permissions", "dataSensitivity", "latency", "cost", "maintainability", "evaluationComparability", "failureBehavior"],
+      "evidenceRequired": "Identical test cases, risk slices, and reversal criteria for every option"
+    }
+  },
+  "quiz": {
+    "passingScore": 75,
+    "sampleSize": 5,
+    "questions": [
+      {
+        "id": "CE-301-15-Q1", "type": "multi-select", "cognitiveLevel": "recall",
+        "question": "Which descriptions of the architecture options are accurate? Select all that apply.",
+        "options": [
+          {"id": "a", "text": "Long context supplies more material at inference"},
+          {"id": "b", "text": "Retrieval selects external evidence for a request"},
+          {"id": "c", "text": "Fine-tuning changes model parameters using examples"},
+          {"id": "d", "text": "Every option automatically provides permissions and provenance"}
+        ],
+        "correctOptionIds": ["a", "b", "c"],
+        "explanation": "The options use different mechanisms. None automatically supplies governance or correct behaviour.",
+        "difficulty": "advanced", "concept": "architecture mechanisms"
+      },
+      {
+        "id": "CE-301-15-Q2", "type": "multi-select", "cognitiveLevel": "recall",
+        "question": "Which criteria should be common across an architecture comparison? Select all that apply.",
+        "options": [
+          {"id": "a", "text": "Task quality and freshness"},
+          {"id": "b", "text": "Provenance and permissions"},
+          {"id": "c", "text": "Latency, cost, and maintainability"},
+          {"id": "d", "text": "Evaluation comparability and failure behavior"}
+        ],
+        "correctOptionIds": ["a", "b", "c", "d"],
+        "explanation": "A defensible comparison covers quality and operational/governance criteria using the same evidence for every option.",
+        "difficulty": "advanced", "concept": "comparison criteria"
+      },
+      {
+        "id": "CE-301-15-Q3", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "Which option is a reasonable candidate for one-off analysis of a supplied large document?",
+        "options": [
+          {"id": "a", "text": "Long context may reduce retrieval complexity; test whether all needed material is used"},
+          {"id": "b", "text": "Fine-tuning is always required"},
+          {"id": "c", "text": "Retrieval is impossible for supplied documents"},
+          {"id": "d", "text": "No evaluation is needed"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Long context can simplify one-off analysis, but capacity does not prove that the model uses all necessary material.",
+        "difficulty": "advanced", "concept": "one-off scenario"
+      },
+      {
+        "id": "CE-301-15-Q4", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "Which approach best fits rapidly changing policy with strict tenant isolation?",
+        "options": [
+          {"id": "a", "text": "Authorised retrieval with current version and tenant controls, evaluated against alternatives"},
+          {"id": "b", "text": "Fine-tuning as a substitute for access control"},
+          {"id": "c", "text": "Long context with every tenant’s documents"},
+          {"id": "d", "text": "No version or permission checks"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Current authorised retrieval can address change and isolation directly; fine-tuning does not replace those controls.",
+        "difficulty": "advanced", "concept": "changing-policy scenario"
+      },
+      {
+        "id": "CE-301-15-Q5", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "How should a team approach stable desired behaviour or format?",
+        "options": [
+          {"id": "a", "text": "Compare instructions/examples and fine-tuning on the same evaluation, then choose the simplest effective option"},
+          {"id": "b", "text": "Assume fine-tuning is always necessary"},
+          {"id": "c", "text": "Assume prompts can never affect format"},
+          {"id": "d", "text": "Skip representative examples and evaluation"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Stable behaviour may be achieved through instructions, examples, or tuning. Compare effectiveness and maintenance cost.",
+        "difficulty": "advanced", "concept": "stable-behaviour scenario"
+      },
+      {
+        "id": "CE-301-15-Q6", "type": "multiple-choice", "cognitiveLevel": "analysis",
+        "question": "What is wrong with the claim ‘long context always beats retrieval’?",
+        "options": [
+          {"id": "a", "text": "It ignores task, model, data, cost, and evaluation conditions and requires identical comparative evidence"},
+          {"id": "b", "text": "It is proven by window size alone"},
+          {"id": "c", "text": "It means retrieval is unnecessary in every system"},
+          {"id": "d", "text": "It removes the need for testing"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Architecture results are conditional. Universal claims ignore confounders and operational trade-offs.",
+        "difficulty": "advanced", "concept": "unsupported universal claim"
+      },
+      {
+        "id": "CE-301-15-Q7", "type": "multiple-choice", "cognitiveLevel": "failure",
+        "question": "Which statement expresses a fine-tuning or long-context misconception?",
+        "options": [
+          {"id": "a", "text": "Fine-tuning provides current authorised context and access control automatically"},
+          {"id": "b", "text": "Fine-tuning may help stable behaviour but needs evaluation"},
+          {"id": "c", "text": "Long context does not prove attention"},
+          {"id": "d", "text": "Current permissions and freshness still require controls"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Fine-tuning does not automatically supply dynamic knowledge, freshness, or authorisation. Those controls remain necessary.",
+        "difficulty": "advanced", "concept": "architecture misconceptions"
+      },
+      {
+        "id": "CE-301-15-Q8", "type": "multiple-choice", "cognitiveLevel": "artifact",
+        "question": "Two option matrices use different questions, metrics, and risk slices for each architecture. What is the best critique?",
+        "options": [
+          {"id": "a", "text": "Rebuild the comparison with identical scenarios, criteria, test cases, and reversal evidence"},
+          {"id": "b", "text": "Accept the matrix because every option has a score"},
+          {"id": "c", "text": "Compare only vendor names"},
+          {"id": "d", "text": "Remove the failure-behavior criterion"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Different evidence makes scores incomparable. A valid decision record uses common tests and explicit reversal criteria.",
+        "difficulty": "advanced", "concept": "option matrix critique"
+      }
+    ]
+  },
+  "sources": [
+    {"id": "F1", "title": "Lewis et al., Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks", "url": "https://arxiv.org/abs/2005.11401"},
+    {"id": "F2", "title": "Li et al., Retrieval Augmented Generation or Long-Context LLMs?", "url": "https://arxiv.org/abs/2407.16833"},
+    {"id": "F5", "title": "Gu et al., A Survey on LLM-as-a-Judge", "url": "https://arxiv.org/html/2411.15594v3"}
+  ],
+  "casePacks": ["northstar", "aster", "meridian"]
+}

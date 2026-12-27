@@ -35,7 +35,14 @@
       "id": "301",
       "name": "Advanced Decisions",
       "passingScore": 75,
-      "lessons": []
+      "lessons": [
+        "301/CE-301-13.json",
+        "301/CE-301-14.json",
+        "301/CE-301-15.json",
+        "301/CE-301-16.json",
+        "301/CE-301-17.json",
+        "301/CE-301-18.json"
+      ]
     },
     {
       "id": "401",

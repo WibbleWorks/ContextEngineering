@@ -1,0 +1,188 @@
+{
+  "id": "CE-301-16",
+  "number": 16,
+  "level": "301",
+  "title": "Token’omics I: Context Budgets and Cost Amplification",
+  "subtitle": "Reconcile every token and retry to a trace",
+  "estimatedMinutes": 50,
+  "difficulty": "advanced",
+  "prerequisites": ["CE-301-15"],
+  "outcomes": [
+    "Decompose a trace into input, output, cached, and tool-related cost categories, marking which are implementation-specific.",
+    "Distinguish window capacity from usable relevant context.",
+    "Calculate consumption and amplification from instructions, retrieval, history, tool schemas/results, duplication, retries, and agent loops.",
+    "Build a trace-driven budget/cost calculator and recommend a control."
+  ],
+  "concepts": ["token’omics", "cost amplification", "cache accounting", "retry loops", "trace reconciliation"],
+  "openingExample": "Northstar’s agent retries three times and retrieves the same contract each time. The trace shows rising input and latency while the answer remains unsupported.",
+  "businessLens": "Context volume multiplies cost-to-serve and can delay decisions; a cheap-looking attempt is not cheap if it must be repeated or reviewed. Cost controls must not remove required evidence.",
+  "technicalLens": "Every assembly branch and tool call can add tokens and latency, and provider charging categories must be verified rather than assumed. Cache treatment and tool billing are implementation-specific.",
+  "content": [
+    {
+      "heading": "Account for the whole trace",
+      "body": "<p>Separate instruction, retrieval, history, memory, tool-schema, tool-result, and output tokens. Record cached flags and tool calls without assuming that every provider charges or counts them identically. Current prices and caching semantics are deliberately excluded from this lesson and require implementation-time verification.</p><p>A void double-counting cached tokens: a cached portion may already be included in an input total depending on the trace representation.</p>"
+    },
+    {
+      "heading": "Amplification is a system property",
+      "body": "<p>Over-retrieval, duplication, retries, and agent loops multiply consumption. Three attempts do not merely triple a single visible prompt if each attempt also repeats retrieval and tool calls. Averages can hide a small number of expensive loops.</p><p>Reconcile totals to attempt IDs, retry parents, duplicate retrieval IDs, and outcomes. A cheap average is not evidence of cheap successful service.</p>"
+    },
+    {
+      "heading": "Measure latency and value together",
+      "body": "<p>Latency includes retrieval, queueing, model processing and generation, tool execution, orchestration, and retries. Window capacity still says nothing about how much context is relevant or usable.</p><p>Set budgets and stop conditions that protect required evidence and task quality. Report cost and latency alongside accepted outcomes, review effort, and harm rather than optimising tokens alone.</p>"
+    }
+  ],
+  "workedExample": {
+    "scenario": "One attempt uses 2,000 instruction + 6,000 retrieval + 1,000 history + 3,000 tool-schema/result tokens = 12,000 input tokens, plus 1,000 output tokens.",
+    "steps": [
+      "Calculate one attempt as 12,000 input and 1,000 output tokens.",
+      "Repeat that attempt three times: 36,000 input and 3,000 output tokens.",
+      "Add two additional 4,000-token retrieval calls: 36,000 + 8,000 = 44,000 input tokens; output remains 3,000 before tool-related charges.",
+      "Note that a 20,000-token window holding 16,000 tokens still provides no relevance measure, then reconcile every entry to the trace."
+    ],
+    "result": "The trace totals 44,000 input and 3,000 output tokens before any tool-related charges. These are illustrative counts, not a price quote."
+  },
+  "exercise": {
+    "guided": ["Calculate one attempt and label input, output, cached, and tool-related categories."],
+    "variation": ["Add duplication, a retry, and an agent loop; recompute totals and latency without double-counting cache flags."],
+    "transfer": ["Instrument your selected case and set a budget/abstention trigger with quality guardrails."]
+  },
+  "misconception": {
+    "claim": "Token cost is just input price times the window size.",
+    "selfCheck": "Reconcile the calculator to a trace, including output, duplicates, tool calls, cache treatment, and the business outcome."
+  },
+  "failureModes": [
+    {"mode": "Cache double-counting", "signal": "Cached tokens are added again after already appearing in an input total.", "response": "Define trace semantics and reconcile cached and uncached portions once."},
+    {"mode": "Retry amplification", "signal": "Loops multiply input, tool calls, and latency without better outcomes.", "response": "Set retry/loop budgets and stop conditions."},
+    {"mode": "Unsafe cost cutting", "signal": "A budget removes required safety or permission context.", "response": "Protect required evidence and optimise lower-value duplication instead."}
+  ],
+  "lab": {
+    "type": "tokenomics-calculator",
+    "title": "Reconcile a retry-heavy trace",
+    "description": "Calculate input/output/cache/tool categories, amplification, and latency from synthetic attempts, then set a safe budget.",
+    "data": {
+      "attemptTemplate": {"instructionTokens": 2000, "retrievalTokens": 6000, "historyTokens": 1000, "toolSchemaResultTokens": 3000, "outputTokens": 1000, "cachedTokensIncludedInInput": 0},
+      "attempts": [1, 2, 3],
+      "additionalRetrievalCalls": [{"id": "extra-1", "tokens": 4000}, {"id": "extra-2", "tokens": 4000}],
+      "latencyMs": {"retrieval": 900, "queue": 200, "generation": 4200, "tools": 700, "orchestration": 300, "retries": 1200},
+      "pricing": {"inputPerMillion": null, "outputPerMillion": null, "cachedPerMillion": null, "toolCharges": null, "note": "Placeholders only; verify current provider semantics and prices at implementation time"},
+      "requiredEvidence": "Current authorised contract and safety constraint",
+      "expectedTotals": {"inputTokens": 44000, "outputTokens": 3000}
+    }
+  },
+  "quiz": {
+    "passingScore": 75,
+    "sampleSize": 5,
+    "questions": [
+      {
+        "id": "CE-301-16-Q1", "type": "multi-select", "cognitiveLevel": "recall",
+        "question": "Which cost categories should be separated in a trace, while noting that charging rules are implementation-specific? Select all that apply.",
+        "options": [
+          {"id": "a", "text": "Input and output tokens"},
+          {"id": "b", "text": "Cached-token treatment"},
+          {"id": "c", "text": "Tool-related calls or charges"},
+          {"id": "d", "text": "One universal billing rule for every provider"}
+        ],
+        "correctOptionIds": ["a", "b", "c"],
+        "explanation": "Traces should separate these categories, but current charging and caching semantics must be verified rather than universalised.",
+        "difficulty": "advanced", "concept": "cost categories"
+      },
+      {
+        "id": "CE-301-16-Q2", "type": "multiple-choice", "cognitiveLevel": "recall",
+        "question": "What does a 20,000-token window holding 16,000 tokens tell us about relevance?",
+        "options": [
+          {"id": "a", "text": "Only occupancy/capacity information, not how much context is relevant or usable"},
+          {"id": "b", "text": "That 16,000 tokens are all relevant"},
+          {"id": "c", "text": "That every fact will be used correctly"},
+          {"id": "d", "text": "That cost is zero"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Window occupancy is not a relevance or attention measure. Source presence and task outcomes must be evaluated separately.",
+        "difficulty": "advanced", "concept": "capacity versus relevance"
+      },
+      {
+        "id": "CE-301-16-Q3", "type": "numeric", "cognitiveLevel": "application",
+        "question": "One attempt uses 2,000 instruction + 6,000 retrieval + 1,000 history + 3,000 tool tokens. What is its input total in tokens?",
+        "answer": 12000,
+        "tolerance": 0,
+        "unit": "tokens",
+        "explanation": "2,000 + 6,000 + 1,000 + 3,000 = 12,000 input tokens, excluding the separate 1,000 output tokens.",
+        "difficulty": "advanced", "concept": "attempt arithmetic"
+      },
+      {
+        "id": "CE-301-16-Q4", "type": "numeric", "cognitiveLevel": "application",
+        "question": "Three attempts each use 12,000 input tokens, and two additional retrieval calls use 4,000 tokens each. What is the total input in tokens?",
+        "answer": 44000,
+        "tolerance": 0,
+        "unit": "tokens",
+        "explanation": "3 × 12,000 + 2 × 4,000 = 36,000 + 8,000 = 44,000 input tokens.",
+        "difficulty": "advanced", "concept": "amplification arithmetic"
+      },
+      {
+        "id": "CE-301-16-Q5", "type": "numeric", "cognitiveLevel": "application",
+        "question": "Each of the three attempts produces 1,000 output tokens. What is the total output in tokens?",
+        "answer": 3000,
+        "tolerance": 0,
+        "unit": "tokens",
+        "explanation": "3 × 1,000 = 3,000 output tokens before any tool-related charges.",
+        "difficulty": "advanced", "concept": "output arithmetic"
+      },
+      {
+        "id": "CE-301-16-Q6", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "A trace shows three retries retrieving the same contract and no improvement in support. What is the primary diagnosis?",
+        "options": [
+          {"id": "a", "text": "Retry and duplication are amplifying cost and latency without improving the outcome"},
+          {"id": "b", "text": "More retries prove better grounding"},
+          {"id": "c", "text": "The window size guarantees relevance"},
+          {"id": "d", "text": "Tool calls should be excluded from the trace"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Repeated retrieval without better support is amplification, not improvement. Outcomes must accompany token totals.",
+        "difficulty": "advanced", "concept": "loop diagnosis"
+      },
+      {
+        "id": "CE-301-16-Q7", "type": "multiple-choice", "cognitiveLevel": "analysis",
+        "question": "Which budget control preserves safety while reducing amplification?",
+        "options": [
+          {"id": "a", "text": "Deduplicate retrieval and cap retries while protecting required evidence and measuring outcomes"},
+          {"id": "b", "text": "Remove all safety context to meet the token target"},
+          {"id": "c", "text": "Allow unlimited loops"},
+          {"id": "d", "text": "Optimise price without evaluating task success"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Effective controls target waste and unproductive loops while preserving required evidence and quality guardrails.",
+        "difficulty": "advanced", "concept": "safe budget control"
+      },
+      {
+        "id": "CE-301-16-Q8", "type": "multiple-choice", "cognitiveLevel": "failure",
+        "question": "Which calculator defect can inflate cost or hide relevance?",
+        "options": [
+          {"id": "a", "text": "Adding cached tokens twice and treating window occupancy as proof of relevance"},
+          {"id": "b", "text": "Reconciling each cached portion once"},
+          {"id": "c", "text": "Including output and tool calls"},
+          {"id": "d", "text": "Recording task outcome alongside tokens"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Double-counting inflates totals, while window occupancy says nothing about relevant use. Trace semantics must be explicit.",
+        "difficulty": "advanced", "concept": "calculator defects"
+      },
+      {
+        "id": "CE-301-16-Q9", "type": "multiple-choice", "cognitiveLevel": "numeric",
+        "question": "Which artifact check best validates a Token’omics calculator?",
+        "options": [
+          {"id": "a", "text": "Reconcile input, output, cache, tools, retries, latency, and outcome to the trace without inserting unverified prices"},
+          {"id": "b", "text": "Use the window maximum as the only input"},
+          {"id": "c", "text": "Exclude retries and output"},
+          {"id": "d", "text": "Assume cached and tool charging rules are universal"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "A valid calculator is trace-reconciled and explicit about assumptions. Current prices and charging semantics require separate verification.",
+        "difficulty": "advanced", "concept": "calculator validation"
+      }
+    ]
+  },
+  "sources": [
+    {"id": "F2", "title": "Li et al., Retrieval Augmented Generation or Long-Context LLMs?", "url": "https://arxiv.org/abs/2407.16833"},
+    {"id": "F5", "title": "Gu et al., A Survey on LLM-as-a-Judge", "url": "https://arxiv.org/html/2411.15594v3"}
+  ],
+  "casePacks": ["northstar", "aster", "meridian"]
+}

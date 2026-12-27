@@ -1,0 +1,188 @@
+{
+  "id": "CE-301-13",
+  "number": 13,
+  "level": "301",
+  "title": "Context Assembly Pipelines and Orchestration",
+  "subtitle": "Stage order determines risk, cost, and failure propagation",
+  "estimatedMinutes": 40,
+  "difficulty": "advanced",
+  "prerequisites": ["CE-201-12"],
+  "outcomes": [
+    "Design assembly stages and dependencies for a context request.",
+    "Specify conditional branches, fallbacks, and orchestration limits.",
+    "Trace a partial failure through the pipeline."
+  ],
+  "concepts": ["context assembly", "orchestration", "dependencies", "fallback", "partial failure"],
+  "openingExample": "Meridian needs identity verification, permission filtering, policy retrieval, evidence assembly, and drafting; performing retrieval before authorisation can expose the wrong customer’s material.",
+  "businessLens": "Orchestration determines service handoffs, review points, and responsibility during exceptions. A partial result must not be represented as a complete service outcome.",
+  "technicalLens": "Stage order controls data flow, cost, failure propagation, and whether a partial result is misrepresented as complete. Adding agents does not automatically improve either safety or quality.",
+  "content": [
+    {
+      "heading": "Authorise before exposure",
+      "body": "<p>Identity, tenant, purpose, and permission checks must occur before sensitive retrieval or tool execution. Assembly then combines authorised evidence, validates completeness and conflicts, and only then permits drafting or action.</p><p>Stage order is a security and reliability decision, not just an implementation detail.</p>"
+    },
+    {
+      "heading": "Dependencies and branches",
+      "body": "<p>Some stages are sequential; others can run conditionally or in parallel when independent. Every branch needs an owner, timeout, fallback, and completeness rule. A source timeout may permit a labelled partial answer in a low-risk task but require abstention in a safety-sensitive one.</p><p>Orchestration limits on retries, loops, tool calls, and spend prevent amplification.</p>"
+    },
+    {
+      "heading": "Trace partial failure",
+      "body": "<p>Follow one request and one failure through every branch. Record source versions, branch IDs, timestamps, fallback status, and the final completeness decision.</p><p>Linear pipelines are not automatically safest, and multi-agent designs are not automatically better. Evaluate dependencies and failure behavior on the same scenarios.</p>"
+    }
+  ],
+  "workedExample": {
+    "scenario": "Meridian’s pipeline retrieves customer evidence before checking tenant permission, then encounters a policy-source timeout.",
+    "steps": [
+      "Move identity and tenant authorisation before retrieval and log the decision.",
+      "Retrieve only authorised policy evidence and assemble it with provenance.",
+      "On timeout, invoke the contract’s fallback: suppress drafting and escalate rather than present a partial answer as complete.",
+      "Trace the branch, timeout, fallback, and owner through the final outcome."
+    ],
+    "result": "Authorisation prevents exposure and the fallback prevents partial evidence from becoming a false complete answer."
+  },
+  "exercise": {
+    "guided": ["Sequence a supplied Meridian pipeline and label dependencies and owners."],
+    "variation": ["Make a source time out and specify a safe branch, limit, and user-visible status."],
+    "transfer": ["Draw an assembly/orchestration diagram with owners, fallback, limits, and trace points for your case."]
+  },
+  "misconception": {
+    "claim": "Orchestration means more agents, and a linear pipeline is always safest.",
+    "selfCheck": "Follow one request and one failure through every branch and identify where completeness is checked."
+  },
+  "failureModes": [
+    {"mode": "Loop amplification", "signal": "Retries and agent handoffs repeatedly retrieve the same evidence.", "response": "Set loop, retry, tool, and spend budgets with stop conditions."},
+    {"mode": "Partial presented as complete", "signal": "A timeout or missing source is hidden by a fluent draft.", "response": "Require explicit completeness status and contract-driven fallback."},
+    {"mode": "Unclear handoff", "signal": "No owner is assigned across an orchestration branch.", "response": "Assign stage and incident owners with escalation routes."}
+  ],
+  "lab": {
+    "type": "assembly-stepper",
+    "title": "Step through an assembly pipeline",
+    "description": "Reorder stages, inspect dependencies, and inject a timeout to compare fallback outcomes.",
+    "data": {
+      "stages": [
+        {"id": "identity", "label": "Verify identity and tenant", "owner": "Identity service", "dependsOn": []},
+        {"id": "permission", "label": "Filter by purpose and permission", "owner": "Policy enforcement", "dependsOn": ["identity"]},
+        {"id": "retrieval", "label": "Retrieve authorised policy", "owner": "Retrieval service", "dependsOn": ["permission"]},
+        {"id": "assembly", "label": "Assemble evidence and provenance", "owner": "Context service", "dependsOn": ["retrieval"]},
+        {"id": "validation", "label": "Check completeness and conflicts", "owner": "Context service", "dependsOn": ["assembly"]},
+        {"id": "draft", "label": "Draft response", "owner": "Generation service", "dependsOn": ["validation"]}
+      ],
+      "failure": {"stage": "retrieval", "type": "timeout", "fallback": "Suppress draft and escalate", "limit": "One retry then stop"}
+    }
+  },
+  "quiz": {
+    "passingScore": 75,
+    "sampleSize": 5,
+    "questions": [
+      {
+        "id": "CE-301-13-Q1", "type": "multi-select", "cognitiveLevel": "recall",
+        "question": "Which stages can belong to a context assembly pipeline? Select all that apply.",
+        "options": [
+          {"id": "a", "text": "Identity and permission checks"},
+          {"id": "b", "text": "Authorised retrieval and evidence assembly"},
+          {"id": "c", "text": "Completeness validation and drafting"},
+          {"id": "d", "text": "Retrieval before identity whenever it is faster"}
+        ],
+        "correctOptionIds": ["a", "b", "c"],
+        "explanation": "Assembly includes authorisation, authorised evidence handling, validation, and generation. Speed does not justify exposure before authorisation.",
+        "difficulty": "advanced", "concept": "assembly stages"
+      },
+      {
+        "id": "CE-301-13-Q2", "type": "multiple-choice", "cognitiveLevel": "recall",
+        "question": "What should every conditional fallback define?",
+        "options": [
+          {"id": "a", "text": "Trigger, owner, action, completeness status, and limits"},
+          {"id": "b", "text": "Only a longer prompt"},
+          {"id": "c", "text": "Unlimited retries"},
+          {"id": "d", "text": "A way to hide partial results"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "A fallback is an operational contract with a trigger, accountable owner, explicit outcome, and resource limits.",
+        "difficulty": "advanced", "concept": "fallback contract"
+      },
+      {
+        "id": "CE-301-13-Q3", "type": "ordering", "cognitiveLevel": "application",
+        "question": "Order Meridian’s safe high-level assembly sequence.",
+        "options": [
+          {"id": "a", "text": "Verify identity and tenant"},
+          {"id": "b", "text": "Filter by purpose and permission"},
+          {"id": "c", "text": "Retrieve and assemble authorised evidence"},
+          {"id": "d", "text": "Validate completeness before drafting"}
+        ],
+        "correctOrder": ["a", "b", "c", "d"],
+        "explanation": "Authorisation precedes sensitive retrieval, and completeness validation precedes drafting.",
+        "difficulty": "advanced", "concept": "safe stage order"
+      },
+      {
+        "id": "CE-301-13-Q4", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "A required policy source times out in a safety-sensitive workflow. What is the best branch?",
+        "options": [
+          {"id": "a", "text": "Apply the contract’s bounded retry, then suppress drafting and escalate if evidence remains incomplete"},
+          {"id": "b", "text": "Retry forever"},
+          {"id": "c", "text": "Present a partial answer as complete"},
+          {"id": "d", "text": "Hide the timeout"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Bounded retries and explicit incomplete behavior prevent amplification and false completeness.",
+        "difficulty": "advanced", "concept": "timeout fallback"
+      },
+      {
+        "id": "CE-301-13-Q5", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "Which trace fields best support orchestration diagnosis?",
+        "options": [
+          {"id": "a", "text": "Stage, source version, branch ID, timestamp, fallback status, and completeness decision"},
+          {"id": "b", "text": "Only the final answer text"},
+          {"id": "c", "text": "A random identifier with no stage data"},
+          {"id": "d", "text": "Sensitive full documents in every log"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Useful traces reconstruct decisions and branches while avoiding unnecessary sensitive-content logging.",
+        "difficulty": "advanced", "concept": "orchestration tracing"
+      },
+      {
+        "id": "CE-301-13-Q6", "type": "multiple-choice", "cognitiveLevel": "analysis",
+        "question": "How should linear and conditional orchestration be compared?",
+        "options": [
+          {"id": "a", "text": "By dependencies, failure behavior, cost, and completeness on the same scenarios"},
+          {"id": "b", "text": "By assuming linear is always safest"},
+          {"id": "c", "text": "By assuming more agents always perform better"},
+          {"id": "d", "text": "By counting components only"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "The appropriate topology depends on empirical dependencies and failure behavior, not a universal preference.",
+        "difficulty": "advanced", "concept": "topology trade-offs"
+      },
+      {
+        "id": "CE-301-13-Q7", "type": "multiple-choice", "cognitiveLevel": "failure",
+        "question": "Which practice challenges the ‘more agents is better’ assumption?",
+        "options": [
+          {"id": "a", "text": "Trace requests and failures through every handoff and measure completeness, cost, and loops"},
+          {"id": "b", "text": "Add agents without defining ownership"},
+          {"id": "c", "text": "Ignore retry amplification"},
+          {"id": "d", "text": "Evaluate component count only"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Additional agents introduce handoffs and failure modes. Evidence must show improvement rather than assuming it.",
+        "difficulty": "advanced", "concept": "agent assumption"
+      },
+      {
+        "id": "CE-301-13-Q8", "type": "multiple-choice", "cognitiveLevel": "artifact",
+        "question": "A pipeline diagram places sensitive retrieval before tenant authorisation and has no timeout owner. What is the best revision?",
+        "options": [
+          {"id": "a", "text": "Move authorisation first and assign timeout, fallback, and escalation ownership"},
+          {"id": "b", "text": "Keep the order for speed"},
+          {"id": "c", "text": "Remove the timeout branch"},
+          {"id": "d", "text": "Log every customer document"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "The diagram has both an exposure risk and an unowned failure path. Stage order and ownership must be repaired.",
+        "difficulty": "advanced", "concept": "pipeline critique"
+      }
+    ]
+  },
+  "sources": [
+    {"id": "F5", "title": "Gu et al., A Survey on LLM-as-a-Judge", "url": "https://arxiv.org/html/2411.15594v3"},
+    {"id": "F6", "title": "Wu et al., From Human Memory to AI Memory", "url": "https://arxiv.org/html/2504.15965v1"}
+  ],
+  "casePacks": ["northstar", "aster", "meridian"]
+}

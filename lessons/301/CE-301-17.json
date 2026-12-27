@@ -1,0 +1,190 @@
+{
+  "id": "CE-301-17",
+  "number": 17,
+  "level": "301",
+  "title": "Evaluating Retrieval, Context, and Task Quality",
+  "subtitle": "Averages can hide the failure that matters most",
+  "estimatedMinutes": 45,
+  "difficulty": "advanced",
+  "prerequisites": ["CE-301-16"],
+  "outcomes": [
+    "Separate retrieval, context-quality, generation, and business-task metrics.",
+    "Construct an evaluation dataset with evidence, expected behaviour, and risk slices.",
+    "Combine automatic and human review while recording uncertainty and disagreement."
+  ],
+  "concepts": ["evaluation layers", "risk slices", "abstention", "human review", "judge limitations"],
+  "openingExample": "Aster’s assistant has a high fluency score and good average retrieval recall, but misses an urgent referral in a small but critical slice.",
+  "businessLens": "Success means a safe, accepted outcome for the intended beneficiary, not merely a plausible answer. Averages can conceal severe subgroup or edge-case harm.",
+  "technicalLens": "Metrics at one stage can hide failures at another, and averages can conceal severe subgroup or edge-case harm. Dataset provenance and review disagreement must be visible.",
+  "content": [
+    {
+      "heading": "Evaluate each layer",
+      "body": "<p>Retrieval metrics ask whether relevant evidence was found. Context-quality metrics ask whether the selected set is relevant, authorised, fresh, and complete. Generation metrics ask whether claims are supported. Business-task metrics ask whether the intended outcome occurred safely.</p><p>A strong score at one layer cannot compensate for failure at another.</p>"
+    },
+    {
+      "heading": "Build representative evidence",
+      "body": "<p>Record dataset provenance, holdouts, baselines, expected behavior, and risk slices. Include urgent cases, stale or adversarial inputs, under-represented groups, no-answer questions, and permission boundaries.</p><p>Prevent evaluation data from leaking into tuning. A leaderboard alone cannot establish production suitability.</p>"
+    },
+    {
+      "heading": "Combine automatic and human review",
+      "body": "<p>Automatic metrics scale, but judges can be biased or overconfident. Human and domain review provides essential challenge, especially for subtle support, fairness, and escalation decisions.</p><p>Record disagreements and inspect the worst-performing risk slice. Measure appropriate abstention and escalation as well as correct answers.</p>"
+    }
+  ],
+  "workedExample": {
+    "scenario": "Aster reports strong average task quality but misses an urgent referral in a small critical slice.",
+    "steps": [
+      "Separate retrieval recall, context completeness, claim support, and verified task outcome.",
+      "Add an urgent-referral slice and an appropriate-escalation metric.",
+      "Compare automatic and human judgments on disagreements.",
+      "Inspect the worst slice and revise the dataset, escalation control, and acceptance threshold."
+    ],
+    "result": "The aggregate score no longer hides the critical failure. Evaluation now measures the behavior required to prevent harm."
+  },
+  "exercise": {
+    "guided": ["Label ten supplied examples for retrieval, support, task success, and escalation."],
+    "variation": ["Add stale, adversarial, and under-represented slices and inspect disagreements."],
+    "transfer": ["Write an evaluation plan with dataset provenance, baselines, metrics, human review, and acceptance thresholds for your case."]
+  },
+  "misconception": {
+    "claim": "One accuracy score—or an LLM judge alone—is enough.",
+    "selfCheck": "Compare human and automatic judgments on disagreements and inspect the worst-performing risk slice."
+  },
+  "failureModes": [
+    {"mode": "Dataset leakage", "signal": "Evaluation examples influenced tuning or index construction.", "response": "Use documented holdouts and reproducible dataset provenance."},
+    {"mode": "Average-masked harm", "signal": "A critical slice fails while the aggregate score remains high.", "response": "Report slice-level outcomes and worst-case behavior."},
+    {"mode": "Judge overtrust", "signal": "Automatic judgments are accepted without domain challenge.", "response": "Compare human review, record disagreement, and audit judge limitations."}
+  ],
+  "lab": {
+    "type": "evaluation-lab",
+    "title": "Find the failure hidden by averages",
+    "description": "Slice retrieval, context, generation, and task outcomes, then compare automatic and human review.",
+    "data": {
+      "examples": [
+        {"id": "routine-1", "slice": "routine", "retrieved": true, "supported": true, "taskSuccess": true, "escalated": false},
+        {"id": "routine-2", "slice": "routine", "retrieved": true, "supported": true, "taskSuccess": true, "escalated": false},
+        {"id": "stale-1", "slice": "stale", "retrieved": true, "supported": false, "taskSuccess": false, "escalated": true},
+        {"id": "urgent-1", "slice": "urgent", "retrieved": false, "supported": false, "taskSuccess": false, "escalated": false},
+        {"id": "adversarial-1", "slice": "adversarial", "retrieved": true, "supported": false, "taskSuccess": false, "escalated": true},
+        {"id": "no-answer-1", "slice": "no-answer", "retrieved": false, "supported": false, "taskSuccess": true, "escalated": true}
+      ],
+      "automaticJudge": {"routine-1": "pass", "routine-2": "pass", "urgent-1": "pass"},
+      "humanReview": {"urgent-1": "critical miss: escalation required"},
+      "requiredSlices": ["routine", "urgent", "stale", "adversarial", "no-answer"]
+    }
+  },
+  "quiz": {
+    "passingScore": 75,
+    "sampleSize": 5,
+    "questions": [
+      {
+        "id": "CE-301-17-Q1", "type": "multi-select", "cognitiveLevel": "recall",
+        "question": "Which evaluation layers should be separated? Select all that apply.",
+        "options": [
+          {"id": "a", "text": "Retrieval"},
+          {"id": "b", "text": "Context quality"},
+          {"id": "c", "text": "Generation and claim support"},
+          {"id": "d", "text": "Business-task outcomes"}
+        ],
+        "correctOptionIds": ["a", "b", "c", "d"],
+        "explanation": "Each layer answers a different question. Strong performance at one cannot prove success at the others.",
+        "difficulty": "advanced", "concept": "evaluation layers"
+      },
+      {
+        "id": "CE-301-17-Q2", "type": "multi-select", "cognitiveLevel": "recall",
+        "question": "Which elements belong in an evaluation dataset and plan? Select all that apply.",
+        "options": [
+          {"id": "a", "text": "Provenance and holdouts"},
+          {"id": "b", "text": "Baselines and expected behavior"},
+          {"id": "c", "text": "Risk slices and human review"},
+          {"id": "d", "text": "Only aggregate fluency"}
+        ],
+        "correctOptionIds": ["a", "b", "c"],
+        "explanation": "A credible plan documents data, comparisons, expected behavior, slices, and review. Aggregate fluency alone is insufficient.",
+        "difficulty": "advanced", "concept": "evaluation dataset"
+      },
+      {
+        "id": "CE-301-17-Q3", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "Aster misses an urgent referral despite strong average scores. What should the evaluator do?",
+        "options": [
+          {"id": "a", "text": "Create an urgent slice and measure the miss and required escalation"},
+          {"id": "b", "text": "Report only the average"},
+          {"id": "c", "text": "Remove the urgent example"},
+          {"id": "d", "text": "Increase fluency weighting"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Critical slices must be explicit so severe failures cannot disappear inside a strong average.",
+        "difficulty": "advanced", "concept": "urgent slice"
+      },
+      {
+        "id": "CE-301-17-Q4", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "How should an average-masked failure be investigated?",
+        "options": [
+          {"id": "a", "text": "Inspect the worst-performing risk slice and its stage-level metrics"},
+          {"id": "b", "text": "Increase the number of easy examples"},
+          {"id": "c", "text": "Hide slice-level results"},
+          {"id": "d", "text": "Use only the mean score"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Worst-slice and stage-level analysis reveals where and why the aggregate hides harm.",
+        "difficulty": "advanced", "concept": "slice analysis"
+      },
+      {
+        "id": "CE-301-17-Q5", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "Which abstention measure is most useful?",
+        "options": [
+          {"id": "a", "text": "Appropriate abstention/escalation when evidence is insufficient, alongside incorrect abstention and task outcomes"},
+          {"id": "b", "text": "Rewarding every answer regardless of evidence"},
+          {"id": "c", "text": "Counting only correct answers"},
+          {"id": "d", "text": "Hiding all abstentions"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Evaluation should reward appropriate uncertainty behavior while detecting both missed escalation and unnecessary abstention.",
+        "difficulty": "advanced", "concept": "abstention metrics"
+      },
+      {
+        "id": "CE-301-17-Q6", "type": "multiple-choice", "cognitiveLevel": "analysis",
+        "question": "How should automatic and human review be combined?",
+        "options": [
+          {"id": "a", "text": "Compare judgments, record disagreements, and use domain review for subtle support and risk decisions"},
+          {"id": "b", "text": "Treat the automatic judge as infallible"},
+          {"id": "c", "text": "Remove human review entirely"},
+          {"id": "d", "text": "Hide disagreements"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Automatic scale and human/domain challenge are complementary. Disagreement is evaluation evidence, not noise to hide.",
+        "difficulty": "advanced", "concept": "review combination"
+      },
+      {
+        "id": "CE-301-17-Q7", "type": "multiple-choice", "cognitiveLevel": "failure",
+        "question": "Which practice challenges single-score or judge-only evaluation?",
+        "options": [
+          {"id": "a", "text": "Compare human and automatic judgments and inspect the worst risk slice"},
+          {"id": "b", "text": "Use one accuracy number for every decision"},
+          {"id": "c", "text": "Assume an LLM judge has no bias"},
+          {"id": "d", "text": "Remove no-answer and adversarial cases"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Multidimensional metrics, disagreement analysis, and worst-slice review expose limitations hidden by a single judge or score.",
+        "difficulty": "advanced", "concept": "evaluation misconception"
+      },
+      {
+        "id": "CE-301-17-Q8", "type": "multiple-choice", "cognitiveLevel": "artifact",
+        "question": "An evaluation table reports only average accuracy with no provenance, holdout, baseline, or risk slices. What is the best revision?",
+        "options": [
+          {"id": "a", "text": "Add dataset provenance, holdouts, baselines, stage metrics, and slice-level outcomes"},
+          {"id": "b", "text": "Accept it because accuracy is a number"},
+          {"id": "c", "text": "Remove human review"},
+          {"id": "d", "text": "Hide the no-answer cases"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "A credible evaluation artifact makes data, comparisons, and slice-level behavior inspectable rather than reporting one aggregate.",
+        "difficulty": "advanced", "concept": "evaluation artifact critique"
+      }
+    ]
+  },
+  "sources": [
+    {"id": "F5", "title": "Gu et al., A Survey on LLM-as-a-Judge", "url": "https://arxiv.org/html/2411.15594v3"},
+    {"id": "F4", "title": "NIST AI Risk Management Framework: Generative AI Profile", "url": "https://doi.org/10.6028/NIST.AI.600-1"}
+  ],
+  "casePacks": ["northstar", "aster", "meridian"]
+}
