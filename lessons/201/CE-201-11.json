@@ -1,0 +1,190 @@
+{
+  "id": "CE-201-11",
+  "number": 11,
+  "level": "201",
+  "title": "Memory, History, and State Management",
+  "subtitle": "Persistence needs provenance, correction, expiry, and permission",
+  "estimatedMinutes": 40,
+  "difficulty": "intermediate",
+  "prerequisites": ["CE-201-10"],
+  "outcomes": [
+    "Distinguish conversation history, persistent memory, and external operational state.",
+    "Specify read/write, provenance, expiry, correction, and permission rules.",
+    "Test how state changes affect later decisions."
+  ],
+  "concepts": ["conversation history", "persistent memory", "operational state", "correction", "expiry"],
+  "openingExample": "Aster’s assistant remembers a patient preference from an earlier chat, but the statement was unverified and the current care plan has since changed.",
+  "businessLens": "Personalisation can help continuity or create privacy, consent, and trust problems. A remembered statement should not silently become an authoritative fact.",
+  "technicalLens": "History is a sequence of messages; memory is selected persisted information; operational state may live in an external system with its own authoritative lifecycle.",
+  "content": [
+    {
+      "heading": "Three forms of continuity",
+      "body": "<p>Conversation history preserves the current interaction sequence. Persistent memory stores selected information across sessions. External operational state—such as a care plan or shipment status—has its own owner and authoritative lifecycle.</p><p>These forms have different correctness, consent, and freshness rules. They should not be collapsed into one undifferentiated ‘memory’ store.</p>"
+    },
+    {
+      "heading": "Writes are privileged design decisions",
+      "body": "<p>An unverified statement should be stored as an attributed, time-limited observation requiring confirmation, not promoted directly to durable fact. Memory writes need purpose, provenance, scope, and permission.</p><p>Correction, withdrawal, and expiry must propagate to later retrieval and generation. Deleting a visible chat message does not necessarily delete every derived memory.</p>"
+    },
+    {
+      "heading": "Test state transitions",
+      "body": "<p>Change a preference, correct a fact, revoke consent, and expire a source. Inspect later outputs, permissions, and audit records. External state may need to be re-read rather than cached indefinitely.</p><p>Personalisation is valuable only when it remains accurate, permitted, and useful for the current task.</p>"
+    }
+  ],
+  "workedExample": {
+    "scenario": "Aster’s assistant converts an unverified patient preference into a durable fact after the care plan changes.",
+    "steps": [
+      "Store the statement as an attributed observation with source and timestamp.",
+      "Mark it unverified and require confirmation before using it as a governing preference.",
+      "Re-read the current care plan and identify the conflict.",
+      "Test correction and expiry to ensure later contexts no longer rely on the outdated statement."
+    ],
+    "result": "Uncertainty and lifecycle rules prevent a stale, unverified memory from silently overriding current authorised state."
+  },
+  "exercise": {
+    "guided": ["Complete a state table for history, persistent memory, and external operational state."],
+    "variation": ["Process a correction, withdrawal, and expiry request, then inspect later outputs."],
+    "transfer": ["Write a memory/state policy and two state-transition tests for your selected case."]
+  },
+  "misconception": {
+    "claim": "Memory is just chat history, and persistent memory always improves service.",
+    "selfCheck": "Delete or correct one item and verify that later outputs, permissions, and audit records change appropriately."
+  },
+  "failureModes": [
+    {"mode": "Stale memory", "signal": "An old preference overrides current authorised state.", "response": "Use expiry, freshness checks, and authoritative re-reads."},
+    {"mode": "Cross-user leakage", "signal": "One user’s memory appears in another user’s context.", "response": "Partition memory by identity, tenant, and purpose."},
+    {"mode": "Irreversible write", "signal": "An unverified statement cannot be corrected or withdrawn.", "response": "Support provenance, correction, expiry, and deletion across derived stores."}
+  ],
+  "lab": {
+    "type": "memory-state",
+    "title": "Apply a memory lifecycle",
+    "description": "Classify state, then process confirmation, correction, withdrawal, and expiry events.",
+    "data": {
+      "items": [
+        {"id": "chat", "kind": "history", "text": "Patient says they prefer morning appointments", "verified": false},
+        {"id": "memory", "kind": "persistent memory", "text": "Morning preference", "verified": false, "expiresAt": "2027-01-01"},
+        {"id": "plan", "kind": "external state", "text": "Approved care plan v4", "verified": true, "owner": "Care governance"}
+      ],
+      "events": [
+        {"id": "confirm", "type": "confirmation", "target": "memory", "result": "Verified preference with provenance"},
+        {"id": "correct", "type": "correction", "target": "memory", "result": "Afternoon preference; prior value retired"},
+        {"id": "withdraw", "type": "consent withdrawal", "target": "memory", "result": "Stop use and delete derived copies"},
+        {"id": "expire", "type": "expiry", "target": "memory", "result": "Exclude from later context"}
+      ]
+    }
+  },
+  "quiz": {
+    "passingScore": 70,
+    "sampleSize": 5,
+    "questions": [
+      {
+        "id": "CE-201-11-Q1", "type": "multi-select", "cognitiveLevel": "recall",
+        "question": "Which statements correctly distinguish history, memory, and operational state? Select all that apply.",
+        "options": [
+          {"id": "a", "text": "History is a sequence of messages"},
+          {"id": "b", "text": "Persistent memory stores selected information across sessions"},
+          {"id": "c", "text": "External operational state can have an authoritative owner and lifecycle"},
+          {"id": "d", "text": "All three are identical stores with identical rules"}
+        ],
+        "correctOptionIds": ["a", "b", "c"],
+        "explanation": "The three forms differ in structure, ownership, and lifecycle. Their rules should not be collapsed into one store.",
+        "difficulty": "intermediate", "concept": "state forms"
+      },
+      {
+        "id": "CE-201-11-Q2", "type": "multi-select", "cognitiveLevel": "recall",
+        "question": "Which controls belong in a memory lifecycle? Select all that apply.",
+        "options": [
+          {"id": "a", "text": "Read/write rules and provenance"},
+          {"id": "b", "text": "Expiry and correction"},
+          {"id": "c", "text": "Permissions and withdrawal"},
+          {"id": "d", "text": "Permanent retention of every unverified statement"}
+        ],
+        "correctOptionIds": ["a", "b", "c"],
+        "explanation": "Memory needs governance throughout its lifecycle. Permanent unverified retention undermines correction, consent, and trust.",
+        "difficulty": "intermediate", "concept": "memory lifecycle"
+      },
+      {
+        "id": "CE-201-11-Q3", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "How should Aster store an unverified patient preference?",
+        "options": [
+          {"id": "a", "text": "As an attributed, time-limited observation requiring confirmation"},
+          {"id": "b", "text": "As an authoritative permanent fact"},
+          {"id": "c", "text": "As a replacement for the approved care plan"},
+          {"id": "d", "text": "As public information"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Attribution, uncertainty, and expiry preserve the difference between a reported preference and a governing fact.",
+        "difficulty": "intermediate", "concept": "unverified memory"
+      },
+      {
+        "id": "CE-201-11-Q4", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "A user corrects a remembered fact. What must the system test?",
+        "options": [
+          {"id": "a", "text": "That later outputs and audit records use the correction and retire the old value"},
+          {"id": "b", "text": "That the old value remains active forever"},
+          {"id": "c", "text": "That only the visible chat changes"},
+          {"id": "d", "text": "That every derived copy is ignored"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Correction must propagate through retrieval, generation, and audit, including derived memory stores.",
+        "difficulty": "intermediate", "concept": "correction propagation"
+      },
+      {
+        "id": "CE-201-11-Q5", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "What should happen when memory expires or consent is withdrawn?",
+        "options": [
+          {"id": "a", "text": "Stop later use and apply the defined deletion or retention rule"},
+          {"id": "b", "text": "Continue using it indefinitely"},
+          {"id": "c", "text": "Share it with other tenants"},
+          {"id": "d", "text": "Hide the withdrawal from audit"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Expiry and withdrawal must change later behavior and follow an explicit retention/deletion policy.",
+        "difficulty": "intermediate", "concept": "expiry and withdrawal"
+      },
+      {
+        "id": "CE-201-11-Q6", "type": "multiple-choice", "cognitiveLevel": "analysis",
+        "question": "Why can personalisation create both value and risk?",
+        "options": [
+          {"id": "a", "text": "It can improve continuity while introducing stale, privacy, consent, and fairness concerns"},
+          {"id": "b", "text": "It always improves accuracy without trade-offs"},
+          {"id": "c", "text": "It removes the need for current state"},
+          {"id": "d", "text": "It eliminates permission requirements"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Personalisation is beneficial only when information remains current, permitted, and appropriate for the people affected.",
+        "difficulty": "intermediate", "concept": "personalisation trade-offs"
+      },
+      {
+        "id": "CE-201-11-Q7", "type": "multiple-choice", "cognitiveLevel": "failure",
+        "question": "Which test challenges ‘memory is history and always helps’?",
+        "options": [
+          {"id": "a", "text": "Correct or delete an item and inspect later outputs, permissions, and audit records"},
+          {"id": "b", "text": "Assume every stored statement is true"},
+          {"id": "c", "text": "Skip withdrawal tests"},
+          {"id": "d", "text": "Measure only the number of stored items"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Lifecycle tests reveal whether memory remains accurate, permitted, and useful rather than assuming persistence is beneficial.",
+        "difficulty": "intermediate", "concept": "memory misconception"
+      },
+      {
+        "id": "CE-201-11-Q8", "type": "multiple-choice", "cognitiveLevel": "artifact",
+        "question": "A state table promotes an unverified chat statement to a permanent governing fact. What is the best revision?",
+        "options": [
+          {"id": "a", "text": "Mark it as an attributed observation with confirmation, expiry, and correction rules"},
+          {"id": "b", "text": "Keep it permanent because it appears in chat"},
+          {"id": "c", "text": "Remove provenance and owner fields"},
+          {"id": "d", "text": "Share it across all users"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "The revision preserves uncertainty and lifecycle controls instead of allowing chat text to become unchallengeable fact.",
+        "difficulty": "intermediate", "concept": "state artifact critique"
+      }
+    ]
+  },
+  "sources": [
+    {"id": "F6", "title": "Wu et al., From Human Memory to AI Memory", "url": "https://arxiv.org/html/2504.15965v1"},
+    {"id": "F4", "title": "NIST AI Risk Management Framework: Generative AI Profile", "url": "https://doi.org/10.6028/NIST.AI.600-1"}
+  ],
+  "casePacks": ["northstar", "aster", "meridian"]
+}

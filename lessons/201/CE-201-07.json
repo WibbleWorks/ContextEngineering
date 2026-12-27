@@ -1,0 +1,181 @@
+{
+  "id": "CE-201-07",
+  "number": 7,
+  "level": "201",
+  "title": "Context Budgets: Tokens, Latency, Cost, and Attention",
+  "subtitle": "A large window is not a relevance measure",
+  "estimatedMinutes": 35,
+  "difficulty": "intermediate",
+  "prerequisites": ["CE-101-06"],
+  "outcomes": [
+    "Estimate input/output and major context-token categories for a simple attempt.",
+    "Distinguish context-window capacity from usable relevant context.",
+    "Explain latency, cost, and attention trade-offs using a trace."
+  ],
+  "concepts": ["context budget", "token categories", "latency", "relevant context", "attention"],
+  "openingExample": "Northstar’s copilot receives eighty shipment documents. It becomes slower and more expensive, while the current safety constraint is buried among duplicates.",
+  "businessLens": "A larger context can worsen responsiveness and cost without improving decisions. Budget discussions must include service outcomes and reviewer effort, not only a model bill.",
+  "technicalLens": "Token consumption, retrieval/tool time, generation time, and the model’s use of available information are related but distinct. A trace should measure each separately.",
+  "content": [
+    {
+      "heading": "Budget by category",
+      "body": "<p>Separate instructions, retrieved evidence, conversation history, memory, tool schemas, tool results, and generated output. Each category has different owners and optimisation options. Adding all of them into one ‘prompt size’ number hides the cause of growth.</p><p>Output tokens matter too, as do retries and repeated tool calls. A budget is a trace-level accounting view, not just a context-window limit.</p>"
+    },
+    {
+      "heading": "Capacity is not usability",
+      "body": "<p>A model may accept a large input while the task still fails because decisive evidence is absent, duplicated, contradictory, or difficult to use. Do not infer attention or relevance from window capacity alone.</p><p>Measure source presence, relevant-token proportion, claim support, task outcome, latency, and cost on the same examples. Position effects are empirical questions, not universal laws.</p>"
+    },
+    {
+      "heading": "Optimise with guardrails",
+      "body": "<p>Removing duplicates may reduce cost and improve focus, but removing a safety constraint can create harm. Every optimisation needs a quality and risk guardrail.</p><p>Latency includes retrieval, queueing, model processing and generation, tool execution, orchestration, and retries. Business reviewers should translate those measurements into responsiveness and cost per successful outcome.</p>"
+    }
+  ],
+  "workedExample": {
+    "scenario": "A Northstar attempt contains 4,000 instruction tokens, 6,000 retrieval tokens, 2,000 history tokens, and 1,000 tool-schema/result tokens.",
+    "steps": [
+      "Add the four input categories: 4,000 + 6,000 + 2,000 + 1,000 = 13,000 input tokens before output.",
+      "Add 3,000 duplicate retrieval tokens and recompute the input as 16,000.",
+      "Mark the current safety constraint and measure whether it remains present and used.",
+      "Compare task outcome, retrieval time, generation time, and cost before and after deduplication."
+    ],
+    "result": "The duplicate adds 3,000 input tokens without adding evidence. Window capacity alone says nothing about whether the extra material helps."
+  },
+  "exercise": {
+    "guided": ["Calculate the worked budget and label every token category."],
+    "variation": ["Add a retry and duplicate retrieval, then recompute input and expected latency components."],
+    "transfer": ["Create a budget dashboard specification for your case with relevance and outcome measures alongside tokens."]
+  },
+  "misconception": {
+    "claim": "If the context fits in the window, it is usable.",
+    "selfCheck": "Measure relevant-token proportion, source presence, task outcome, latency, and cost on the same trace."
+  },
+  "failureModes": [
+    {"mode": "Constraint truncation", "signal": "A budget cut removes required safety evidence.", "response": "Protect required context and optimise duplicates or lower-value material instead."},
+    {"mode": "Cost amplification", "signal": "Retries and duplicated retrieval multiply input and tool use.", "response": "Set trace-level budgets and stop conditions."},
+    {"mode": "False confidence", "signal": "A large input produces a plausible answer with missing evidence.", "response": "Evaluate source presence and claim support, not volume."}
+  ],
+  "lab": {
+    "type": "token-budget",
+    "title": "Calculate a context budget",
+    "description": "Edit token categories and duplicates, then compare totals, latency components, and protected evidence.",
+    "data": {
+      "categories": [
+        {"id": "instructions", "label": "Instructions", "tokens": 4000, "protected": true},
+        {"id": "retrieval", "label": "Retrieval", "tokens": 6000, "protected": false},
+        {"id": "history", "label": "History", "tokens": 2000, "protected": false},
+        {"id": "tools", "label": "Tool schemas/results", "tokens": 1000, "protected": true}
+      ],
+      "duplicateTokens": 3000,
+      "outputTokens": 800,
+      "latencyMs": {"retrieval": 400, "queue": 100, "generation": 1800, "tools": 250, "orchestration": 50},
+      "requiredEvidence": "Current route safety constraint"
+    }
+  },
+  "quiz": {
+    "passingScore": 70,
+    "sampleSize": 5,
+    "questions": [
+      {
+        "id": "CE-201-07-Q1", "type": "multi-select", "cognitiveLevel": "recall",
+        "question": "Which categories should appear in a trace-level context budget? Select all that apply.",
+        "options": [
+          {"id": "a", "text": "Instructions and retrieved evidence"},
+          {"id": "b", "text": "History and tool schemas/results"},
+          {"id": "c", "text": "Generated output"},
+          {"id": "d", "text": "Only the context-window maximum"}
+        ],
+        "correctOptionIds": ["a", "b", "c"],
+        "explanation": "A useful budget separates input categories and output. The window maximum is a capacity limit, not an accounting of actual use.",
+        "difficulty": "intermediate", "concept": "budget categories"
+      },
+      {
+        "id": "CE-201-07-Q2", "type": "multiple-choice", "cognitiveLevel": "recall",
+        "question": "What is the difference between context-window capacity and usable context?",
+        "options": [
+          {"id": "a", "text": "Capacity is an input limit; usability concerns whether relevant evidence is present and used effectively"},
+          {"id": "b", "text": "They are identical"},
+          {"id": "c", "text": "Capacity measures relevance; usability measures price only"},
+          {"id": "d", "text": "Usability is guaranteed whenever input fits"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Fitting an input does not prove that decisive evidence is present, selected well, or used correctly.",
+        "difficulty": "intermediate", "concept": "capacity versus usability"
+      },
+      {
+        "id": "CE-201-07-Q3", "type": "numeric", "cognitiveLevel": "application",
+        "question": "Calculate the input tokens: 4,000 instructions + 6,000 retrieval + 2,000 history + 1,000 tool schemas/results. Answer in tokens.",
+        "answer": 13000,
+        "tolerance": 0,
+        "unit": "tokens",
+        "explanation": "4,000 + 6,000 + 2,000 + 1,000 = 13,000 input tokens before output.",
+        "difficulty": "intermediate", "concept": "budget arithmetic"
+      },
+      {
+        "id": "CE-201-07-Q4", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "A trace contains many duplicate documents and a buried safety rule. What is the best first optimisation?",
+        "options": [
+          {"id": "a", "text": "Remove duplication while protecting the required safety rule and re-evaluate"},
+          {"id": "b", "text": "Delete the safety rule to reduce tokens"},
+          {"id": "c", "text": "Add more duplicates"},
+          {"id": "d", "text": "Ignore task outcome and optimise tokens only"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Deduplication can reduce waste without sacrificing required evidence. Every optimisation needs quality and risk guardrails.",
+        "difficulty": "intermediate", "concept": "safe optimisation"
+      },
+      {
+        "id": "CE-201-07-Q5", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "Which latency reduction preserves required context?",
+        "options": [
+          {"id": "a", "text": "Cache an authorised unchanged source while retaining freshness checks"},
+          {"id": "b", "text": "Skip permission checks"},
+          {"id": "c", "text": "Remove all safety constraints"},
+          {"id": "d", "text": "Hide retrieval time from the trace"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Caching can reduce repeated work when authority, tenant scope, and freshness remain valid. Skipping controls is not optimisation.",
+        "difficulty": "intermediate", "concept": "latency controls"
+      },
+      {
+        "id": "CE-201-07-Q6", "type": "multiple-choice", "cognitiveLevel": "analysis",
+        "question": "How should a team evaluate a context-size trade-off?",
+        "options": [
+          {"id": "a", "text": "Compare relevance, source presence, task outcome, latency, and cost on the same cases"},
+          {"id": "b", "text": "Choose the largest window every time"},
+          {"id": "c", "text": "Choose the smallest token count regardless of harm"},
+          {"id": "d", "text": "Use fluency as the only measure"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "The trade-off is empirical and multidimensional. Token volume alone cannot establish better decisions or safe operation.",
+        "difficulty": "intermediate", "concept": "trade-off evaluation"
+      },
+      {
+        "id": "CE-201-07-Q7", "type": "multiple-choice", "cognitiveLevel": "failure",
+        "question": "Which statement expresses the window-equals-quality misconception?",
+        "options": [
+          {"id": "a", "text": "Because 100,000 tokens fit, the model will use every necessary fact correctly"},
+          {"id": "b", "text": "Source presence and claim support should be tested"},
+          {"id": "c", "text": "A large input can still omit decisive evidence"},
+          {"id": "d", "text": "Attention effects should be measured rather than assumed"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Capacity does not guarantee attention, relevance, or correct use. Those properties require evidence.",
+        "difficulty": "intermediate", "concept": "window misconception"
+      },
+      {
+        "id": "CE-201-07-Q8", "type": "numeric", "cognitiveLevel": "numeric",
+        "question": "The original input is 13,000 tokens. A retry adds 3,000 duplicate retrieval tokens. What is the new input total in tokens?",
+        "answer": 16000,
+        "tolerance": 0,
+        "unit": "tokens",
+        "explanation": "13,000 + 3,000 = 16,000 input tokens. The duplicate increases consumption without adding new evidence.",
+        "difficulty": "intermediate", "concept": "duplicate arithmetic"
+      }
+    ]
+  },
+  "sources": [
+    {"id": "F2", "title": "Li et al., Retrieval Augmented Generation or Long-Context LLMs?", "url": "https://arxiv.org/abs/2407.16833"},
+    {"id": "F5", "title": "Gu et al., A Survey on LLM-as-a-Judge", "url": "https://arxiv.org/html/2411.15594v3"}
+  ],
+  "casePacks": ["northstar", "aster", "meridian"]
+}

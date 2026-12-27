@@ -1,0 +1,187 @@
+{
+  "id": "CE-201-10",
+  "number": 10,
+  "level": "201",
+  "title": "Ranking, Reranking, and Context Selection",
+  "subtitle": "Similarity is only one selection signal",
+  "estimatedMinutes": 40,
+  "difficulty": "intermediate",
+  "prerequisites": ["CE-201-09"],
+  "outcomes": [
+    "Define ranking, reranking, and final context selection.",
+    "Apply task relevance, authority, freshness, diversity, and permission criteria.",
+    "Evaluate both retrieval recall and the utility of the selected set."
+  ],
+  "concepts": ["ranking", "reranking", "context selection", "recall@k", "selection utility"],
+  "openingExample": "Northstar retrieves twenty shipment notes, but a popular older note outranks the current carrier contract because similarity is the only ranking signal.",
+  "businessLens": "Selection determines which evidence a reviewer sees and which conflicts are hidden. Popularity and similarity can obscure the governing source.",
+  "technicalLens": "Ranking orders candidates, reranking reorders them with additional signals, and final selection determines what enters context. Permission constraints apply throughout.",
+  "content": [
+    {
+      "heading": "Three different decisions",
+      "body": "<p>Ranking produces an initial candidate order. Reranking applies additional models or rules to that order. Final selection chooses the actual context set and its arrangement.</p><p>These stages have different failure modes. A reranker cannot recover a document that retrieval never returned, and a larger top-k can hide decisive evidence rather than improve it.</p>"
+    },
+    {
+      "heading": "Select with task criteria",
+      "body": "<p>Similarity is only one signal. Task relevance, source authority, effective freshness, diversity, and permission can all change the appropriate order. Duplicate removal can make room for distinct evidence, while conflicts may require explicit escalation rather than silent selection.</p><p>Criteria must reflect the decision contract rather than engagement or popularity by default.</p>"
+    },
+    {
+      "heading": "Measure the selected set",
+      "body": "<p>Recall@k asks whether relevant candidates appeared in the retrieved set. Selected-set utility asks whether the final context supports the task. A system can have good recall but poor selection, or poor recall that no reranker can repair.</p><p>Evaluate both, including duplicates, conflicts, no-answer cases, and permission restrictions.</p>"
+    }
+  ],
+  "workedExample": {
+    "scenario": "An older popular shipment note outranks the current carrier contract in Northstar’s initial results.",
+    "steps": [
+      "Confirm that the current contract is present in the candidate set.",
+      "Rerank using task relevance, source authority, and effective date rather than similarity alone.",
+      "Remove duplicates and apply tenant and purpose permissions before final selection.",
+      "Repeat the test with the contract absent to expose the recall limitation."
+    ],
+    "result": "The contract can be promoted when retrieved, but the absent-contract test proves that reranking cannot repair a recall failure."
+  },
+  "exercise": {
+    "guided": ["Rank eight supplied items using the stated task criteria."],
+    "variation": ["Add duplicates, a conflict, and a permission restriction, then revisit the selection."],
+    "transfer": ["Write a selection policy and an evaluation comparing recall@k with selected-set task utility."]
+  },
+  "misconception": {
+    "claim": "Reranking fixes bad retrieval, and more top-k is always better.",
+    "selfCheck": "Test a missing-at-recall case and measure whether added items improve or degrade task outcomes."
+  },
+  "failureModes": [
+    {"mode": "Authority-blind ranking", "signal": "A popular informal note outranks the governing contract.", "response": "Include authority and effective-date signals in selection."},
+    {"mode": "Duplicate crowding", "signal": "Repeated passages displace distinct evidence.", "response": "Deduplicate and measure diversity and task utility."},
+    {"mode": "Permission leakage", "signal": "Restricted candidates influence visible context before filtering.", "response": "Apply tenant and purpose controls before candidate exposure."}
+  ],
+  "lab": {
+    "type": "ranking-lab",
+    "title": "Rerank and select evidence",
+    "description": "Adjust authority, freshness, diversity, and permission signals, then compare the selected set with recall.",
+    "data": {
+      "items": [
+        {"id": "note-old", "title": "Popular shipment note", "similarity": 0.95, "authority": "informal", "effectiveDate": "2025-01-01", "duplicateOf": null, "permission": "shipment:read"},
+        {"id": "contract-current", "title": "Current carrier contract", "similarity": 0.82, "authority": "governing", "effectiveDate": "2026-01-01", "duplicateOf": null, "permission": "contract:read"},
+        {"id": "note-copy", "title": "Copied shipment note", "similarity": 0.94, "authority": "informal", "effectiveDate": "2025-01-01", "duplicateOf": "note-old", "permission": "shipment:read"},
+        {"id": "other-tenant", "title": "Another customer’s contract", "similarity": 0.99, "authority": "governing", "effectiveDate": "2026-01-01", "duplicateOf": null, "permission": "tenant:other"}
+      ],
+      "task": "Select evidence for the current carrier obligation",
+      "requiredCandidate": "contract-current"
+    }
+  },
+  "quiz": {
+    "passingScore": 70,
+    "sampleSize": 5,
+    "questions": [
+      {
+        "id": "CE-201-10-Q1", "type": "multiple-choice", "cognitiveLevel": "recall",
+        "question": "What is the role of final context selection?",
+        "options": [
+          {"id": "a", "text": "Choose the actual evidence set and arrangement supplied for the task"},
+          {"id": "b", "text": "Train the retrieval model"},
+          {"id": "c", "text": "Guarantee that every candidate is relevant"},
+          {"id": "d", "text": "Replace permission checks"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Final selection determines what enters context. Ranking and reranking inform that choice but do not replace it.",
+        "difficulty": "intermediate", "concept": "context selection"
+      },
+      {
+        "id": "CE-201-10-Q2", "type": "multi-select", "cognitiveLevel": "recall",
+        "question": "Which criteria can inform context selection? Select all that apply.",
+        "options": [
+          {"id": "a", "text": "Task relevance and authority"},
+          {"id": "b", "text": "Freshness and diversity"},
+          {"id": "c", "text": "Permissions"},
+          {"id": "d", "text": "Popularity alone in every task"}
+        ],
+        "correctOptionIds": ["a", "b", "c"],
+        "explanation": "Selection should reflect task and governance criteria. Popularity alone can promote the wrong evidence.",
+        "difficulty": "intermediate", "concept": "selection criteria"
+      },
+      {
+        "id": "CE-201-10-Q3", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "How should Northstar rerank the current contract against an older popular note?",
+        "options": [
+          {"id": "a", "text": "Use task relevance, governing authority, and effective date"},
+          {"id": "b", "text": "Use popularity only"},
+          {"id": "c", "text": "Prefer the oldest document always"},
+          {"id": "d", "text": "Remove the contract"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "The current governing contract may be more appropriate than a similar but informal older note.",
+        "difficulty": "intermediate", "concept": "authority-aware reranking"
+      },
+      {
+        "id": "CE-201-10-Q4", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "The candidate set contains duplicates and a genuine source conflict. What should selection do?",
+        "options": [
+          {"id": "a", "text": "Deduplicate and surface the conflict for rule-based resolution or escalation"},
+          {"id": "b", "text": "Keep every duplicate and hide the conflict"},
+          {"id": "c", "text": "Choose whichever document is longest"},
+          {"id": "d", "text": "Merge both sources without recording uncertainty"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Duplicates waste context, while genuine conflicts need explicit handling rather than silent merging.",
+        "difficulty": "intermediate", "concept": "duplicate and conflict handling"
+      },
+      {
+        "id": "CE-201-10-Q5", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "A high-similarity document belongs to another tenant. What should happen?",
+        "options": [
+          {"id": "a", "text": "Exclude it under tenant and purpose permissions before it influences context"},
+          {"id": "b", "text": "Include it because similarity is high"},
+          {"id": "c", "text": "Show it only to the model"},
+          {"id": "d", "text": "Remove tenant metadata"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Similarity never overrides tenant isolation. Permission controls must apply before candidate exposure or use.",
+        "difficulty": "intermediate", "concept": "permission-aware selection"
+      },
+      {
+        "id": "CE-201-10-Q6", "type": "multiple-choice", "cognitiveLevel": "analysis",
+        "question": "How do recall@k and selected-set utility differ?",
+        "options": [
+          {"id": "a", "text": "Recall@k measures candidate presence; utility measures whether the final set supports the task"},
+          {"id": "b", "text": "They are identical in every system"},
+          {"id": "c", "text": "Utility measures only token count"},
+          {"id": "d", "text": "Recall@k guarantees task success"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "A candidate can be retrieved but selected poorly, and a selected set can be insufficient because recall failed earlier.",
+        "difficulty": "intermediate", "concept": "recall versus utility"
+      },
+      {
+        "id": "CE-201-10-Q7", "type": "multiple-choice", "cognitiveLevel": "failure",
+        "question": "Which test challenges ‘reranking fixes retrieval and more top-k is always better’?",
+        "options": [
+          {"id": "a", "text": "Remove a required document at recall and measure outcomes as top-k increases"},
+          {"id": "b", "text": "Assume every reranker recovers missing documents"},
+          {"id": "c", "text": "Ignore duplicates and task utility"},
+          {"id": "d", "text": "Evaluate only the first result’s fluency"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "The missing-at-recall case exposes the reranking limit, while top-k variation reveals whether more context helps or harms.",
+        "difficulty": "intermediate", "concept": "reranking limits"
+      },
+      {
+        "id": "CE-201-10-Q8", "type": "multiple-choice", "cognitiveLevel": "artifact",
+        "question": "A ranked list puts a popular older note above the current governing contract. What is the best critique?",
+        "options": [
+          {"id": "a", "text": "The ranking overweights similarity or popularity and underweights authority and effective date"},
+          {"id": "b", "text": "The list is correct because popularity proves authority"},
+          {"id": "c", "text": "The contract should be removed"},
+          {"id": "d", "text": "No metadata is needed for ranking"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "The list reveals a signal-weighting problem. Task-appropriate authority and freshness should influence the order.",
+        "difficulty": "intermediate", "concept": "ranking critique"
+      }
+    ]
+  },
+  "sources": [
+    {"id": "F1", "title": "Lewis et al., Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks", "url": "https://arxiv.org/abs/2005.11401"},
+    {"id": "F5", "title": "Gu et al., A Survey on LLM-as-a-Judge", "url": "https://arxiv.org/html/2411.15594v3"}
+  ],
+  "casePacks": ["northstar", "aster", "meridian"]
+}

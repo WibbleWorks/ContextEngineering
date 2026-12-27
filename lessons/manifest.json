@@ -22,7 +22,14 @@
       "id": "201",
       "name": "Intermediate Practice",
       "passingScore": 70,
-      "lessons": []
+      "lessons": [
+        "201/CE-201-07.json",
+        "201/CE-201-08.json",
+        "201/CE-201-09.json",
+        "201/CE-201-10.json",
+        "201/CE-201-11.json",
+        "201/CE-201-12.json"
+      ]
     },
     {
       "id": "301",
