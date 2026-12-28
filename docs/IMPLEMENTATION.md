@@ -7,7 +7,7 @@ The course is a static vanilla HTML/CSS/JavaScript application with no runtime f
 ### Authoring and generated data
 
 - `lessons/manifest.json` is the ordering authority. Its `levels` array contains level metadata and relative lesson JSON paths.
-- `lessons/lesson.schema.json` and `scripts/validate-course.mjs` define and enforce the lesson/question contract. Default validation accepts partial courses; `--final` requires exactly 30 lessons and 242 questions.
+- `lessons/lesson.schema.json` and `scripts/validate-course.mjs` define and enforce the lesson/question contract. Default validation accepts partial courses; `--final` requires exactly 30 lessons, 242 questions, 1,500 minutes, the approved blueprint order/titles/prerequisites/durations/lab types, six lessons per level, and the approved per-bank question counts.
 - `scripts/build-course-data.mjs` validates manifest identity, order, paths, duplicates, and file drift, then deterministically writes `course-data.js`.
 - The generated data bundle assigns `globalThis.CONTEXT_COURSE` and includes all levels, lessons, questions, labs, and optional `capstone.json`, `nano-projects.json`, and `diagnostic.json`.
 - `browser-entry.js` is the single runtime entry point. `scripts/build-browser-bundle.mjs` uses esbuild to generate the committed classic IIFE `course-bundle.js`, avoiding Chromium's native-module CORS restriction on direct `file://` pages.
@@ -20,14 +20,16 @@ The course is a static vanilla HTML/CSS/JavaScript application with no runtime f
 | `main.js` | DOM rendering, search, notes, glossary, theme, import/export, certificate dialog, and extension registry |
 | `js/course.js` | Flattening, search, duration formatting, escaping, and conservative HTML allowlisting |
 | `js/progress.js` | Durable attempt/completion evidence, proposal and nano artifacts, selected case, prerequisites, bounded history, and consistent load/export/import validation |
-| `js/review.js` | Review schedule validation, spaced intervals, and due-review selection |
+| `js/evidence-dates.js` | Strict ISO calendar/timestamp parsing, real-date checks, and future-evidence rejection |
+| `js/evidence-text.js` | Meaningful artifact text checks and repeated-character/placeholder rejection |
+| `js/review.js` | Review schedule validation, repetition/interval/due-date consistency, spaced intervals, and due-review selection |
 | `js/navigation.js` | Hash parsing, adjacent lessons, and one guarded navigator for startup, direct edits, and every other navigation source |
 | `js/quiz.js` | Deterministic sampling, all question-type scoring, review mode, and accessible quiz forms |
 | `js/labs.js` | Twenty-eight lab configurations and a shared accessible form renderer |
 | `js/tokenomics.js` | Attempt/trace tokens, cache subsets, latency, unit economics, and sensitivity analysis |
 | `js/capstone.js` | Capstone self-audit and independent-review attestation UI |
 | `js/capstone-shared.js` | Pure six-criterion rubric evaluation and capstone-evidence validation |
-| `js/study-tools.js` | Strict shared-normalizer certificate eligibility and local certificate model/renderer |
+| `js/study-tools.js` | Strict shared-normalizer coursework-record eligibility and local record model/renderer |
 | `sw.js` | Versioned precache, old-cache cleanup, and offline fallback |
 
 `window.ContextCourse.registerExtension(name, renderer)` connects quiz, lab, and capstone renderers without coupling them to the controller.
@@ -36,16 +38,16 @@ The course is a static vanilla HTML/CSS/JavaScript application with no runtime f
 
 `createNavigator.goTo` is the only lesson-opening path. Hash edits, sidebar clicks, search, previous/next, and startup all call the same `canAccess` callback. Unknown lessons return `unknown`; unmet prerequisites return `locked` and never render the target.
 
-The first lesson is open. Every later lesson requires all prerequisites in `completedLessons`. `PHD-NANO` requires the Lesson 28 artifact-based evidence studio, and Lesson 30 additionally requires an approved/revised Lesson 29 proposal record. Five nano-project artifact records are required for certificate eligibility but do not create extra lesson gates for Levels 101–401. Progress percentage counts only real lessons, so milestones do not inflate the denominator.
+The first lesson is open. Every later lesson requires all prerequisites in `completedLessons`. `PHD-NANO` requires the Lesson 28 artifact-based evidence studio, and Lesson 30 additionally requires an approved/revised Lesson 29 proposal record. Five nano-project artifact records are required for coursework-record eligibility but do not create extra lesson gates for Levels 101–401. Progress percentage counts only real lessons, so milestones do not inflate the denominator. Local capstone evidence never completes `CE-PHD-30`; independent capstone review remains external and unverified.
 
-Only a passing quiz attempt completes an ordinary lesson. Recording requires matching lesson context, accessible prerequisites, five unique known question IDs, valid dates, and question-derived totals before mutation or persistence. Fixed-question accessibility helpers are formative and cannot create completion evidence. Review-queue and schedule changes are computed on the same cloned next-progress object and assigned only after all validation succeeds, so rejected attempts leave memory and storage unchanged. The pass comparison uses the raw earned/possible ratio, not the rounded display percentage; 59.5% does not pass a 60% threshold. Strict export errors are reported in the UI rather than escaping as uncaught page errors. An ordinary Lesson 30 quiz never completes `CE-PHD-30`: completion requires a separate attested independent-review record satisfying the capstone rubric. Certificate eligibility uses that same capstone evidence check. Imports also require passing-attempt evidence and prerequisite closure; invalid stored data is backed up and placed in read-only mode rather than silently overwritten.
+Only a passing quiz attempt completes an ordinary lesson. Recording requires matching lesson context, accessible prerequisites, five unique known question IDs, valid dates, and question-derived totals before mutation or persistence. Fixed-question and missed-question review helpers are formative, labelled as non-passing/not recorded toward completion, and cannot create completion evidence. Review-queue and schedule changes are computed on the same cloned next-progress object and assigned only after all validation succeeds, so rejected attempts leave memory and storage unchanged. The pass comparison uses the raw earned/possible ratio, not the rounded display percentage; 59.5% does not pass a 60% threshold. Strict export errors are reported in the UI rather than escaping as uncaught page errors. An ordinary Lesson 30 quiz never completes `CE-PHD-30`, and local capstone evidence never marks it complete locally: independent capstone review is external and unverified. Coursework-record eligibility requires all 29 taught lessons, all five nano-project artifacts, proposal evidence, and valid local capstone evidence satisfying the authoritative rubric; its model is titled “Certificate of Coursework Completion” and explicitly states that independent capstone assessment remains external. Artifact/detail evidence in proposal, nano, and capstone fields must contain meaningful non-placeholder text. Imports also require passing-attempt evidence and prerequisite closure; invalid stored data is backed up and placed in read-only mode rather than silently overwritten.
 
 ## Security and privacy
 
 - Lesson HTML uses a conservative allowlist. Text is escaped, active blocks and unknown tags/attributes are dropped, and links require a strict single `https:` or `mailto:` href with no other attributes.
 - Dynamic text is inserted with `textContent` wherever possible. No `eval`, remote script, runtime CDN, external AI API, or third-party analytics is used.
 - Progress load, export, and import validate format, course, version, lesson IDs, five unique known question IDs, valid dates, raw score/pass consistency and question-derived totals, nested concept scores, durable completion evidence, notes, known review IDs/schedule, exact nano artifacts, proposal evidence, selected case, capstone evidence and attestation, prerequisite closure, and unsafe keys including `__proto__`, `prototype`, and `constructor`. The latest passing attempt is retained outside the rolling 50-attempt history; legacy passing attempts migrate into that evidence record.
-- Capstone evidence includes all six scores, no-zero and critical-issue state, reviewer metadata, a persisted independent-attestation marker, and rubric-consistent totals. This is structural/evidence validation, not cryptographic proof of reviewer identity or independence; the local attestation must not be represented as verified human approval.
+- Capstone evidence includes all six scores, no-zero and critical-issue state, reviewer metadata, an explicit unverified-local attestation marker, `independentVerification: external-required`, meaningful dossier/defence/feedback/revision detail, and rubric-consistent totals checked against the authoritative 18/24, no-zero, C5 ≥ 2, critical-revision rule. This is structural/evidence validation, not cryptographic proof of reviewer identity or independence; the local attestation must not be represented as verified human approval.
 - Notes remain in textareas rather than being rendered as HTML. Import rejection leaves existing progress intact.
 - Trace and certificate examples use fictional data. Real personal, confidential, or regulated data must not be entered.
 - Service workers register only on HTTP(S), avoiding `file://` security errors. Direct file use remains available without offline installation.
@@ -56,7 +58,7 @@ Only a passing quiz attempt completes an ordinary lesson. Recording requires mat
 - Multiple-choice, exact-set multi-select, exact-order, numeric tolerance, and rubric-based constructed responses are supported.
 - Constructed responses are formative self-assessments with model answers and visible labels. They are not independent assessment.
 - Incorrect answers enter the review queue immediately. Correct answers advance 1/3/7-day intervals and can reappear when due.
-- Capstone scoring validates all six criteria and enforces 18/24, no zero, C5 ≥ 2, and critical safety/privacy revision. `autoPassAllowed` is false. Self-audit alone does not record a pass; the separate **Record independent review** action requires reviewer metadata and independent attestation before recording local review evidence, which remains subject to human calibration and verification.
+- Capstone scoring validates all six criteria and the authoritative 18/24, no-zero, C5 ≥ 2, and critical safety/privacy revision pass rule. `autoPassAllowed` is false. Self-audit alone does not record a pass; the separate **Record local review evidence (unverified)** action requires dossier/defence/feedback/revision evidence and local attestation before recording local review evidence, which remains unverified and subject to external human calibration and verification.
 
 ## Labs and Token’omics
 
@@ -66,7 +68,7 @@ Token’omics functions reconcile actual attempt/call records, input/output/cach
 
 ## Offline and deployment
 
-`context-engineering-v1` precaches twenty-two local assets: the shell, generated data and classic runtime bundle, capstone, five nano-project specs, diagnostic, icon, manifest, review scheduling, and runtime modules. Activation removes older `context-engineering-` caches. Navigation and other same-origin GET assets use network-first with cache writes awaited inside the response lifetime and `response.ok` checks. HTTP/errors fall back to the requested cached asset; HTML fallback is navigation-only. Returning online users receive updated files while offline users retain the last cached version. Direct `file://` use loads the classic bundle and does not register a service worker.
+`context-engineering-v1` precaches twenty-three local assets: the shell, generated data and classic runtime bundle, capstone, five nano-project specs, diagnostic, icon, manifest, review scheduling, evidence validation helpers, and runtime modules. Activation removes older `context-engineering-` caches. Navigation and other same-origin GET assets use network-first with cache writes awaited inside the response lifetime and `response.ok` checks. HTTP/errors fall back to the requested cached asset; HTML fallback is navigation-only. Returning online users receive updated files while offline users retain the last cached version. Direct `file://` use loads the classic bundle and does not register a service worker.
 
 Deploy the repository to any static host. No application server, database, account system, or cloud sync is required. Export/import is the portability boundary.
 

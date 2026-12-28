@@ -37,20 +37,41 @@ function normaliseOption(text) {
 function lengthCensus(bank) {
   const single = bank.filter((question) => question.type === 'multiple-choice');
   let uniquelyLongest = 0;
+  let uniquelyShortest = 0;
   for (const question of single) {
     const correct = correctOptions(question)[0];
     const distractors = question.options.filter((option) => !question.correctOptionIds.includes(option.id));
-    if (correct.text.length > Math.max(...distractors.map((option) => option.text.length))) uniquelyLongest += 1;
+    const longestDistractor = Math.max(...distractors.map((option) => option.text.length));
+    const shortestDistractor = Math.min(...distractors.map((option) => option.text.length));
+    if (correct.text.length > longestDistractor) uniquelyLongest += 1;
+    if (correct.text.length < shortestDistractor) uniquelyShortest += 1;
   }
-  return { single: single.length, uniquelyLongest };
+  return {
+    single: single.length,
+    uniquelyLongest,
+    uniquelyShortest,
+    uniquelyExtremal: uniquelyLongest + uniquelyShortest,
+  };
+}
+
+function positionCensus(bank) {
+  const single = bank.filter((question) => question.type === 'multiple-choice');
+  const positions = [0, 0, 0, 0];
+  for (const question of single) {
+    const index = question.options.findIndex((option) => option.id === question.correctOptionIds[0]);
+    assert.ok(index >= 0, question.id);
+    positions[index] += 1;
+  }
+  return { single: single.length, positions };
 }
 
 test('the assessment census covers the complete 30-lesson bank', () => {
   assert.equal(lessons.length, 30);
   assert.equal(questions.length, 242);
-  // Blueprint X1/X2 reconciliation converted CE-301-16-Q5 and CE-401-20-Q5 from numeric to multiple-choice.
-  assert.equal(singleChoice.length, 186);
+  // CE-301-16-Q5 and CE-401-20-Q5 are multiple-choice application/failure items; Q9 remains a true numeric X1 in both banks.
+  assert.equal(singleChoice.length, 184);
   assert.equal(multiSelect.length, 41);
+  assert.equal(questions.filter((question) => question.type === 'numeric').length, 8);
 });
 
 test('every full-bank multi-select item has at least two keys and a genuine rejection', () => {
@@ -81,15 +102,35 @@ test('full-bank answer keys have no duplicate-option or universal-option ambigui
   assert.deepEqual(problems, []);
 });
 
-test('no bank has the extreme cue where every single-choice key is uniquely longest', (t) => {
+test('no bank has an extreme correct-option length cue', (t) => {
   const census = Object.fromEntries(lessons.map((lesson) => [lesson.id, lengthCensus(lesson.quiz.questions)]));
-  t.diagnostic(`Full-bank length census (diagnostic, not a positional quota): ${JSON.stringify(census)}`);
+  t.diagnostic(`Full-bank length census (diagnostic, not a global quota): ${JSON.stringify(census)}`);
   const overall = lengthCensus(questions);
-  t.diagnostic(`Course-wide uniquely-longest keys: ${overall.uniquelyLongest}/${overall.single}`);
-  const problematicBanks = Object.entries(census)
-    .filter(([, result]) => result.single > 0 && result.uniquelyLongest === result.single)
-    .map(([id]) => id);
-  assert.deepEqual(problematicBanks, [], 'Every key in a bank being uniquely longest is a systematic cue; repair the items rather than applying a positional quota');
+  t.diagnostic(`Course-wide uniquely longest/shortest keys: ${overall.uniquelyLongest}/${overall.uniquelyShortest} of ${overall.single}`);
+  const problems = [];
+  for (const [id, result] of Object.entries(census)) {
+    if (result.single === 0) continue;
+    if (result.uniquelyLongest === result.single) problems.push(`${id}: every single-choice key is uniquely longest`);
+    if (result.uniquelyShortest === result.single) problems.push(`${id}: every single-choice key is uniquely shortest`);
+    if (result.uniquelyExtremal / result.single > 0.75) {
+      problems.push(`${id}: ${result.uniquelyExtremal}/${result.single} keys are uniquely longest or uniquely shortest`);
+    }
+  }
+  assert.deepEqual(problems, [], 'Extreme per-bank length cues need distractor rewrites rather than a global quota');
+});
+
+test('no bank concentrates single-choice answers in the first position', (t) => {
+  const census = Object.fromEntries(lessons.map((lesson) => [lesson.id, positionCensus(lesson.quiz.questions)]));
+  t.diagnostic(`Full-bank answer-position census (diagnostic, not a global quota): ${JSON.stringify(census)}`);
+  const problems = [];
+  for (const [id, result] of Object.entries(census)) {
+    if (result.single === 0) continue;
+    const [first] = result.positions;
+    if (first > Math.ceil(result.single / 2)) {
+      problems.push(`${id}: ${first}/${result.single} correct answers are first (${result.positions.join('/')})`);
+    }
+  }
+  assert.deepEqual(problems, [], 'First-position concentration is a systematic cue; reorder options rather than applying a global positional quota');
 });
 
 test('CE-201-10 Q3 states an explicit contract/safety priority rule and has one matching order', () => {

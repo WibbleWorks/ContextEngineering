@@ -2,7 +2,7 @@
 
 A working, local-first **30-lesson Context Engineering course** for mixed business and technical learners, from **101 to PhD**.
 
-> **Status:** Round-three fixes in progress. Critical evidence, chronology, offline-shell, and capstone-boundary fixes now pass a 603-test gate, but Important findings and a fresh independent verdict remain open. Human release gates are not claimed; see `docs/RELEASE_GATE.md`.
+> **Status:** Round-three Important fix wave integrated. Critical evidence, chronology, offline-shell, capstone-boundary, lab-semantics, content-fidelity, authority, validator, and review fixes now pass a 632-test gate, but a fresh independent whole-branch verdict remains open. Human release gates are not claimed; see `docs/RELEASE_GATE.md`.
 
 ## Run the course
 
@@ -31,7 +31,7 @@ Open <http://localhost:8765/index.html>. HTTP enables the service worker and off
 - Missed-question review with immediate remediation and 1/3/7-day spaced review.
 - An artifact-earned `PHD-NANO` milestone before the proposal defence; checkbox-only completion is rejected.
 - An independent capstone dossier with twelve requirements, six rubric criteria, and mandatory safety revision rules. Self-audit never records a pass; a separate explicit reviewer-attestation action records local evidence and is never represented as verified human certification.
-- Search, glossary, private notes, light/dark themes, JSON progress export/import, local completion certificate, and offline PWA support.
+- Search, glossary, private notes, light/dark themes, JSON progress export/import, a local coursework completion record, and offline PWA support.
 - Responsive field-manual design with keyboard controls, visible focus, reduced-motion support, text alternatives, and mobile navigation.
 
 ## Project map
@@ -53,6 +53,8 @@ lessons/
 js/
   course.js                Data helpers, search, and HTML allowlist renderer
   progress.js              Durable evidence, prerequisites, proposal/nano artifacts, import/export
+  evidence-dates.js        Strict ISO calendar/timestamp evidence validation
+  evidence-text.js         Meaningful artifact text and placeholder rejection
   review.js                Review scheduling and due-review selection
   navigation.js            Central guarded navigation
   quiz.js                  Sampling, scoring, and quiz UI
@@ -60,7 +62,7 @@ js/
   tokenomics.js            Token, latency, and unit-economics calculations
   capstone.js              Independent capstone review UI
   capstone-shared.js       Pure capstone rubric and evidence validation
-  study-tools.js           Strict certificate eligibility and local certificate rendering
+  study-tools.js           Strict coursework-record eligibility and local record rendering
 sw.js                      Offline precache and fallback
 manifest.webmanifest       Install metadata
 scripts/                   Validator and deterministic data/browser builders
@@ -108,7 +110,7 @@ npm run test:a11y        # Axe WCAG A/AA scans in 10 UI states
 npm run bundle           # Rebuild only the classic IIFE runtime
 ```
 
-Round-three fix gate: **603 Node tests passed, all 30 browser lessons/labs/quizzes passed, security, recording, recovery, offline-update, mobile-accessibility and keyboard-focus smoke passed, and 10 axe states reported 0 violations**. Important review findings and a fresh independent whole-branch verdict remain open; see `docs/VALIDATION.md` and `docs/RELEASE_GATE.md`.
+Round-three Important fix gate: **632 Node tests passed, all 30 browser lessons/labs/quizzes passed, security, recording, recovery, offline-update, mobile-accessibility and keyboard-focus smoke passed, and 10 axe states reported 0 violations**. A fresh independent whole-branch verdict remains open; see `docs/VALIDATION.md` and `docs/RELEASE_GATE.md`.
 
 ## Privacy and progress
 
@@ -117,7 +119,7 @@ Round-three fix gate: **603 Node tests passed, all 30 browser lessons/labs/quizz
 - Use **Export** regularly to download `context-engineering-progress.json`; **Import** validates structure, durable passing-attempt evidence, raw score/pass consistency, prerequisite closure, and capstone rubric/attestation evidence before replacing local progress. Stored loading and export apply the same rules. It cannot prove the identity or independence of a reviewer; capstone attestation is a local declaration, not verified human approval.
 - Notes can contain sensitive information. Use fictional or sanitised cases and do not enter real personal, confidential, or regulated data.
 - Structurally valid legacy passing attempts migrate into durable completion evidence; rounded-only records lacking required question evidence are rejected. Completed IDs without supporting evidence are not silently trusted: invalid stored progress is preserved in a `contextEngineeringCourseProgress:invalid-backup` entry and put in read-only mode until a valid import; clearing browser data removes local progress unless you exported a backup.
-- Certificates are local completion records, not centrally verifiable credentials or independent capstone certification.
+- The printable “Certificate of Coursework Completion” is a local record of the 29 taught lessons plus recorded local capstone submission evidence. It is not a centrally verifiable credential, does not mark the independent capstone complete, and explicitly states that independent capstone assessment remains external and unverified.
 
 ## Sources and current claims
 

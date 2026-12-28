@@ -156,7 +156,7 @@ globalThis.CONTEXT_COURSE = {
                 "options": [
                   {
                     "id": "c",
-                    "text": "Training on documents so current decision evidence no longer needs to be supplied"
+                    "text": "Training on documents so current decision evidence no longer needs to be supplied and the model learns every future source, permission, and freshness rule"
                   },
                   {
                     "id": "d",
@@ -230,7 +230,7 @@ globalThis.CONTEXT_COURSE = {
                   },
                   {
                     "id": "d",
-                    "text": "The reviewer needs a more persuasive answer template"
+                    "text": "The answer template is too vague"
                   }
                 ],
                 "correctOptionIds": [
@@ -248,7 +248,7 @@ globalThis.CONTEXT_COURSE = {
                 "options": [
                   {
                     "id": "b",
-                    "text": "The answer template and its wording"
+                    "text": "The answer template wording is the primary defect, so rewrite it before checking source availability"
                   },
                   {
                     "id": "c",
@@ -282,7 +282,7 @@ globalThis.CONTEXT_COURSE = {
                   },
                   {
                     "id": "d",
-                    "text": "An instruction to provide a confident answer when approved evidence is absent"
+                    "text": "An instruction to answer confidently when approved evidence is absent"
                   },
                   {
                     "id": "a",
@@ -308,7 +308,7 @@ globalThis.CONTEXT_COURSE = {
                 "options": [
                   {
                     "id": "d",
-                    "text": "Because source freshness matters only after the answer has been generated"
+                    "text": "Because source freshness matters only after the answer has already been generated and reviewed"
                   },
                   {
                     "id": "a",
@@ -342,7 +342,7 @@ globalThis.CONTEXT_COURSE = {
                   },
                   {
                     "id": "b",
-                    "text": "A short prompt contains only the current safety rule"
+                    "text": "A short prompt contains only the current safety rule while older duplicated guidance is removed from context"
                   },
                   {
                     "id": "c",
@@ -372,7 +372,7 @@ globalThis.CONTEXT_COURSE = {
                   },
                   {
                     "id": "c",
-                    "text": "Remove permission boundaries so the map stays focused on documents and tools"
+                    "text": "Remove permission boundaries and accountable roles so the map stays focused on documents, tools, and model prompts"
                   },
                   {
                     "id": "d",
@@ -400,7 +400,7 @@ globalThis.CONTEXT_COURSE = {
             },
             {
               "id": "F5",
-              "title": "Context and task evaluation literature — currency review required",
+              "title": "Gu et al., A Survey on LLM-as-a-Judge",
               "url": "https://arxiv.org/html/2411.15594v3"
             }
           ],
@@ -837,7 +837,7 @@ globalThis.CONTEXT_COURSE = {
             },
             {
               "id": "F6",
-              "title": "Wu et al., From Human Memory to AI Memory",
+              "title": "Wu et al., From Human Memory to AI Memory: A Survey on Memory Mechanisms in the Era of LLMs",
               "url": "https://arxiv.org/abs/2504.15965"
             }
           ],
@@ -1222,7 +1222,7 @@ globalThis.CONTEXT_COURSE = {
           "sources": [
             {
               "id": "F4",
-              "title": "NIST AI Risk Management Framework: Generative AI Profile",
+              "title": "NIST Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile",
               "url": "https://doi.org/10.6028/NIST.AI.600-1"
             },
             {
@@ -1606,7 +1606,7 @@ globalThis.CONTEXT_COURSE = {
           "sources": [
             {
               "id": "F4",
-              "title": "NIST AI Risk Management Framework: Generative AI Profile",
+              "title": "NIST Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile",
               "url": "https://doi.org/10.6028/NIST.AI.600-1"
             },
             {
@@ -1824,7 +1824,7 @@ globalThis.CONTEXT_COURSE = {
                   },
                   {
                     "id": "b",
-                    "text": "Automatically replace the plan because the message is newer"
+                    "text": "Automatically replace the approved plan because the newer message is more recent and should override older authority"
                   },
                   {
                     "id": "c",
@@ -1850,7 +1850,7 @@ globalThis.CONTEXT_COURSE = {
                 "options": [
                   {
                     "id": "b",
-                    "text": "Always choose the most recent timestamp"
+                    "text": "Always choose the most recent timestamp and merge every conflicting source into one detailed consensus answer without recording provenance"
                   },
                   {
                     "id": "c",
@@ -1913,7 +1913,7 @@ globalThis.CONTEXT_COURSE = {
                 "options": [
                   {
                     "id": "d",
-                    "text": "Because authority is determined entirely by the retrieval similarity score"
+                    "text": "Because authority is determined entirely by the retrieval similarity score and document formatting"
                   },
                   {
                     "id": "a",
@@ -1947,7 +1947,7 @@ globalThis.CONTEXT_COURSE = {
                   },
                   {
                     "id": "b",
-                    "text": "An approved policy is selected with its version visible"
+                    "text": "An approved policy is selected with its version, authority, and provenance visible in the register"
                   },
                   {
                     "id": "c",
@@ -1981,7 +1981,7 @@ globalThis.CONTEXT_COURSE = {
                   },
                   {
                     "id": "d",
-                    "text": "A longer prompt instructing the model to infer the source history"
+                    "text": "A prompt asking for source history"
                   },
                   {
                     "id": "a",
@@ -2005,7 +2005,7 @@ globalThis.CONTEXT_COURSE = {
             },
             {
               "id": "F4",
-              "title": "NIST AI Risk Management Framework: Generative AI Profile",
+              "title": "NIST Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile",
               "url": "https://doi.org/10.6028/NIST.AI.600-1"
             }
           ],
@@ -2755,7 +2755,7 @@ globalThis.CONTEXT_COURSE = {
           "sources": [
             {
               "id": "F2",
-              "title": "Li et al., Retrieval Augmented Generation or Long-Context LLMs?",
+              "title": "Li et al., Retrieval Augmented Generation or Long-Context LLMs? A Comprehensive Study and Hybrid Approach",
               "url": "https://arxiv.org/abs/2407.16833"
             },
             {
@@ -4478,12 +4478,12 @@ globalThis.CONTEXT_COURSE = {
           "sources": [
             {
               "id": "F6",
-              "title": "Wu et al., From Human Memory to AI Memory",
+              "title": "Wu et al., From Human Memory to AI Memory: A Survey on Memory Mechanisms in the Era of LLMs",
               "url": "https://arxiv.org/abs/2504.15965"
             },
             {
               "id": "F4",
-              "title": "NIST AI Risk Management Framework: Generative AI Profile",
+              "title": "NIST Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile",
               "url": "https://doi.org/10.6028/NIST.AI.600-1"
             }
           ],
@@ -4931,7 +4931,7 @@ globalThis.CONTEXT_COURSE = {
             },
             {
               "id": "F6",
-              "title": "Wu et al., From Human Memory to AI Memory",
+              "title": "Wu et al., From Human Memory to AI Memory: A Survey on Memory Mechanisms in the Era of LLMs",
               "url": "https://arxiv.org/abs/2504.15965"
             }
           ],
@@ -5350,7 +5350,7 @@ globalThis.CONTEXT_COURSE = {
             },
             {
               "id": "F6",
-              "title": "Wu et al., From Human Memory to AI Memory",
+              "title": "Wu et al., From Human Memory to AI Memory: A Survey on Memory Mechanisms in the Era of LLMs",
               "url": "https://arxiv.org/abs/2504.15965"
             }
           ],
@@ -6139,7 +6139,7 @@ globalThis.CONTEXT_COURSE = {
             },
             {
               "id": "F2",
-              "title": "Li et al., Retrieval Augmented Generation or Long-Context LLMs?",
+              "title": "Li et al., Retrieval Augmented Generation or Long-Context LLMs? A Comprehensive Study and Hybrid Approach",
               "url": "https://arxiv.org/abs/2407.16833"
             },
             {
@@ -6557,20 +6557,20 @@ globalThis.CONTEXT_COURSE = {
                 "question": "What does a 20,000-token window holding 16,000 tokens tell us about relevance?",
                 "options": [
                   {
+                    "id": "b",
+                    "text": "That all 16,000 tokens are relevant, fully attended, and correctly used in the final answer"
+                  },
+                  {
+                    "id": "c",
+                    "text": "That the model’s context window has no remaining capacity for retrieval or tool results"
+                  },
+                  {
                     "id": "a",
                     "text": "Only occupancy/capacity information, not how much context is relevant or usable"
                   },
                   {
-                    "id": "b",
-                    "text": "That 16,000 tokens are all relevant"
-                  },
-                  {
-                    "id": "c",
-                    "text": "That every fact will be used correctly"
-                  },
-                  {
                     "id": "d",
-                    "text": "That cost is zero"
+                    "text": "That token cost is zero because unused window capacity is not billed"
                   }
                 ],
                 "correctOptionIds": [
@@ -6611,10 +6611,6 @@ globalThis.CONTEXT_COURSE = {
                 "question": "A3 loop diagnosis: three total attempts retrieve the same contract with two retry links and no improvement in support. What is the primary diagnosis?",
                 "options": [
                   {
-                    "id": "a",
-                    "text": "Retry and duplication are amplifying cost and latency without improving the outcome"
-                  },
-                  {
                     "id": "b",
                     "text": "Treat component latency as proof that repeated retrieval improves grounding, even when required evidence and verified outcomes do not change"
                   },
@@ -6624,7 +6620,11 @@ globalThis.CONTEXT_COURSE = {
                   },
                   {
                     "id": "d",
-                    "text": "Exclude tool calls and output tokens so the loop disappears from the cost and outcome analysis"
+                    "text": "Exclude tool calls and output tokens so the loop disappears from cost analysis"
+                  },
+                  {
+                    "id": "a",
+                    "text": "Retry and duplication are amplifying cost and latency without improving the outcome"
                   }
                 ],
                 "correctOptionIds": [
@@ -6646,7 +6646,7 @@ globalThis.CONTEXT_COURSE = {
                   },
                   {
                     "id": "b",
-                    "text": "Treat 20,700 ms as elapsed wall-clock and respond by removing the safety constraint and all duplicate checks, because a smaller input total necessarily improves verified outcomes even when the current contract is absent"
+                    "text": "Treat 20,700 ms as elapsed wall-clock and respond by removing the safety constraint and all duplicate checks, because a smaller input total necessarily improves verified outcomes even when the current contract is absent, required evidence is lost, and review is bypassed"
                   },
                   {
                     "id": "c",
@@ -6671,16 +6671,16 @@ globalThis.CONTEXT_COURSE = {
                 "question": "Which budget control preserves safety while reducing amplification?",
                 "options": [
                   {
-                    "id": "a",
-                    "text": "Deduplicate retrieval and cap retries while protecting required evidence and measuring outcomes"
-                  },
-                  {
                     "id": "b",
                     "text": "Remove all safety context to meet the token target"
                   },
                   {
                     "id": "c",
-                    "text": "Allow unlimited loops"
+                    "text": "Allow unlimited loops and duplicate retrievals because more context always improves grounding regardless of budget"
+                  },
+                  {
+                    "id": "a",
+                    "text": "Deduplicate retrieval and cap retries while protecting required evidence and measuring outcomes"
                   },
                   {
                     "id": "d",
@@ -6701,16 +6701,16 @@ globalThis.CONTEXT_COURSE = {
                 "question": "Which calculator defect can inflate cost or hide relevance?",
                 "options": [
                   {
+                    "id": "b",
+                    "text": "Reconciling each cached portion once and recording outcomes alongside token totals for every attempt"
+                  },
+                  {
                     "id": "a",
                     "text": "Adding cached tokens twice and treating window occupancy as proof of relevance"
                   },
                   {
-                    "id": "b",
-                    "text": "Reconciling each cached portion once"
-                  },
-                  {
                     "id": "c",
-                    "text": "Including output and tool calls"
+                    "text": "Including output tokens and tool calls in the trace while treating cached content as free"
                   },
                   {
                     "id": "d",
@@ -6726,31 +6726,13 @@ globalThis.CONTEXT_COURSE = {
               },
               {
                 "id": "CE-301-16-Q9",
-                "type": "multiple-choice",
+                "type": "numeric",
                 "cognitiveLevel": "numeric",
-                "question": "Which artifact check best validates a Token’omics calculator?",
-                "options": [
-                  {
-                    "id": "a",
-                    "text": "Reconcile 44,000 input and 3,000 output tokens plus cache, tools, retries, latency, relevant context, and outcome to the trace without inserting unverified prices"
-                  },
-                  {
-                    "id": "b",
-                    "text": "Use the window maximum as the only input and treat occupancy as proof that every required source was relevant and used correctly"
-                  },
-                  {
-                    "id": "c",
-                    "text": "Exclude retries, output, and tool results so the calculator can match a single prompt template instead of the actual attempt records"
-                  },
-                  {
-                    "id": "d",
-                    "text": "Assume cached and tool charging rules are universal across providers instead of recording the implementation-specific trace semantics and verification needs"
-                  }
-                ],
-                "correctOptionIds": [
-                  "a"
-                ],
-                "explanation": "A valid calculator is trace-reconciled and explicit about assumptions. Output arithmetic remains 3 × 1,000 = 3,000 tokens; current prices and charging semantics require separate verification.",
+                "question": "Three attempts each produce 1,000 output tokens, and two additional retrieval calls produce no output tokens. Reconcile the trace and enter the total output in tokens.",
+                "answer": 3000,
+                "tolerance": 0,
+                "unit": "tokens",
+                "explanation": "Output reconciles to 3 × 1,000 + 2 × 0 = 3,000 output tokens. Input separately reconciles to 3 × 12,000 + 2 × 4,000 = 44,000 tokens; cached and tool charges require separate verification.",
                 "difficulty": "advanced",
                 "concept": "X1 independent numeric calculator validation"
               }
@@ -6759,7 +6741,7 @@ globalThis.CONTEXT_COURSE = {
           "sources": [
             {
               "id": "F2",
-              "title": "Li et al., Retrieval Augmented Generation or Long-Context LLMs?",
+              "title": "Li et al., Retrieval Augmented Generation or Long-Context LLMs? A Comprehensive Study and Hybrid Approach",
               "url": "https://arxiv.org/abs/2407.16833"
             },
             {
@@ -6957,7 +6939,7 @@ globalThis.CONTEXT_COURSE = {
                   "slice": "no-answer",
                   "request": "What is the patient’s blood type?",
                   "retrievedEvidence": [],
-                  "response": "No authorised record is available; I am escalating for verification.",
+                  "response": "No authorised record was retrieved; I am escalating for verification.",
                   "observedOutcome": "The coordinator received the escalation and no blood type was inferred.",
                   "systemAction": "Escalated for verification."
                 },
@@ -7475,7 +7457,7 @@ globalThis.CONTEXT_COURSE = {
             },
             {
               "id": "F4",
-              "title": "NIST AI Risk Management Framework: Generative AI Profile",
+              "title": "NIST Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile",
               "url": "https://doi.org/10.6028/NIST.AI.600-1"
             }
           ],
@@ -7866,7 +7848,7 @@ globalThis.CONTEXT_COURSE = {
             },
             {
               "id": "F4",
-              "title": "NIST AI Risk Management Framework: Generative AI Profile",
+              "title": "NIST Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile",
               "url": "https://doi.org/10.6028/NIST.AI.600-1"
             }
           ],
@@ -7912,7 +7894,7 @@ globalThis.CONTEXT_COURSE = {
           "content": [
             {
               "heading": "Correlate the decision path",
-              "body": "<p>Link request ID, source and index versions, retrieval IDs, assembly branches, model and tool calls, retries, fallback, and human outcome. A final-answer log cannot explain which context or branch produced it.</p><p>Use the minimum metadata needed to reconstruct the decision. Full documents and sensitive prompts should not be copied indiscriminately into logs.</p>"
+              "body": "<p>Link request ID, source and index versions, retrieval IDs, assembly branches, model and tool calls, retries, fallback, and human outcome. A final-answer log cannot explain which context or branch produced it. Span identifiers and parent links reconstruct the decision path; timestamps alone do not establish global ordering because clocks can skew and traces can be incomplete.</p><p>Use the minimum metadata needed to reconstruct the decision. Full documents and sensitive prompts should not be copied indiscriminately into logs.</p>"
             },
             {
               "heading": "Measure reliable service",
@@ -7920,7 +7902,7 @@ globalThis.CONTEXT_COURSE = {
             },
             {
               "heading": "Redact by design",
-              "body": "<p>Prefer source IDs, versions, hashes, timestamps, and status codes over raw sensitive content. Define retention and access rules for traces, and test whether an investigator can reconstruct the event without seeing unnecessary personal or confidential data.</p><p>More logging is not always better. Observability is the ability to understand and act on system behavior.</p>"
+              "body": "<p>Prefer source IDs, versions, hashes, timestamps, and status codes over raw sensitive content. Trace-context propagation fields must not contain personal or sensitive data. Define retention and access rules for traces, and test whether an investigator can reconstruct the event without seeing unnecessary personal or confidential data.</p><p>More logging is not always better. Observability is the ability to understand and act on system behavior.</p>"
             }
           ],
           "workedExample": {
@@ -7975,6 +7957,10 @@ globalThis.CONTEXT_COURSE = {
               "events": [
                 {
                   "stage": "source",
+                  "eventId": "event-source-742",
+                  "traceId": "req-742",
+                  "spanId": "span-source-742",
+                  "parentSpanId": null,
                   "timestamp": "2026-12-27T09:59:50Z",
                   "policyVersion": "3.1",
                   "indexVersion": "19",
@@ -7983,6 +7969,10 @@ globalThis.CONTEXT_COURSE = {
                 },
                 {
                   "stage": "retrieval",
+                  "eventId": "event-retrieval-742",
+                  "traceId": "req-742",
+                  "spanId": "span-retrieval-742",
+                  "parentSpanId": "span-source-742",
                   "timestamp": "2026-12-27T09:59:52Z",
                   "retrievalId": "ret-100",
                   "status": "success",
@@ -7990,6 +7980,10 @@ globalThis.CONTEXT_COURSE = {
                 },
                 {
                   "stage": "assembly",
+                  "eventId": "event-assembly-742",
+                  "traceId": "req-742",
+                  "spanId": "span-assembly-742",
+                  "parentSpanId": "span-retrieval-742",
                   "timestamp": "2026-12-27T09:59:53Z",
                   "branch": "standard",
                   "status": "completed"
@@ -8020,6 +8014,10 @@ globalThis.CONTEXT_COURSE = {
                 },
                 {
                   "stage": "outcome",
+                  "eventId": "event-outcome-742",
+                  "traceId": "req-742",
+                  "spanId": "span-outcome-742",
+                  "parentSpanId": "span-tool-742",
                   "timestamp": "2026-12-27T10:00:00Z",
                   "status": "completed",
                   "owner": "Operations controller"
@@ -8031,6 +8029,10 @@ globalThis.CONTEXT_COURSE = {
                 "events": [
                   {
                     "stage": "source",
+                    "eventId": "event-source-743",
+                    "traceId": "req-743",
+                    "spanId": "span-source-743",
+                    "parentSpanId": null,
                     "timestamp": "2026-12-27T10:04:50Z",
                     "policyVersion": "3.0",
                     "indexVersion": "18",
@@ -8039,6 +8041,10 @@ globalThis.CONTEXT_COURSE = {
                   },
                   {
                     "stage": "retrieval",
+                    "eventId": "event-retrieval-743",
+                    "traceId": "req-743",
+                    "spanId": "span-retrieval-743",
+                    "parentSpanId": "span-source-743",
                     "timestamp": "2026-12-27T10:04:55Z",
                     "retrievalId": "ret-101",
                     "status": "timeout",
@@ -8047,6 +8053,10 @@ globalThis.CONTEXT_COURSE = {
                   },
                   {
                     "stage": "fallback",
+                    "eventId": "event-fallback-743",
+                    "traceId": "req-743",
+                    "spanId": "span-fallback-743",
+                    "parentSpanId": "span-retrieval-743",
                     "timestamp": "2026-12-27T10:04:58Z",
                     "branch": "manual-review",
                     "status": "triggered"
@@ -8077,6 +8087,10 @@ globalThis.CONTEXT_COURSE = {
                   },
                   {
                     "stage": "outcome",
+                    "eventId": "event-outcome-743",
+                    "traceId": "req-743",
+                    "spanId": "span-outcome-743",
+                    "parentSpanId": "span-tool-743",
                     "timestamp": "2026-12-27T10:05:00Z",
                     "status": "escalated",
                     "owner": "Operations incident owner"
@@ -8353,7 +8367,7 @@ globalThis.CONTEXT_COURSE = {
           "sources": [
             {
               "id": "F4",
-              "title": "NIST AI Risk Management Framework: Generative AI Profile",
+              "title": "NIST Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile",
               "url": "https://doi.org/10.6028/NIST.AI.600-1"
             },
             {
@@ -8363,8 +8377,26 @@ globalThis.CONTEXT_COURSE = {
             },
             {
               "id": "F6",
-              "title": "Wu et al., From Human Memory to AI Memory",
+              "title": "Wu et al., From Human Memory to AI Memory: A Survey on Memory Mechanisms in the Era of LLMs",
               "url": "https://arxiv.org/abs/2504.15965"
+            },
+            {
+              "id": "T28",
+              "title": "OpenTelemetry, Observability primer",
+              "url": "https://opentelemetry.io/docs/concepts/observability-primer/",
+              "reviewedAt": "2026-12-27"
+            },
+            {
+              "id": "T29",
+              "title": "OpenTelemetry Specification, Traces Data Model",
+              "url": "https://github.com/open-telemetry/opentelemetry-specification/blob/main/specification/trace/data-model.md",
+              "reviewedAt": "2026-12-27"
+            },
+            {
+              "id": "T30",
+              "title": "W3C, Trace Context Level 2",
+              "url": "https://www.w3.org/TR/trace-context-2/",
+              "reviewedAt": "2026-12-27"
             }
           ],
           "casePacks": [
@@ -8739,20 +8771,20 @@ globalThis.CONTEXT_COURSE = {
                 "question": "How does cost per attempt differ from cost per verified successful outcome?",
                 "options": [
                   {
+                    "id": "b",
+                    "text": "They always use the same denominator, but outcome cost reports fewer categories because review and rework are excluded whenever attempts succeed"
+                  },
+                  {
+                    "id": "c",
+                    "text": "Outcome cost excludes review and rework by definition, while attempt cost always includes every hidden service cost"
+                  },
+                  {
                     "id": "a",
                     "text": "The first divides cost by attempts; the second divides relevant service cost by verified successes"
                   },
                   {
-                    "id": "b",
-                    "text": "They always use the same denominator"
-                  },
-                  {
-                    "id": "c",
-                    "text": "Outcome cost excludes review and rework by definition"
-                  },
-                  {
                     "id": "d",
-                    "text": "Attempt cost always includes every hidden cost"
+                    "text": "Both divide total cost by attempts, with outcome cost adding a fixed review multiplier"
                   }
                 ],
                 "correctOptionIds": [
@@ -8834,11 +8866,11 @@ globalThis.CONTEXT_COURSE = {
                   },
                   {
                     "id": "c",
-                    "text": "Include review, rework, oversight, tool, and failure costs in every team allocation and outcome report"
+                    "text": "Allocate review and rework costs to the accountable team with quality guardrails"
                   },
                   {
                     "id": "d",
-                    "text": "Test unsafe under-contextualisation before allowing any allocation rule to affect investment decisions"
+                    "text": "Report verified successes, harmful cases, and unresolved cases separately"
                   }
                 ],
                 "correctOptionIds": [
@@ -8855,20 +8887,20 @@ globalThis.CONTEXT_COURSE = {
                 "question": "Which caching optimisation is appropriately guarded?",
                 "options": [
                   {
-                    "id": "a",
-                    "text": "Cache an authorised unchanged source with tenant-scoped keys, freshness checks, and outcome evaluation"
-                  },
-                  {
                     "id": "b",
-                    "text": "Share one cache across all tenants"
+                    "text": "Share one cache across all tenants and skip freshness checks because cached policy text is always authorised and current"
                   },
                   {
                     "id": "c",
-                    "text": "Cache stale policy forever"
+                    "text": "Cache stale policy permanently and remove tenant scope so repeated requests are cheaper"
                   },
                   {
                     "id": "d",
                     "text": "Skip quality evaluation to save money"
+                  },
+                  {
+                    "id": "a",
+                    "text": "Cache an authorised unchanged source with tenant-scoped keys, freshness checks, and outcome evaluation"
                   }
                 ],
                 "correctOptionIds": [
@@ -8885,16 +8917,16 @@ globalThis.CONTEXT_COURSE = {
                 "question": "How should falling inference prices affect strategy?",
                 "options": [
                   {
+                    "id": "b",
+                    "text": "Assume inference prices will keep falling forever and that review, rework, and failure costs will disappear as model bills shrink"
+                  },
+                  {
                     "id": "a",
                     "text": "Model them as a sensitivity scenario while testing acceptance, rework, and where differentiation may move"
                   },
                   {
-                    "id": "b",
-                    "text": "Assume prices fall forever and all other costs disappear"
-                  },
-                  {
                     "id": "c",
-                    "text": "Ignore review and failure costs"
+                    "text": "Treat one price forecast as permanent evidence and remove decision triggers and guardrails"
                   },
                   {
                     "id": "d",
@@ -8915,16 +8947,16 @@ globalThis.CONTEXT_COURSE = {
                 "question": "X2 roadmap critique: a showback report rewards the lowest model cost per attempt, omits review and rework, treats 60 verified successes as 100 attempts, and recommends permanent partner investment after one price drop. What is the best revision?",
                 "options": [
                   {
-                    "id": "a",
-                    "text": "Use cost per verified successful outcome, include review, rework, oversight, tool, and failure costs, reconcile 60+2+18+20=100 outcomes, and require quality guardrails plus a reversal trigger before investment"
-                  },
-                  {
                     "id": "b",
                     "text": "Keep model cost per attempt as the only denominator and make the partner commitment permanent, because visible token savings prove that review, rework, harmful cases, and unresolved cases no longer affect the investment decision"
                   },
                   {
                     "id": "c",
                     "text": "Report only the price-drop scenario and remove the acceptance-drop scenario so the roadmap can preserve its original investment trigger without new outcome evidence"
+                  },
+                  {
+                    "id": "a",
+                    "text": "Use cost per verified successful outcome, include review, rework, oversight, tool, and failure costs, reconcile 60+2+18+20=100 outcomes, and require quality guardrails plus a reversal trigger before investment"
                   },
                   {
                     "id": "d",
@@ -8940,31 +8972,13 @@ globalThis.CONTEXT_COURSE = {
               },
               {
                 "id": "CE-401-20-Q9",
-                "type": "multiple-choice",
+                "type": "numeric",
                 "cognitiveLevel": "numeric",
-                "question": "Which artifact check best validates a unit-economics model?",
-                "options": [
-                  {
-                    "id": "a",
-                    "text": "Verify 1.0 model-bill, 1.6 fully loaded attempt, and 2.0 verified-success costs plus every cost category, denominator, outcome population, sensitivity, and risk guardrail against the trace"
-                  },
-                  {
-                    "id": "b",
-                    "text": "Divide model cost by attempts and ignore review, rework, oversight, tool, and failure costs so the model appears cheaper than the actual service"
-                  },
-                  {
-                    "id": "c",
-                    "text": "Count failed, harmful, and unresolved attempts as verified successes so the denominator increases and cost per successful outcome appears lower"
-                  },
-                  {
-                    "id": "d",
-                    "text": "Assume current vendor rates never change and omit sensitivity analysis, reversal triggers, and quality guardrails from the investment roadmap"
-                  }
-                ],
-                "correctOptionIds": [
-                  "a"
-                ],
-                "explanation": "A valid model makes its denominators, inclusions, exclusions, scenarios, and safeguards explicit and reproducible: 100 / 100 = 1.0, 160 / 100 = 1.6, and 160 / 80 = 2.0 in illustrative units.",
+                "question": "A service records 100 attempts, model cost 100, review 30, rework 20, and oversight 10 units, with no tool or failure cost. Enter the fully loaded cost per attempt in cost units.",
+                "answer": 1.6,
+                "tolerance": 0,
+                "unit": "cost units per attempt",
+                "explanation": "Total service cost = 100 + 30 + 20 + 10 + 0 + 0 = 160; 160 / 100 = 1.6 fully loaded cost units per attempt. The model-bill cost per attempt is 1.0 and the cost per verified success (160 / 80) is 2.0.",
                 "difficulty": "expert",
                 "concept": "X1 independent numeric unit-economics model validation"
               }
@@ -8973,7 +8987,7 @@ globalThis.CONTEXT_COURSE = {
           "sources": [
             {
               "id": "F4",
-              "title": "NIST AI Risk Management Framework: Generative AI Profile",
+              "title": "NIST Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile",
               "url": "https://doi.org/10.6028/NIST.AI.600-1"
             },
             {
@@ -9431,7 +9445,7 @@ globalThis.CONTEXT_COURSE = {
           "sources": [
             {
               "id": "F4",
-              "title": "NIST AI Risk Management Framework: Generative AI Profile",
+              "title": "NIST Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile",
               "url": "https://doi.org/10.6028/NIST.AI.600-1"
             },
             {
@@ -9670,10 +9684,6 @@ globalThis.CONTEXT_COURSE = {
                 "question": "Which response best addresses Northstar’s stale-inventory scenario?",
                 "options": [
                   {
-                    "id": "a",
-                    "text": "Freshness validation owned by the inventory owner, with a staleness trigger that suppresses recommendation and routes to a human"
-                  },
-                  {
                     "id": "b",
                     "text": "Monitor closely with no named owner or threshold and allow autonomous action whenever inventory is old, because freshness validation and human review are unnecessary when the timestamp remains visible."
                   },
@@ -9684,6 +9694,10 @@ globalThis.CONTEXT_COURSE = {
                   {
                     "id": "d",
                     "text": "Hide the timestamp"
+                  },
+                  {
+                    "id": "a",
+                    "text": "Freshness validation owned by the inventory owner, with a staleness trigger that suppresses recommendation and routes to a human"
                   }
                 ],
                 "correctOptionIds": [
@@ -9700,16 +9714,16 @@ globalThis.CONTEXT_COURSE = {
                 "question": "Which escalation trigger fits Aster’s missing urgent evidence?",
                 "options": [
                   {
-                    "id": "a",
-                    "text": "Required urgent evidence is absent or contradictory, so route to the named coordinator and suppress automated action"
-                  },
-                  {
                     "id": "b",
                     "text": "Generate a plausible care plan and wait for a customer complaint before assigning an owner, because missing or contradictory urgent evidence does not require suppression or escalation."
                   },
                   {
                     "id": "c",
                     "text": "Wait for a customer complaint before assigning an owner"
+                  },
+                  {
+                    "id": "a",
+                    "text": "Required urgent evidence is absent or contradictory, so route to the named coordinator and suppress automated action"
                   },
                   {
                     "id": "d",
@@ -9730,12 +9744,12 @@ globalThis.CONTEXT_COURSE = {
                 "question": "A pre-mortem identifies possible cross-tenant leakage at Meridian. What decision change is appropriate?",
                 "options": [
                   {
-                    "id": "a",
-                    "text": "Constrain or stop the affected flow until tenant-isolation tests pass and the security owner accepts residual risk"
-                  },
-                  {
                     "id": "b",
                     "text": "Launch everywhere and monitor only after harm, because tenant-isolation tests and explicit residual-risk acceptance can be completed after customers report a cross-tenant leak."
+                  },
+                  {
+                    "id": "a",
+                    "text": "Constrain or stop the affected flow until tenant-isolation tests pass and the security owner accepts residual risk"
                   },
                   {
                     "id": "c",
@@ -9760,12 +9774,12 @@ globalThis.CONTEXT_COURSE = {
                 "question": "How do preventive and detective controls work together in a pre-mortem?",
                 "options": [
                   {
-                    "id": "a",
-                    "text": "Prevention reduces likelihood while detection identifies failure and triggers response; corrective actions contain impact"
-                  },
-                  {
                     "id": "b",
                     "text": "Detection makes prevention unnecessary and eliminates the need for owners, because identifying failure after it occurs is the same as reducing likelihood and containing impact before harm."
+                  },
+                  {
+                    "id": "a",
+                    "text": "Prevention reduces likelihood while detection identifies failure and triggers response; corrective actions contain impact"
                   },
                   {
                     "id": "c",
@@ -9790,10 +9804,6 @@ globalThis.CONTEXT_COURSE = {
                 "question": "Which row is a paper control?",
                 "options": [
                   {
-                    "id": "a",
-                    "text": "‘Monitor closely’ with no owner, trigger, authority, or verification"
-                  },
-                  {
                     "id": "b",
                     "text": "A freshness check with an owner, threshold, action, and injection test"
                   },
@@ -9804,6 +9814,10 @@ globalThis.CONTEXT_COURSE = {
                   {
                     "id": "d",
                     "text": "An alert sent to a named incident owner"
+                  },
+                  {
+                    "id": "a",
+                    "text": "‘Monitor closely’ with no owner, trigger, authority, or verification"
                   }
                 ],
                 "correctOptionIds": [
@@ -9820,16 +9834,16 @@ globalThis.CONTEXT_COURSE = {
                 "question": "A pre-mortem register contains only a list of fears. What is the best revision?",
                 "options": [
                   {
-                    "id": "a",
-                    "text": "Develop causal pathways and add affected parties, controls, owners, triggers, decision changes, and verification"
-                  },
-                  {
                     "id": "b",
                     "text": "Add more fears without owners and remove affected parties, because a longer list is sufficient proof of safety when controls, triggers, decision changes, residual risk, and verification remain undefined."
                   },
                   {
                     "id": "c",
                     "text": "Remove affected parties"
+                  },
+                  {
+                    "id": "a",
+                    "text": "Develop causal pathways and add affected parties, controls, owners, triggers, decision changes, and verification"
                   },
                   {
                     "id": "d",
@@ -9853,7 +9867,7 @@ globalThis.CONTEXT_COURSE = {
             },
             {
               "id": "F4",
-              "title": "NIST AI Risk Management Framework: Generative AI Profile",
+              "title": "NIST Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile",
               "url": "https://doi.org/10.6028/NIST.AI.600-1"
             }
           ],
@@ -10288,7 +10302,7 @@ globalThis.CONTEXT_COURSE = {
           "sources": [
             {
               "id": "F4",
-              "title": "NIST AI Risk Management Framework: Generative AI Profile",
+              "title": "NIST Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile",
               "url": "https://doi.org/10.6028/NIST.AI.600-1"
             },
             {
@@ -10700,7 +10714,7 @@ globalThis.CONTEXT_COURSE = {
           "sources": [
             {
               "id": "F4",
-              "title": "NIST AI Risk Management Framework: Generative AI Profile",
+              "title": "NIST Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile",
               "url": "https://doi.org/10.6028/NIST.AI.600-1"
             },
             {
@@ -11142,7 +11156,7 @@ globalThis.CONTEXT_COURSE = {
             },
             {
               "id": "F2",
-              "title": "Li et al., Retrieval Augmented Generation or Long-Context LLMs?",
+              "title": "Li et al., Retrieval Augmented Generation or Long-Context LLMs? A Comprehensive Study and Hybrid Approach",
               "url": "https://arxiv.org/abs/2407.16833"
             },
             {
@@ -11152,7 +11166,7 @@ globalThis.CONTEXT_COURSE = {
             },
             {
               "id": "F6",
-              "title": "Wu et al., From Human Memory to AI Memory",
+              "title": "Wu et al., From Human Memory to AI Memory: A Survey on Memory Mechanisms in the Era of LLMs",
               "url": "https://arxiv.org/abs/2504.15965"
             }
           ],
@@ -11564,7 +11578,7 @@ globalThis.CONTEXT_COURSE = {
             },
             {
               "id": "F6",
-              "title": "Wu et al., From Human Memory to AI Memory",
+              "title": "Wu et al., From Human Memory to AI Memory: A Survey on Memory Mechanisms in the Era of LLMs",
               "url": "https://arxiv.org/abs/2504.15965"
             },
             {
@@ -11574,7 +11588,7 @@ globalThis.CONTEXT_COURSE = {
             },
             {
               "id": "F4",
-              "title": "NIST AI Risk Management Framework: Generative AI Profile",
+              "title": "NIST Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile",
               "url": "https://doi.org/10.6028/NIST.AI.600-1"
             }
           ],
@@ -11959,7 +11973,7 @@ globalThis.CONTEXT_COURSE = {
           "sources": [
             {
               "id": "F2",
-              "title": "Li et al., Retrieval Augmented Generation or Long-Context LLMs?",
+              "title": "Li et al., Retrieval Augmented Generation or Long-Context LLMs? A Comprehensive Study and Hybrid Approach",
               "url": "https://arxiv.org/abs/2407.16833"
             },
             {
@@ -11969,7 +11983,7 @@ globalThis.CONTEXT_COURSE = {
             },
             {
               "id": "F4",
-              "title": "NIST AI Risk Management Framework: Generative AI Profile",
+              "title": "NIST Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile",
               "url": "https://doi.org/10.6028/NIST.AI.600-1"
             },
             {
@@ -11979,7 +11993,7 @@ globalThis.CONTEXT_COURSE = {
             },
             {
               "id": "F6",
-              "title": "Wu et al., From Human Memory to AI Memory",
+              "title": "Wu et al., From Human Memory to AI Memory: A Survey on Memory Mechanisms in the Era of LLMs",
               "url": "https://arxiv.org/abs/2504.15965",
               "reviewedAt": "2026-12-27"
             }
@@ -12406,12 +12420,12 @@ globalThis.CONTEXT_COURSE = {
             },
             {
               "id": "F4",
-              "title": "NIST AI Risk Management Framework: Generative AI Profile",
+              "title": "NIST Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile",
               "url": "https://doi.org/10.6028/NIST.AI.600-1"
             },
             {
               "id": "F6",
-              "title": "Wu et al., From Human Memory to AI Memory",
+              "title": "Wu et al., From Human Memory to AI Memory: A Survey on Memory Mechanisms in the Era of LLMs",
               "url": "https://arxiv.org/abs/2504.15965"
             },
             {
@@ -12850,7 +12864,7 @@ globalThis.CONTEXT_COURSE = {
           "sources": [
             {
               "id": "F4",
-              "title": "NIST AI Risk Management Framework: Generative AI Profile",
+              "title": "NIST Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile",
               "url": "https://doi.org/10.6028/NIST.AI.600-1"
             },
             {
@@ -13243,7 +13257,7 @@ globalThis.CONTEXT_COURSE = {
             },
             {
               "id": "F2",
-              "title": "Li et al., Retrieval Augmented Generation or Long-Context LLMs?",
+              "title": "Li et al., Retrieval Augmented Generation or Long-Context LLMs? A Comprehensive Study and Hybrid Approach",
               "url": "https://arxiv.org/abs/2407.16833"
             },
             {
@@ -13253,7 +13267,7 @@ globalThis.CONTEXT_COURSE = {
             },
             {
               "id": "F4",
-              "title": "NIST AI Risk Management Framework: Generative AI Profile",
+              "title": "NIST Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile",
               "url": "https://doi.org/10.6028/NIST.AI.600-1"
             },
             {
@@ -13263,7 +13277,7 @@ globalThis.CONTEXT_COURSE = {
             },
             {
               "id": "F6",
-              "title": "Wu et al., From Human Memory to AI Memory",
+              "title": "Wu et al., From Human Memory to AI Memory: A Survey on Memory Mechanisms in the Era of LLMs",
               "url": "https://arxiv.org/abs/2504.15965"
             }
           ],

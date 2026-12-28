@@ -187,7 +187,7 @@
   },
   "sources": [
     {"id": "F1", "title": "Lewis et al., Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks", "url": "https://arxiv.org/abs/2005.11401"},
-    {"id": "F6", "title": "Wu et al., From Human Memory to AI Memory", "url": "https://arxiv.org/abs/2504.15965"}
+    {"id": "F6", "title": "Wu et al., From Human Memory to AI Memory: A Survey on Memory Mechanisms in the Era of LLMs", "url": "https://arxiv.org/abs/2504.15965"}
   ],
   "casePacks": ["northstar", "aster", "meridian"]
 }

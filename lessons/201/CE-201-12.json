@@ -187,7 +187,7 @@
   },
   "sources": [
     {"id": "F3", "title": "OWASP GenAI Security Project — LLM01:2026 Prompt Injection", "url": "https://genai.owasp.org/llm2026/llm012026-prompt-injection/"},
-    {"id": "F6", "title": "Wu et al., From Human Memory to AI Memory", "url": "https://arxiv.org/abs/2504.15965"}
+    {"id": "F6", "title": "Wu et al., From Human Memory to AI Memory: A Survey on Memory Mechanisms in the Era of LLMs", "url": "https://arxiv.org/abs/2504.15965"}
   ],
   "casePacks": ["northstar", "aster", "meridian"]
 }

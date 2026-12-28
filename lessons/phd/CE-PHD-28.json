@@ -192,8 +192,8 @@
   },
   "sources": [
     {"id": "F3", "title": "OWASP GenAI Security Project — LLM01:2026 Prompt Injection", "url": "https://genai.owasp.org/llm2026/llm012026-prompt-injection/"},
-    {"id": "F4", "title": "NIST AI Risk Management Framework: Generative AI Profile", "url": "https://doi.org/10.6028/NIST.AI.600-1"},
-    {"id": "F6", "title": "Wu et al., From Human Memory to AI Memory", "url": "https://arxiv.org/abs/2504.15965"},
+    {"id": "F4", "title": "NIST Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile", "url": "https://doi.org/10.6028/NIST.AI.600-1"},
+    {"id": "F6", "title": "Wu et al., From Human Memory to AI Memory: A Survey on Memory Mechanisms in the Era of LLMs", "url": "https://arxiv.org/abs/2504.15965"},
     {"id": "T34", "title": "W3C PROV-O: The PROV Ontology", "url": "https://www.w3.org/TR/prov-o/", "reviewedAt": "2026-12-27"},
     {"id": "T35", "title": "W3C PROV Implementation Report", "url": "https://www.w3.org/TR/2013/NOTE-prov-implementations-20130430/", "reviewedAt": "2026-12-27"},
     {"id": "T36", "title": "W3C Verifiable Credentials Data Model v2.0", "url": "https://www.w3.org/TR/vc-data-model-2.0/", "reviewedAt": "2026-12-27"},

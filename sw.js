@@ -13,6 +13,7 @@ const ASSETS = [
   './manifest.webmanifest',
   './js/course.js',
   './js/evidence-dates.js',
+  './js/evidence-text.js',
   './js/progress.js',
   './js/review.js',
   './js/navigation.js',

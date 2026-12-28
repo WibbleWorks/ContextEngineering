@@ -244,7 +244,9 @@ try {
   await page.getByRole('button', { name: 'Try another sample' }).click();
   await page.getByRole('button', { name: 'Review missed questions' }).click();
   const reviewed = await submitQuiz(reviewLesson, false, missed.length);
-  assert.match(reviewed, /100% · Pass/);
+  assert.match(reviewed, /100% · Review complete · not recorded/);
+  assert.doesNotMatch(reviewed, /· Pass/);
+  assert.match(await page.locator('#quiz-root .lab-output').textContent(), /does not complete the lesson/i);
   const cleared = await page.evaluate(() => JSON.parse(localStorage.getItem('contextEngineeringCourseProgress')).reviewQueue);
   assert.equal(cleared.length, 0);
   await page.getByRole('button', { name: 'Back to lesson' }).click();

@@ -50,7 +50,11 @@ function countToolCalls(value) {
     if (!value.every(isRecord)) throw new Error('Tool call records must be objects.');
     return value.filter(isExplicitToolCall).length;
   }
-  return nonNegativeInteger(value ?? 0, 'toolCalls');
+  if (value === undefined) return 0;
+  if (value === null || (typeof value === 'string' && value.trim() === '')) {
+    throw new Error('toolCalls must be supplied as a non-negative integer; blank is not zero.');
+  }
+  return nonNegativeInteger(value, 'toolCalls');
 }
 
 function normalizeLatency(latencyMs, label) {
@@ -141,6 +145,26 @@ function includedAttemptReference(call) {
 
 export function calculateTrace(attempts, additionalRetrievalCalls = []) {
   if (!Array.isArray(attempts) || !Array.isArray(additionalRetrievalCalls)) throw new Error('Trace attempts and additional calls must be arrays.');
+  const seenIds = new Map();
+  const registerId = (id, label) => {
+    if (id === undefined || id === null) return;
+    const key = String(id).trim();
+    if (!key) return;
+    if (seenIds.has(key)) throw new Error(`Duplicate trace ID ${key}: used by ${seenIds.get(key)} and ${label}.`);
+    seenIds.set(key, label);
+  };
+  attempts.forEach((attempt, index) => {
+    if (!isRecord(attempt)) return;
+    registerId(attempt.id, `attempt ${attempt.id ?? index}`);
+    if (Array.isArray(attempt.toolCalls)) {
+      attempt.toolCalls.forEach((call, callIndex) => {
+        if (isRecord(call)) registerId(call.id, `attempt ${attempt.id ?? index} tool call ${callIndex}`);
+      });
+    }
+  });
+  additionalRetrievalCalls.forEach((call, index) => {
+    if (isRecord(call)) registerId(call.id, `additional retrieval call ${call.id ?? index}`);
+  });
   const totals = attempts.map(calculateAttempt);
   const attemptIds = new Set(totals.map((attempt) => attempt.id).filter(Boolean));
   const additionalCalls = additionalRetrievalCalls.map(calculateAdditionalCall).map((call) => {
@@ -190,12 +214,24 @@ export function calculateLatency(components) {
   return Object.entries(components).reduce((total, [label, value]) => total + nonNegativeInteger(value, label), 0);
 }
 
+function optionalCost(value, label) {
+  if (value === undefined) return 0;
+  return nonNegative(value, label);
+}
+
+function requiredPopulation(value, label) {
+  if (value === undefined) {
+    throw new Error(`${label} must be supplied as a non-negative integer; the outcome population cannot be reconciled from missing evidence.`);
+  }
+  return nonNegative(value, label);
+}
+
 export function calculateUnitEconomics(input) {
   const attempts = nonNegative(input.attempts, 'attempts');
   if (!Number.isInteger(attempts) || attempts <= 0) throw new Error('attempts must be a positive integer.');
   const verifiedSuccesses = nonNegative(input.verifiedSuccesses, 'verifiedSuccesses');
-  const harmfulCases = nonNegative(input.harmfulCases ?? 0, 'harmfulCases');
-  const unresolvedCases = nonNegative(input.unresolvedCases ?? 0, 'unresolvedCases');
+  const harmfulCases = requiredPopulation(input.harmfulCases, 'harmfulCases');
+  const unresolvedCases = requiredPopulation(input.unresolvedCases, 'unresolvedCases');
   if (!Number.isInteger(verifiedSuccesses) || !Number.isInteger(harmfulCases) || !Number.isInteger(unresolvedCases)) {
     throw new Error('Outcome populations must be integers.');
   }
@@ -203,11 +239,11 @@ export function calculateUnitEconomics(input) {
     throw new Error('Outcome population exceeds attempts; check the population denominator.');
   }
   const modelCost = nonNegative(input.modelCost, 'modelCost');
-  const reviewCost = nonNegative(input.reviewCost ?? 0, 'reviewCost');
-  const reworkCost = nonNegative(input.reworkCost ?? 0, 'reworkCost');
-  const oversightCost = nonNegative(input.oversightCost ?? 0, 'oversightCost');
-  const toolCost = nonNegative(input.toolCost ?? 0, 'toolCost');
-  const failureCost = nonNegative(input.failureCost ?? 0, 'failureCost');
+  const reviewCost = optionalCost(input.reviewCost, 'reviewCost');
+  const reworkCost = optionalCost(input.reworkCost, 'reworkCost');
+  const oversightCost = optionalCost(input.oversightCost, 'oversightCost');
+  const toolCost = optionalCost(input.toolCost, 'toolCost');
+  const failureCost = optionalCost(input.failureCost, 'failureCost');
   const totalCost = modelCost + reviewCost + reworkCost + oversightCost + toolCost + failureCost;
   const unclassifiedCases = attempts - verifiedSuccesses - harmfulCases - unresolvedCases;
   return {

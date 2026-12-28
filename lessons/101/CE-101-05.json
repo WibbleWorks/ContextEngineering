@@ -104,7 +104,7 @@
         "question": "How should Aster treat the older approved plan and newer unsigned message?",
         "options": [
           {"id": "a", "text": "Use the plan as governing context and route the message for authorised review"},
-          {"id": "b", "text": "Automatically replace the plan because the message is newer"},
+          {"id": "b", "text": "Automatically replace the approved plan because the newer message is more recent and should override older authority"},
           {"id": "c", "text": "Ignore the message because it is unsigned"},
           {"id": "d", "text": "Merge both without recording the conflict"}
         ],
@@ -116,7 +116,7 @@
         "id": "CE-101-05-Q4", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "Two sources conflict. What is the best selection method?",
         "options": [
-          {"id": "b", "text": "Always choose the most recent timestamp"},
+          {"id": "b", "text": "Always choose the most recent timestamp and merge every conflicting source into one detailed consensus answer without recording provenance"},
           {"id": "c", "text": "Choose the source with the most detailed formatting and merge the remaining differences"},
           {"id": "d", "text": "Resolve the conflict silently so the reviewer sees only one consensus answer"},
           {"id": "a", "text": "Apply task-specific authority, relevance, freshness, and provenance rules and record uncertainty"}
@@ -142,7 +142,7 @@
         "id": "CE-101-05-Q6", "type": "multiple-choice", "cognitiveLevel": "analysis",
         "question": "Why is recency-only selection risky?",
         "options": [
-          {"id": "d", "text": "Because authority is determined entirely by the retrieval similarity score"},
+          {"id": "d", "text": "Because authority is determined entirely by the retrieval similarity score and document formatting"},
           {"id": "a", "text": "It can promote recent but unauthorised or irrelevant content over governing evidence"},
           {"id": "b", "text": "Because newer sources are always less relevant to the current task"},
           {"id": "c", "text": "Because timestamps remove the need to record source transformations"}
@@ -156,7 +156,7 @@
         "question": "Which scenario demonstrates authority laundering?",
         "options": [
           {"id": "a", "text": "Untrusted content uses official formatting to override the approved policy"},
-          {"id": "b", "text": "An approved policy is selected with its version visible"},
+          {"id": "b", "text": "An approved policy is selected with its version, authority, and provenance visible in the register"},
           {"id": "c", "text": "A conflict is escalated to the policy owner"},
           {"id": "d", "text": "A source timestamp is checked"}
         ],
@@ -170,7 +170,7 @@
         "options": [
           {"id": "b", "text": "Nothing; timestamps also identify the author and every transformation"},
           {"id": "c", "text": "Only additional documents, because provenance cannot be reconstructed"},
-          {"id": "d", "text": "A longer prompt instructing the model to infer the source history"},
+          {"id": "d", "text": "A prompt asking for source history"},
           {"id": "a", "text": "Provenance and escalation information"}
         ],
         "correctOptionIds": ["a"],
@@ -181,7 +181,7 @@
   },
   "sources": [
     {"id": "F1", "title": "Lewis et al., Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks", "url": "https://arxiv.org/abs/2005.11401"},
-    {"id": "F4", "title": "NIST AI Risk Management Framework: Generative AI Profile", "url": "https://doi.org/10.6028/NIST.AI.600-1"}
+    {"id": "F4", "title": "NIST Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile", "url": "https://doi.org/10.6028/NIST.AI.600-1"}
   ],
   "casePacks": ["northstar", "aster", "meridian"]
 }

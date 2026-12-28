@@ -28,6 +28,39 @@ const COGNITIVE_LEVELS = new Set([
   'numeric',
 ]);
 
+export const APPROVED_LESSONS = Object.freeze([
+  Object.freeze({ id: 'CE-101-01', level: '101', number: 1, title: 'From Prompt Engineering to Context Engineering', minutes: 30, prerequisites: [], labType: 'context-map', questions: 8 }),
+  Object.freeze({ id: 'CE-101-02', level: '101', number: 2, title: 'What Counts as Context?', minutes: 30, prerequisites: ['CE-101-01'], labType: 'context-map', questions: 8 }),
+  Object.freeze({ id: 'CE-101-03', level: '101', number: 3, title: 'Context as a Socio-Technical System', minutes: 35, prerequisites: ['CE-101-02'], labType: 'context-map', questions: 8 }),
+  Object.freeze({ id: 'CE-101-04', level: '101', number: 4, title: 'Task and Context Contracts', minutes: 35, prerequisites: ['CE-101-03'], labType: 'contract-builder', questions: 8 }),
+  Object.freeze({ id: 'CE-101-05', level: '101', number: 5, title: 'Context Quality: Relevance, Authority, Freshness, and Provenance', minutes: 35, prerequisites: ['CE-101-04'], labType: 'quality-register', questions: 8 }),
+  Object.freeze({ id: 'CE-101-06', level: '101', number: 6, title: 'Anatomy of Context Failures', minutes: 35, prerequisites: ['CE-101-05'], labType: 'failure-chain', questions: 8 }),
+  Object.freeze({ id: 'CE-201-07', level: '201', number: 7, title: 'Context Budgets: Tokens, Latency, Cost, and Attention', minutes: 35, prerequisites: ['CE-101-06'], labType: 'token-budget', questions: 8 }),
+  Object.freeze({ id: 'CE-201-08', level: '201', number: 8, title: 'Retrieval Foundations', minutes: 40, prerequisites: ['CE-201-07'], labType: 'retrieval-lab', questions: 8 }),
+  Object.freeze({ id: 'CE-201-09', level: '201', number: 9, title: 'Chunking, Metadata, and Document Structure', minutes: 40, prerequisites: ['CE-201-08'], labType: 'chunk-lab', questions: 8 }),
+  Object.freeze({ id: 'CE-201-10', level: '201', number: 10, title: 'Ranking, Reranking, and Context Selection', minutes: 40, prerequisites: ['CE-201-09'], labType: 'ranking-lab', questions: 8 }),
+  Object.freeze({ id: 'CE-201-11', level: '201', number: 11, title: 'Memory, History, and State Management', minutes: 40, prerequisites: ['CE-201-10'], labType: 'memory-state', questions: 8 }),
+  Object.freeze({ id: 'CE-201-12', level: '201', number: 12, title: 'Tool Context: Schemas, Outputs, and Permissions', minutes: 40, prerequisites: ['CE-201-11'], labType: 'tool-contract', questions: 8 }),
+  Object.freeze({ id: 'CE-301-13', level: '301', number: 13, title: 'Context Assembly Pipelines and Orchestration', minutes: 40, prerequisites: ['CE-201-12'], labType: 'assembly-stepper', questions: 8 }),
+  Object.freeze({ id: 'CE-301-14', level: '301', number: 14, title: 'Advanced Retrieval and Grounded Generation', minutes: 45, prerequisites: ['CE-301-13'], labType: 'grounding-lab', questions: 8 }),
+  Object.freeze({ id: 'CE-301-15', level: '301', number: 15, title: 'Context Architecture Options: Long Context vs Retrieval vs Fine-Tuning', minutes: 45, prerequisites: ['CE-301-14'], labType: 'architecture-options', questions: 8 }),
+  Object.freeze({ id: 'CE-301-16', level: '301', number: 16, title: 'Token’omics I: Context Budgets and Cost Amplification', minutes: 50, prerequisites: ['CE-301-15'], labType: 'tokenomics-calculator', questions: 9 }),
+  Object.freeze({ id: 'CE-301-17', level: '301', number: 17, title: 'Evaluating Retrieval, Context, and Task Quality', minutes: 45, prerequisites: ['CE-301-16'], labType: 'evaluation-lab', questions: 8 }),
+  Object.freeze({ id: 'CE-301-18', level: '301', number: 18, title: 'Security, Privacy, and Adversarial Context', minutes: 45, prerequisites: ['CE-301-17'], labType: 'threat-model', questions: 8 }),
+  Object.freeze({ id: 'CE-401-19', level: '401', number: 19, title: 'Observability, Tracing, and Reliability', minutes: 45, prerequisites: ['CE-301-18'], labType: 'trace-lab', questions: 8 }),
+  Object.freeze({ id: 'CE-401-20', level: '401', number: 20, title: 'Token’omics II: Unit Economics, Optimisation, and Strategy', minutes: 45, prerequisites: ['CE-401-19', 'CE-301-16'], labType: 'unit-economics', questions: 9 }),
+  Object.freeze({ id: 'CE-401-21', level: '401', number: 21, title: 'Governance, Versioning, Audit, and Compliance', minutes: 45, prerequisites: ['CE-401-20'], labType: 'governance-register', questions: 8 }),
+  Object.freeze({ id: 'CE-401-22', level: '401', number: 22, title: 'Context Pre-Mortems and Negative-Outcome Planning', minutes: 45, prerequisites: ['CE-401-21'], labType: 'premortem-register', questions: 8 }),
+  Object.freeze({ id: 'CE-401-23', level: '401', number: 23, title: 'Organisational Operating Models and Roles', minutes: 40, prerequisites: ['CE-401-22'], labType: 'operating-model', questions: 8 }),
+  Object.freeze({ id: 'CE-401-24', level: '401', number: 24, title: 'Market Positioning and Roadmapping to Commodity', minutes: 45, prerequisites: ['CE-401-23'], labType: 'roadmap-lab', questions: 8 }),
+  Object.freeze({ id: 'CE-PHD-25', level: 'PhD', number: 25, title: 'Research Methods and Evidence for Context Systems', minutes: 40, prerequisites: ['CE-401-24'], labType: 'research-protocol', questions: 8 }),
+  Object.freeze({ id: 'CE-PHD-26', level: 'PhD', number: 26, title: 'Adaptive and Self-Improving Context', minutes: 45, prerequisites: ['CE-PHD-25'], labType: 'adaptation-loop', questions: 8 }),
+  Object.freeze({ id: 'CE-PHD-27', level: 'PhD', number: 27, title: 'Frontier Topics: Multimodal, Real-Time, and Personalised Context', minutes: 45, prerequisites: ['CE-PHD-26'], labType: 'multimodal-timeline', questions: 8 }),
+  Object.freeze({ id: 'CE-PHD-28', level: 'PhD', number: 28, title: 'Interoperability, Standards, and Portable Context', minutes: 40, prerequisites: ['CE-PHD-27'], labType: 'portability-lab', questions: 8 }),
+  Object.freeze({ id: 'CE-PHD-29', level: 'PhD', number: 29, title: 'Capstone Design Studio and Proposal Defence', minutes: 60, prerequisites: ['CE-PHD-28', 'PHD-NANO'], labType: 'proposal-defence', questions: 8 }),
+  Object.freeze({ id: 'CE-PHD-30', level: 'PhD', number: 30, title: 'Independent Capstone: Context System Design and Evaluation Dossier', minutes: 300, prerequisites: ['CE-PHD-29'], labType: 'capstone-dossier', questions: 8 }),
+]);
+
 const LESSON_FIELDS = [
   'id',
   'number',
@@ -629,6 +662,40 @@ export function validateCourse(course, { final = false } = {}) {
         addError(errors, `lessons[${index}].level`, `expected ${expectedLevel} in the final approved order; received ${lesson.level}.`);
       }
     });
+
+    if (lessons.length === 30) {
+      let totalMinutes = 0;
+      APPROVED_LESSONS.forEach((expected, index) => {
+        const lesson = lessons[index];
+        const path = `lessons[${index}]`;
+        if (!isObject(lesson)) return;
+        if (lesson.id !== expected.id) addError(errors, `${path}.id`, `expected approved lesson ${expected.id}; received ${lesson.id}.`);
+        if (lesson.number !== expected.number) addError(errors, `${path}.number`, `expected approved lesson number ${expected.number}; received ${lesson.number}.`);
+        if (lesson.level !== expected.level) addError(errors, `${path}.level`, `expected approved level ${expected.level}; received ${lesson.level}.`);
+        if (lesson.title !== expected.title) addError(errors, `${path}.title`, `expected approved title "${expected.title}"; received ${lesson.title}.`);
+        if (lesson.estimatedMinutes !== expected.minutes) addError(errors, `${path}.estimatedMinutes`, `expected approved duration ${expected.minutes}; received ${lesson.estimatedMinutes}.`);
+        if (!Array.isArray(lesson.prerequisites) || JSON.stringify(lesson.prerequisites) !== JSON.stringify(expected.prerequisites)) {
+          addError(errors, `${path}.prerequisites`, `expected approved prerequisites ${expected.prerequisites.join(', ') || '(none)'}; received ${JSON.stringify(lesson.prerequisites)}.`);
+        }
+        if (lesson.lab?.type !== expected.labType) addError(errors, `${path}.lab.type`, `expected approved lab type "${expected.labType}"; received ${lesson.lab?.type}.`);
+        if (Array.isArray(lesson.quiz?.questions)) {
+          if (lesson.quiz.questions.length !== expected.questions) {
+            addError(errors, `${path}.quiz.questions`, `expected ${expected.questions} approved questions; received ${lesson.quiz.questions.length}.`);
+          }
+          lesson.quiz.questions.forEach((question, questionIndex) => {
+            if (isObject(question) && typeof question.id === 'string' && !new RegExp(`^${expected.id}-Q\\d+$`).test(question.id)) {
+              addError(errors, `${path}.quiz.questions[${questionIndex}].id`, `expected a question ID tied to ${expected.id}; received ${question.id}.`);
+            }
+          });
+        }
+        if (typeof lesson.estimatedMinutes === 'number' && Number.isFinite(lesson.estimatedMinutes)) {
+          totalMinutes += lesson.estimatedMinutes;
+        }
+      });
+      if (totalMinutes !== 1500) {
+        addError(errors, 'course', `final validation requires exactly 1500 estimated minutes; received ${totalMinutes}.`);
+      }
+    }
   }
 
   return {

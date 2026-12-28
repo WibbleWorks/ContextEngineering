@@ -1,4 +1,5 @@
 import { validPastEvidenceDate } from './evidence-dates.js';
+import { validMeaningfulText } from './evidence-text.js';
 
 const DOSSIER_IDS = Object.freeze(['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10', 'D11', 'D12']);
 const RESULT_FIELDS = new Set([
@@ -13,16 +14,40 @@ function isObject(value) {
 }
 
 function validText(value, label, { minimum = 20, maximum = 20000 } = {}) {
+  return validMeaningfulText(value, label, { minimum, maximum });
+}
+
+function validPlainText(value, label, { minimum = 1, maximum = 80 } = {}) {
   if (typeof value !== 'string' || value.trim().length < minimum || value.length > maximum) {
-    throw new Error(`${label} must contain meaningful text between ${minimum} and ${maximum} characters.`);
+    throw new Error(`${label} must contain text between ${minimum} and ${maximum} characters.`);
   }
   return value;
 }
 
+function assertAuthoritativeRubric(capstone) {
+  const criteria = capstone?.rubric?.criteria;
+  const passRule = capstone?.rubric?.passRule;
+  if (!Array.isArray(criteria)
+    || criteria.length !== 6
+    || criteria.some((criterion, index) => criterion?.id !== `C${index + 1}`)) {
+    throw new Error('Authoritative capstone criteria C1–C6 are required.');
+  }
+  if (!isObject(passRule)
+    || passRule.minimumTotal !== 18
+    || passRule.maximumTotal !== 24
+    || passRule.noZero !== true
+    || passRule.riskCriterion !== 'C5'
+    || passRule.minimumRiskScore !== 2
+    || passRule.criticalRevisionRequired !== true) {
+    throw new Error('Authoritative capstone pass rule (18/24, no zero, C5 at least 2, critical revision) is required.');
+  }
+}
+
 export function evaluateCapstone(capstone, scores, { criticalIssue = false } = {}) {
   if (typeof criticalIssue !== 'boolean') throw new Error('criticalIssue must be a real boolean.');
+  if (capstone !== null && capstone !== undefined) assertAuthoritativeRubric(capstone);
   if (!isObject(scores)) throw new Error('Capstone criterion scores must be an object.');
-  const criteria = capstone.rubric.criteria;
+  const criteria = capstone?.rubric?.criteria ?? ['C1', 'C2', 'C3', 'C4', 'C5', 'C6'].map((id) => ({ id }));
   const expected = new Set(criteria.map((criterion) => criterion.id));
   const provided = new Set(Object.keys(scores));
   for (const id of expected) {
@@ -40,7 +65,12 @@ export function evaluateCapstone(capstone, scores, { criticalIssue = false } = {
     total += score;
     if (score === 0) noZero = false;
   }
-  const passRule = capstone.rubric.passRule;
+  const passRule = capstone?.rubric?.passRule ?? {
+    minimumTotal: 18,
+    maximumTotal: 24,
+    minimumRiskScore: 2,
+    riskCriterion: 'C5',
+  };
   const riskScore = scores[passRule.riskCriterion];
   const riskMinimumMet = riskScore >= passRule.minimumRiskScore;
   const totalMet = total >= passRule.minimumTotal && total <= passRule.maximumTotal;
@@ -96,12 +126,7 @@ export function normaliseCapstoneResult(result, capstone = null, selectedCase = 
   if (typeof defenceDurationMinutes !== 'number' || !Number.isFinite(defenceDurationMinutes) || defenceDurationMinutes < 10 || defenceDurationMinutes > 600) {
     throw new Error('Capstone defence must document at least 10 minutes or an equivalent duration.');
   }
-  const evaluation = evaluateCapstone(capstone ?? {
-    rubric: {
-      criteria: ['C1', 'C2', 'C3', 'C4', 'C5', 'C6'].map((id) => ({ id })),
-      passRule: { minimumTotal: 18, maximumTotal: 24, minimumRiskScore: 2, riskCriterion: 'C5' },
-    },
-  }, result.scores, { criticalIssue: result.criticalIssue });
+  const evaluation = evaluateCapstone(capstone, result.scores, { criticalIssue: result.criticalIssue });
   if (!Number.isInteger(result.total) || !Number.isInteger(result.riskScore)
     || result.total !== evaluation.total || result.riskScore !== evaluation.riskScore
     || result.noZero !== evaluation.noZero || result.passed !== evaluation.passed) {
@@ -109,7 +134,7 @@ export function normaliseCapstoneResult(result, capstone = null, selectedCase = 
   }
 
   return {
-    reviewer: validText(result.reviewer, 'Capstone reviewer metadata', { minimum: 1, maximum: 80 }),
+    reviewer: validPlainText(result.reviewer, 'Capstone reviewer metadata', { minimum: 1, maximum: 80 }),
     reviewedAt: validPastEvidenceDate(result.reviewedAt, 'Capstone reviewedAt'),
     total: result.total,
     riskScore: result.riskScore,

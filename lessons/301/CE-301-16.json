@@ -170,10 +170,10 @@
         "id": "CE-301-16-Q2", "type": "multiple-choice", "cognitiveLevel": "recall",
         "question": "What does a 20,000-token window holding 16,000 tokens tell us about relevance?",
         "options": [
+          {"id": "b", "text": "That all 16,000 tokens are relevant, fully attended, and correctly used in the final answer"},
+          {"id": "c", "text": "That the model’s context window has no remaining capacity for retrieval or tool results"},
           {"id": "a", "text": "Only occupancy/capacity information, not how much context is relevant or usable"},
-          {"id": "b", "text": "That 16,000 tokens are all relevant"},
-          {"id": "c", "text": "That every fact will be used correctly"},
-          {"id": "d", "text": "That cost is zero"}
+          {"id": "d", "text": "That token cost is zero because unused window capacity is not billed"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Window occupancy is not a relevance or attention measure. Source presence and task outcomes must be evaluated separately.",
@@ -201,10 +201,10 @@
         "id": "CE-301-16-Q5", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "A3 loop diagnosis: three total attempts retrieve the same contract with two retry links and no improvement in support. What is the primary diagnosis?",
         "options": [
-          {"id": "a", "text": "Retry and duplication are amplifying cost and latency without improving the outcome"},
           {"id": "b", "text": "Treat component latency as proof that repeated retrieval improves grounding, even when required evidence and verified outcomes do not change"},
           {"id": "c", "text": "Use window occupancy as proof of relevance and continue retrying whenever the component sum increases"},
-          {"id": "d", "text": "Exclude tool calls and output tokens so the loop disappears from the cost and outcome analysis"}
+          {"id": "d", "text": "Exclude tool calls and output tokens so the loop disappears from cost analysis"},
+          {"id": "a", "text": "Retry and duplication are amplifying cost and latency without improving the outcome"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Repeated retrieval without better support is amplification, not improvement. Outcomes must accompany token totals.",
@@ -215,7 +215,7 @@
         "question": "X2 latency/cost-trace critique: three total attempts have component sums of 6,300, 6,900, and 6,900 ms, additional calls add 600 ms, input totals 44,000 tokens with 27,000 relevant tokens, and support does not improve. Which critique and budget response fits?",
         "options": [
           {"id": "a", "text": "Treat 20,700 ms as a component sum rather than wall-clock, recognise that 27,000/44,000 relevant tokens does not prove attention, deduplicate and stop unproductive retries while protecting contract/safety evidence, and escalate if required evidence is missing"},
-          {"id": "b", "text": "Treat 20,700 ms as elapsed wall-clock and respond by removing the safety constraint and all duplicate checks, because a smaller input total necessarily improves verified outcomes even when the current contract is absent"},
+          {"id": "b", "text": "Treat 20,700 ms as elapsed wall-clock and respond by removing the safety constraint and all duplicate checks, because a smaller input total necessarily improves verified outcomes even when the current contract is absent, required evidence is lost, and review is bypassed"},
           {"id": "c", "text": "Use the 20,000-token window as the relevance numerator and allow another retry whenever the component sum rises, since additional calls prove that the model is using the contract"},
           {"id": "d", "text": "Exclude tool calls and output tokens from the trace, then average only the successful attempts so the retry loop and its cost disappear from the budget recommendation"}
         ],
@@ -227,9 +227,9 @@
         "id": "CE-301-16-Q7", "type": "multiple-choice", "cognitiveLevel": "analysis",
         "question": "Which budget control preserves safety while reducing amplification?",
         "options": [
-          {"id": "a", "text": "Deduplicate retrieval and cap retries while protecting required evidence and measuring outcomes"},
           {"id": "b", "text": "Remove all safety context to meet the token target"},
-          {"id": "c", "text": "Allow unlimited loops"},
+          {"id": "c", "text": "Allow unlimited loops and duplicate retrievals because more context always improves grounding regardless of budget"},
+          {"id": "a", "text": "Deduplicate retrieval and cap retries while protecting required evidence and measuring outcomes"},
           {"id": "d", "text": "Optimise price without evaluating task success"}
         ],
         "correctOptionIds": ["a"],
@@ -240,9 +240,9 @@
         "id": "CE-301-16-Q8", "type": "multiple-choice", "cognitiveLevel": "failure",
         "question": "Which calculator defect can inflate cost or hide relevance?",
         "options": [
+          {"id": "b", "text": "Reconciling each cached portion once and recording outcomes alongside token totals for every attempt"},
           {"id": "a", "text": "Adding cached tokens twice and treating window occupancy as proof of relevance"},
-          {"id": "b", "text": "Reconciling each cached portion once"},
-          {"id": "c", "text": "Including output and tool calls"},
+          {"id": "c", "text": "Including output tokens and tool calls in the trace while treating cached content as free"},
           {"id": "d", "text": "Recording task outcome alongside tokens"}
         ],
         "correctOptionIds": ["a"],
@@ -250,22 +250,18 @@
         "difficulty": "advanced", "concept": "calculator defects"
       },
       {
-        "id": "CE-301-16-Q9", "type": "multiple-choice", "cognitiveLevel": "numeric",
-        "question": "Which artifact check best validates a Token’omics calculator?",
-        "options": [
-          {"id": "a", "text": "Reconcile 44,000 input and 3,000 output tokens plus cache, tools, retries, latency, relevant context, and outcome to the trace without inserting unverified prices"},
-          {"id": "b", "text": "Use the window maximum as the only input and treat occupancy as proof that every required source was relevant and used correctly"},
-          {"id": "c", "text": "Exclude retries, output, and tool results so the calculator can match a single prompt template instead of the actual attempt records"},
-          {"id": "d", "text": "Assume cached and tool charging rules are universal across providers instead of recording the implementation-specific trace semantics and verification needs"}
-        ],
-        "correctOptionIds": ["a"],
-        "explanation": "A valid calculator is trace-reconciled and explicit about assumptions. Output arithmetic remains 3 × 1,000 = 3,000 tokens; current prices and charging semantics require separate verification.",
+        "id": "CE-301-16-Q9", "type": "numeric", "cognitiveLevel": "numeric",
+        "question": "Three attempts each produce 1,000 output tokens, and two additional retrieval calls produce no output tokens. Reconcile the trace and enter the total output in tokens.",
+        "answer": 3000,
+        "tolerance": 0,
+        "unit": "tokens",
+        "explanation": "Output reconciles to 3 × 1,000 + 2 × 0 = 3,000 output tokens. Input separately reconciles to 3 × 12,000 + 2 × 4,000 = 44,000 tokens; cached and tool charges require separate verification.",
         "difficulty": "advanced", "concept": "X1 independent numeric calculator validation"
       }
     ]
   },
   "sources": [
-    {"id": "F2", "title": "Li et al., Retrieval Augmented Generation or Long-Context LLMs?", "url": "https://arxiv.org/abs/2407.16833"},
+    {"id": "F2", "title": "Li et al., Retrieval Augmented Generation or Long-Context LLMs? A Comprehensive Study and Hybrid Approach", "url": "https://arxiv.org/abs/2407.16833"},
     {"id": "F5", "title": "Gu et al., A Survey on LLM-as-a-Judge", "url": "https://arxiv.org/html/2411.15594v3"}
   ],
   "casePacks": ["northstar", "aster", "meridian"]

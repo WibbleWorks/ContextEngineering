@@ -1,8 +1,8 @@
 # Context Engineering Validation Report
 
-**Verification date:** 2026-12-27  
+**Verification date:** 2026-12-28
 **Command:** `npm run check:final`  
-**Result:** **PASS — current round-three fixes, 0 failures; Important review findings and fresh whole-branch/human gates remain open.**
+**Result:** **PASS — round-three Important fix wave, 0 failures; fresh whole-branch review and human release gates remain open.**
 
 ## Current round-three gate output
 
@@ -11,13 +11,13 @@
 | Strict content validation | `Valid final course: 30 lessons, 242 questions.` | Pass |
 | Generated-data drift | `course-data.js is up to date: 30 lessons, 242 questions.` | Pass |
 | Generated-runtime drift | `course-bundle.js is up to date.` | Pass |
-| Node test suite | `tests 603`, `pass 603`, `fail 0` | Pass |
-| Capstone UI smoke | `Capstone UI smoke passed: self-audit is non-passing and review recording is separate.` | Pass |
+| Node test suite | `tests 632`, `pass 632`, `fail 0` | Pass |
+| Capstone UI smoke | `Capstone UI smoke passed: self-audit is non-passing; complete local evidence is required and remains unverified.` | Pass |
 | Recovery UI smoke | `Recovery UI smoke passed: invalid storage is preserved and read-only saves are rejected.` | Pass |
-| Recording UI smoke | `Recording UI smoke passed: invalid attempts and export failures are rejected cleanly.` | Pass |
+| Recording UI smoke | `Recording UI smoke passed: validation, export, quota atomicity, later-save isolation, and backup-failure recovery.` | Pass |
 | Mobile accessibility smoke | `Mobile accessibility smoke passed: drawer focus, reflow, placeholder, and summary targets.` | Pass |
 | Offline update smoke | `Offline update smoke passed: online revalidation updates Cache Storage and offline reload uses it.` | Pass |
-| Targeted quiz smoke | `Targeted quiz smoke passed: fixed-question helpers are formative and non-completing.` | Pass |
+| Targeted quiz smoke | `Targeted quiz smoke passed: fixed-question helpers are formative, non-passing, and non-completing.` | Pass |
 | Capstone guidance UI smoke | `Capstone guidance UI smoke passed: scale, artifact routes, case safety, and data rule render.` | Pass |
 | Security smoke | `Security smoke passed: locked navigation, sanitisation, tamper rejection, note safety, offline reload, and certificate print.` | Pass |
 | Browser smoke | `Browser smoke passed: 30 lessons, 30 labs, 30 quizzes, review and retake flows.` | Pass |
@@ -45,13 +45,13 @@ The final-totals test also confirms **1,500 estimated minutes**. Source audit te
 - Raw-ratio pass comparison: 119/200 = 59.5% displays 60% but fails a 60% threshold.
 - Formative self-assessment metadata survives export/import and rejects non-boolean values.
 - Capstone rules: 18/24, no zero, C5 ≥ 2, critical revision, and `autoPassAllowed: false`.
-- Ordinary Lesson 30 quiz passage does not complete the capstone or unlock a certificate; separate attested review evidence is required.
-- The self-audit submit action never persists a pass; the separate **Record independent review** action requires reviewer metadata and attestation.
-- Capstone imports validate all six scores, rubric-consistent aggregate evidence, and the persisted independent-attestation marker; prerequisite closure is required for imported completions.
+- Ordinary Lesson 30 quiz passage does not complete `CE-PHD-30`, and local capstone evidence cannot complete it either; the coursework record requires the 29 taught lessons plus valid local capstone evidence and explicitly leaves independent capstone assessment external and unverified.
+- The self-audit submit action never persists a pass; the separate **Record local review evidence (unverified)** action requires D1–D12 dossier references, defence artifact/duration, reviewer feedback, revision log, reviewer metadata, and explicit local attestation; it records unverified local evidence without completing `CE-PHD-30`.
+- Capstone imports validate all six scores, authoritative rubric consistency, rubric-consistent aggregate evidence, meaningful dossier/defence/feedback/revision text, and the unverified-local attestation plus `external-required` verification marker; prerequisite closure is required for imported completions.
 - Durable `completionEvidence` preserves the latest passing attempt outside the rolling 50-attempt history; legacy passing attempts migrate into it during validation.
 - Ordinary attempt validation checks raw earned/possible ratios and pass flags, while preserving the documented rounded-score boundary and supporting legacy rounded-only attempts. Recording requires matching lesson context and validates before mutation; review updates are transactional, and strict Export failures are handled without uncaught page errors. Rejected attempts leave completion, review queue, schedule, and storage unchanged.
 - `PHD-NANO` requires Lesson 28 and milestone evidence in full and partial course slices; calculator and pure latency paths reject fractional or negative values.
-- Stored loading, export, import, and certificate eligibility apply ordinary completion evidence, prerequisite closure, milestone evidence, and capstone attestation consistently.
+- Stored loading, export, import, and coursework-record eligibility apply ordinary completion evidence, prerequisite closure, milestone evidence, meaningful artifact text, and capstone local-evidence validation consistently.
 - Nested concept-score objects survive real quiz export, reload, and import without progress loss; invalid stored JSON is backed up and reported.
 - Read-only recovery rejects quiz/review writes rather than displaying an unsaved success, disables misleading empty exports, and preserves the original invalid value plus its backup.
 
@@ -100,7 +100,7 @@ Raw axe results are written to ignored `test-results/*.json` files during the ru
 
 ### Offline and PWA
 
-- Twenty-two local precache assets exist, including `course-bundle.js`, `js/capstone-shared.js`, `js/evidence-dates.js`, `js/review.js`, `nano-projects.json`, and `diagnostic.json`; no runtime CDN is required.
+- Twenty-three local precache assets exist, including `course-bundle.js`, `js/capstone-shared.js`, `js/evidence-dates.js`, `js/evidence-text.js`, `js/review.js`, `nano-projects.json`, and `diagnostic.json`; no runtime CDN is required.
 - Mocked install calls `cache.addAll` and activation deletes `context-engineering-v0`.
 - Mocked offline navigation returns `offline index` with status 200.
 - Mocked online asset fetch returns and caches the fresh response instead of an indefinitely stale cached response.
@@ -126,11 +126,11 @@ Raw axe results are written to ignored `test-results/*.json` files during the ru
 
 Task 1 received an independent review and fix re-review with no remaining Critical or Important findings. Several later independent reviewers stalled and were interrupted; those tasks have explicit controller reviews and full test evidence, not claimed independent approvals. Focused independent runtime reviews then identified release-blocking defects. At clean HEAD `3c58ca1`, the scoped independent re-review closed every previously reported Critical/Important runtime finding and found no remaining Critical or Important issue in those paths. Its “ready” verdict is limited to that scope, not whole-branch integration or human release. A separate whole-branch independent review at `6d05421` subsequently returned **NO-GO**, with a reproducible persistent completion/certificate bypass and Important curriculum, runtime, lab, offline, accessibility, source, and CI-evidence findings. Those findings supersede any implication of integration readiness; fixes and a fresh whole-branch verdict are required.
 
-Integrated candidate verification subsequently passed **603/603 Node tests** with all 30 browser lesson/lab/quiz flows, security, recording, recovery, offline update, mobile accessibility, targeted quiz, direct-file, and 10 axe states with zero violations. This is command evidence for the integrated fix candidate, not a fresh whole-branch verdict or human approval; independent whole-branch re-review remains required.
+Integrated candidate verification subsequently passed **632/632 Node tests** with all 30 browser lesson/lab/quiz flows, security, recording, recovery, offline update, mobile accessibility, targeted quiz, direct-file, and 10 axe states with zero violations. This is command evidence for the integrated fix candidate, not a fresh whole-branch verdict or human approval; independent whole-branch re-review remains required.
 
-Fresh whole-branch review at `febf5b8` subsequently returned **NO-GO**, reproducing chronology/capstone-evidence bypasses and additional Important review, storage, lab, reflow, source, and CI findings. The 603-test result above is historical evidence only; another fix cycle, complete gate, and independent verdict are required.
+Fresh whole-branch review at `febf5b8` subsequently returned **NO-GO**, reproducing chronology/capstone-evidence bypasses and additional Important review, storage, lab, reflow, source, and CI findings. The 632-test result above is historical evidence only; another fix cycle, complete gate, and independent verdict are required.
 
-A further whole-branch review at `be23f08` confirmed the strict ISO date fix but returned **NO-GO** for unattainable objective evidence, local self-attestation treated as independent capstone completion, non-navigation shell caching, and additional Important findings. Round-three fixes now reject unattainable objective totals, block non-navigation/204/206 shell replacement, enforce future/export chronology, make notes/theme/navigation persistence transactional, and separate local capstone submission from independent completion. Current gate: **603/603 Node tests** plus all browser/security/focus/axe suites. Important findings from that review remain open; another independent verdict is required and human gates are not claimed.
+A further whole-branch review at `be23f08` confirmed the strict ISO date fix but returned **NO-GO** for unattainable objective evidence, local self-attestation treated as independent capstone completion, non-navigation shell caching, and additional Important findings. Round-three fixes now reject unattainable objective totals, block non-navigation/204/206 shell replacement, enforce future/export chronology, make notes/theme/navigation persistence transactional, and separate local capstone submission from independent completion. The remaining Important wave adds authoritative nano/capstone validation and meaningful-artifact placeholder rejection, firm validator blueprint mapping, non-passing formative review wording, review-schedule consistency, correlated trace IDs/valid parents, corrected no-answer labels, genuine numeric X1 items, answer-cue/source-traceability repairs, and fail-closed/redacted lab and Token’omics semantics. Current gate: **632/632 Node tests** plus all browser/security/focus/axe suites. A fresh independent whole-branch verdict is required and human gates are not claimed.
 
 Resolved Minor: the ordering-focus fallback now targets `.ordering-list[data-question-id]` directly and has a standalone-list regression. Normal direction-button and fallback focus paths pass. An optional immutable `getProgress()` snapshot remains a hardening consideration, not a claimed requirement.
 

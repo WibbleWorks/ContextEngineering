@@ -65,7 +65,7 @@ The curriculum is now implemented as a static interactive course. Subsequent evi
 
 - Strict final validation: **30 lessons, 242 questions, 1,500 minutes**.
 - Full quiz authoring and independent automated numeric recomputation pass; independent human assessment review remains open.
-- Round-three fixes: `npm run check:final` passes **603 Node tests**, all 30 Chromium lesson/lab/quiz flows, direct `file://` rendering, security/recording/recovery/offline-update/mobile-accessibility/keyboard-focus smoke, and **10 axe states with 0 violations**. Important findings and fresh independent/human gates remain open.
+- Round-three Important fix wave: `npm run check:final` passes **632 Node tests**, all 30 Chromium lesson/lab/quiz flows, direct `file://` rendering, security/recording/recovery/offline-update/mobile-accessibility/keyboard-focus smoke, and **10 axe states with 0 violations**. Fresh independent whole-branch and human gates remain open.
 - F1–F6 source registration and exact URL checks pass. Current vendor prices, context limits, APIs, standards adoption, and market positioning remain explicitly excluded pending fresh review.
 - `PHD-NANO` requires validated Lesson 28 artifact evidence and is preserved through import/export; checkbox-only completion is rejected.
 - Independent capstone assessment requires external human review and is never auto-passed. Local dossier/defence records are explicitly unverified metadata, not proof of independent review.

@@ -222,7 +222,7 @@ export function renderCapstoneAssessment(container, capstone, api) {
         showResult(result, [...messagesFor(result), 'Revision required before independent review.']);
         return;
       }
-      if (!attestation.checked) throw new Error('Independent reviewer attestation is required.');
+      if (!attestation.checked) throw new Error('Local reviewer attestation is required.');
       api.recordCapstoneResult(capstone, scores, {
         reviewer: reviewer.value,
         reviewedAt: new Date().toISOString(),

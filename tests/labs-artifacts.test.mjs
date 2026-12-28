@@ -289,6 +289,7 @@ test('evaluation lab fails closed when authoritative outcomes and reviewer recor
 test('evaluation lab uses structured authoritative outcomes and reviewer agreement', async (t) => {
   const original = loadLesson('CE-301-17').lab.data;
   const data = structuredClone(original);
+  data.requiredSlices = ['routine'];
   const expected = { retrieved: 'yes', supported: 'yes', taskSuccess: 'yes', escalated: 'no' };
   data.expectedOutcomes = { 'routine-1': expected, 'routine-2': expected };
   data.humanReview = { 'routine-1': { ...expected }, 'routine-2': { ...expected } };

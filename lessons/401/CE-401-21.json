@@ -209,7 +209,7 @@
     ]
   },
   "sources": [
-    {"id": "F4", "title": "NIST AI Risk Management Framework: Generative AI Profile", "url": "https://doi.org/10.6028/NIST.AI.600-1"},
+    {"id": "F4", "title": "NIST Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile", "url": "https://doi.org/10.6028/NIST.AI.600-1"},
     {"id": "F3", "title": "OWASP GenAI Security Project — LLM01:2026 Prompt Injection", "url": "https://genai.owasp.org/llm2026/llm012026-prompt-injection/"}
   ],
   "casePacks": ["northstar", "aster", "meridian"]

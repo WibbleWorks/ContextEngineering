@@ -259,6 +259,16 @@ test('context-map validates the guided accountable or stop role', async (t) => {
 
 test('quality-register applies authorityOverride to governing-plan conflicts', async (t) => {
   const data = loadLesson('CE-101-05').lab.data;
+  const ratings = {
+    'plan.relevance': 'high',
+    'plan.authority': 'high',
+    'plan.freshness': 'low',
+    'plan.provenance': 'high',
+    'message.relevance': 'high',
+    'message.authority': 'low',
+    'message.freshness': 'high',
+    'message.provenance': 'medium',
+  };
   const cases = [
     { override: 'governing', warning: false },
     { override: 'informative only', warning: true },
@@ -270,6 +280,7 @@ test('quality-register applies authorityOverride to governing-plan conflicts', a
         selectedSources: ['plan', 'message'],
         authorityOverride: item.override,
         conflictRule: data.rule,
+        ...ratings,
       }, data, {});
       assert.equal(result.warning, item.warning);
       assert.match(result.text, new RegExp(item.override, 'i'));
@@ -438,10 +449,14 @@ test('custom missing-field reports are reachable without native required validat
 const capstone = {
   rubric: {
     criteria: ['C1', 'C2', 'C3', 'C4', 'C5', 'C6'].map((id) => ({ id })),
-    passRule: { minimumTotal: 18, maximumTotal: 24, riskCriterion: 'C5', minimumRiskScore: 2 },
+    passRule: { minimumTotal: 18, maximumTotal: 24, noZero: true, riskCriterion: 'C5', minimumRiskScore: 2, criticalRevisionRequired: true },
   },
 };
 const capstoneScores = Object.fromEntries(['C1', 'C2', 'C3', 'C4', 'C5', 'C6'].map((id) => [id, 3]));
+const capstoneArtifacts = Object.fromEntries(Array.from({ length: 12 }, (_, index) => {
+  const id = `D${index + 1}`;
+  return [`${id}Artifact`, `${id} dossier artifact/reference with inspectable evidence and traceability`];
+}));
 
 test('capstone-dossier is not ready by default while required revisions are missing', () => {
   const data = loadLesson('CE-PHD-30').lab.data;
@@ -456,7 +471,7 @@ test('capstone-dossier is not ready by default while required revisions are miss
 
 test('capstone-dossier becomes review-ready only with passing evaluation and complete revisions', () => {
   const data = loadLesson('CE-PHD-30').lab.data;
-  const result = evaluateLab('capstone-dossier', { ...capstoneScores, revisions: [...data.requiredRevisions], critical: false }, data, { course: { capstone } });
+  const result = evaluateLab('capstone-dossier', { ...capstoneScores, ...capstoneArtifacts, revisions: [...data.requiredRevisions], critical: false }, data, { course: { capstone } });
   assert.equal(result.evaluationPassed, true);
   assert.equal(result.ready, true);
   assert.equal(result.warning, false);
@@ -481,7 +496,7 @@ test('capstone-dossier accepts an omitted API argument and uses the global fallb
     const data = loadLesson('CE-PHD-30').lab.data;
     let result;
     assert.doesNotThrow(() => {
-      result = evaluateLab('capstone-dossier', { ...capstoneScores, revisions: [...data.requiredRevisions], critical: false }, data, undefined);
+      result = evaluateLab('capstone-dossier', { ...capstoneScores, ...capstoneArtifacts, revisions: [...data.requiredRevisions], critical: false }, data, undefined);
     });
     assert.equal(result.evaluationPassed, true);
     assert.equal(result.ready, true);
@@ -622,14 +637,14 @@ test('ranking-lab resolves only explicit authority-backed conflicts and rejects 
 
 test('trace-lab evaluates baseline and variation events with real timestamps and owners', () => {
   const data = loadLesson('CE-401-19').lab.data;
-  const values = { sensitiveLogs: [], includeMetadata: true, owner: '' };
+  const values = { sensitiveLogs: [], includeMetadata: true, owner: 'Operations controller' };
   const baseline = evaluateLab('trace-lab', { ...values, traceVariant: 'baseline' }, data, {});
   assert.match(baseline.text, /req-742/);
   assert.match(baseline.text, /source@2026-12-27T09:59:50Z/);
   assert.match(baseline.text, /Causes: none found/);
   assert.match(baseline.text, /Operations controller/);
   assert.equal(baseline.warning, false);
-  const variation = evaluateLab('trace-lab', { ...values, traceVariant: 'variation' }, data, {});
+  const variation = evaluateLab('trace-lab', { ...values, traceVariant: 'variation', owner: 'Operations incident owner' }, data, {});
   assert.match(variation.text, /req-743/);
   assert.match(variation.text, /source:stale@2026-12-27T10:04:50Z/);
   assert.match(variation.text, /retrieval:timeout@2026-12-27T10:04:55Z/);

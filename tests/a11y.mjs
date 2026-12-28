@@ -65,7 +65,7 @@ try {
     const lesson = api.lessons.find((item) => item.id === 'CE-101-01');
     renderQuiz(document.querySelector('#quiz-root'), lesson, api, { questionIds: ['CE-101-01-Q1', 'CE-101-01-Q2', 'CE-101-01-Q3', 'CE-101-01-Q4', 'CE-101-01-Q5'] });
   });
-  await page.getByRole('button', { name: 'Start knowledge check' }).click();
+  await page.getByRole('button', { name: 'Start targeted formative check' }).click();
   assert.deepEqual(await page.locator('#quiz-root fieldset.quiz-question').evaluateAll((items) => items.map((item) => item.dataset.questionId)), ['CE-101-01-Q1', 'CE-101-01-Q2', 'CE-101-01-Q3', 'CE-101-01-Q4', 'CE-101-01-Q5']);
   await scan('04-quiz-form');
 
@@ -89,7 +89,7 @@ try {
     const lesson = api.lessons.find((item) => item.id === 'CE-101-02');
     renderQuiz(document.querySelector('#quiz-root'), lesson, api, { questionIds: ['CE-101-02-Q5'] });
   });
-  await page.getByRole('button', { name: 'Start knowledge check' }).click();
+  await page.getByRole('button', { name: 'Start targeted formative check' }).click();
   assert.equal(await page.locator('#quiz-root fieldset.quiz-question').getAttribute('data-question-id'), 'CE-101-02-Q5');
   await scan('07-ordering-question');
 
@@ -104,7 +104,7 @@ try {
     const lesson = api.lessons.find((item) => item.id === 'CE-101-04');
     renderQuiz(document.querySelector('#quiz-root'), lesson, api, { questionIds: ['CE-101-04-Q8'] });
   });
-  await page.getByRole('button', { name: 'Start knowledge check' }).click();
+  await page.getByRole('button', { name: 'Start targeted formative check' }).click();
   assert.equal(await page.locator('#quiz-root fieldset.quiz-question').getAttribute('data-question-id'), 'CE-101-04-Q8');
   await scan('08-constructed-response');
 

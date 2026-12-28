@@ -1,5 +1,6 @@
 import { normaliseReviewSchedule } from './review.js';
 import { parseEvidenceDate, validEvidenceDate, validPastEvidenceDate } from './evidence-dates.js';
+import { validMeaningfulText } from './evidence-text.js';
 
 export { validEvidenceDate } from './evidence-dates.js';
 import { capstoneResultPasses, evaluateCapstone, normaliseCapstoneResult } from './capstone-shared.js';
@@ -21,6 +22,33 @@ export const NANO_REQUIREMENTS = Object.freeze([
   'Limitations and reproducibility materials',
   'Risk review and a decision-changing result',
 ]);
+const NANO_PROJECT_REFERENCES = Object.freeze({
+  101: Object.freeze({
+    anchorLesson: 'CE-101-06',
+    artifacts: Object.freeze(['taskContextContract', 'fiveRowFailureMap']),
+    checklist: Object.freeze(['beneficiary', 'permittedAction', 'humanOwner', 'requiredSources', 'qualityPermissionRules', 'absenceBehaviour', 'failureSignal', 'control']),
+  }),
+  201: Object.freeze({
+    anchorLesson: 'CE-201-12',
+    artifacts: Object.freeze(['chunkMetadataSpecification', 'rankedSelection', 'memoryRule', 'toolContract', 'evaluationTable']),
+    checklist: Object.freeze(['recallAndNoAnswer', 'provenancePermissions', 'correctionExpiry', 'staleMaliciousToolHandling', 'humanApproval']),
+  }),
+  301: Object.freeze({
+    anchorLesson: 'CE-301-18',
+    artifacts: Object.freeze(['threeOptionArchitectureMatrix', 'traceDrivenBudgetCalculator', 'evaluationPlan', 'threatModel']),
+    checklist: Object.freeze(['identicalComparisonCriteria', 'relevantContextMeasure', 'costAmplification', 'riskSlices', 'trustBoundaries', 'humanApproval', 'decisionChangingResult']),
+  }),
+  401: Object.freeze({
+    anchorLesson: 'CE-401-24',
+    artifacts: Object.freeze(['observabilityReliabilityPlan', 'unitEconomicsModel', 'governanceOperatingModel', 'preMortemRegister', 'marketCommodityRoadmap']),
+    checklist: Object.freeze(['correlatedRedactedTraces', 'verifiedOutcomeEconomics', 'sensitivity', 'ownersTriggersDecisionChanges', 'versionAuditCoverage', 'strategicAlternatives']),
+  }),
+  PhD: Object.freeze({
+    anchorLesson: 'CE-PHD-28',
+    artifacts: Object.freeze(['miniStudyProtocol', 'baselineComparison', 'adaptationPortabilityTest', 'evidenceCritique', 'reproducibilityLimitations', 'riskReview', 'decisionChangingResult']),
+    checklist: Object.freeze(['researchQuestionAndBaseline', 'holdoutMetricsAndRiskSlices', 'limitationsAndReproducibility', 'riskReviewAndDecisionChange']),
+  }),
+});
 const MAX_ATTEMPTS = 50;
 const MAX_NOTE_LENGTH = 5000;
 const MAX_ARTIFACT_LENGTH = 20000;
@@ -81,11 +109,7 @@ function validText(value, label, maxLength = MAX_ARTIFACT_LENGTH) {
 
 
 function validMeaningfulArtifact(value, label) {
-  validText(value, label);
-  if (value.trim().length < MIN_MEANINGFUL_ARTIFACT_LENGTH) {
-    throw new Error(`${label} must contain meaningful artifact detail, not a one-character or trivial placeholder.`);
-  }
-  return value;
+  return validMeaningfulText(value, label, { minimum: MIN_MEANINGFUL_ARTIFACT_LENGTH, maximum: MAX_ARTIFACT_LENGTH });
 }
 
 function completionPassed(attempt) {
@@ -156,19 +180,25 @@ function normaliseNanoProjectSpec(spec) {
   assertSafeKeys(spec);
   assertAllowedFields(spec, new Set(['id', 'level', 'anchorLesson', 'title', 'input', 'artifact', 'checklist', 'failureSignatures', 'extension', 'businessEvidenceOptions', 'technicalEvidenceOptions', 'requiredArtifactFields']), 'nano-project spec');
   if (!NANO_PROJECT_IDS.includes(spec.id) || spec.level !== spec.id) throw new Error(`Unknown nano-project ID: ${spec.id}`);
+  const reference = NANO_PROJECT_REFERENCES[spec.id];
+  if (spec.anchorLesson !== reference.anchorLesson) throw new Error(`Nano-project ${spec.id} anchorLesson does not match the authoritative project.`);
   for (const key of ['anchorLesson', 'title', 'input', 'artifact', 'extension']) validText(spec[key], `Nano-project ${key}`, 1000);
   for (const key of ['failureSignatures', 'businessEvidenceOptions', 'technicalEvidenceOptions']) {
     if (!Array.isArray(spec[key]) || spec[key].some((item) => typeof item !== 'string' || !item.trim())) throw new Error(`Invalid nano-project ${key}.`);
   }
   normaliseSpecEntries(spec, 'checklist');
   normaliseSpecEntries(spec, 'requiredArtifactFields');
+  const checklistIds = spec.checklist.map((item) => item.id);
+  if (checklistIds.length !== reference.checklist.length || reference.checklist.some((id, index) => checklistIds[index] !== id)) {
+    throw new Error(`Nano-project ${spec.id} checklist does not match the authoritative project.`);
+  }
+  const artifactIds = spec.requiredArtifactFields.map((field) => field.id);
+  if (artifactIds.length !== reference.artifacts.length || reference.artifacts.some((id, index) => artifactIds[index] !== id)) {
+    throw new Error(`Nano-project ${spec.id} required artifact fields do not match the authoritative project.`);
+  }
   if (spec.id === 'PhD') {
     if (spec.checklist.length !== NANO_REQUIREMENTS.length || spec.checklist.some((item, index) => item.label !== NANO_REQUIREMENTS[index])) {
       throw new Error('PhD nano-project requirements do not match the authoritative milestone requirements.');
-    }
-    const requiredFields = ['miniStudyProtocol', 'baselineComparison', 'adaptationPortabilityTest', 'evidenceCritique', 'reproducibilityLimitations', 'riskReview', 'decisionChangingResult'];
-    if (requiredFields.some((id) => !spec.requiredArtifactFields.some((field) => field.id === id))) {
-      throw new Error('PhD nano-project spec is missing required artifact fields.');
     }
   }
   return spec;
@@ -202,7 +232,10 @@ export function normaliseNanoProjectEvidence(evidence, spec) {
   assertAllowedFields(evidence.confirmations, confirmationIds, 'nano-project confirmation');
   const artifacts = {};
   for (const field of spec.requiredArtifactFields) {
-    artifacts[field.id] = validText(evidence.artifacts[field.id], `Nano-project ${spec.id} artifact ${field.id}`);
+    artifacts[field.id] = validMeaningfulText(evidence.artifacts[field.id], `Nano-project ${spec.id} artifact ${field.id}`, {
+      minimum: MIN_MEANINGFUL_ARTIFACT_LENGTH,
+      maximum: MAX_ARTIFACT_LENGTH,
+    });
   }
   const confirmations = {};
   for (const item of spec.checklist) {
@@ -759,13 +792,10 @@ export function canAccessLesson(lessonId, lessons, completedIds, progressOrPropo
   const completed = new Set(progress ? progress.completedLessons ?? [] : completedIds);
   if (!(lesson.prerequisites ?? []).every((prerequisite) => completed.has(prerequisite))) return false;
   if (lessonId !== 'CE-PHD-30') return true;
-  const proposal = progress
-    ? progress.proposalReview
-    : progressOrProposal?.proposalReview ?? progressOrProposal;
-  if (!hasValidProposalReview(proposal)) return false;
-  if (!progress) return true;
+  if (!progress) return false;
+  if (!hasValidProposalReview(progress.proposalReview)) return false;
   try {
-    assertChronology(proposal.reviewedAt, completionTimestamp(progress, 'CE-PHD-29'), 'Proposal review', 'CE-PHD-29');
+    assertChronology(progress.proposalReview.reviewedAt, completionTimestamp(progress, 'CE-PHD-29'), 'Proposal review', 'CE-PHD-29');
     return true;
   } catch {
     return false;
@@ -779,11 +809,14 @@ export function recordCaseSelection(progress, selection, lessons) {
   return next;
 }
 
-export function recordProposalReview(progress, review, lessons = null) {
+export function recordProposalReview(progress, review, lessons) {
+  if (!Array.isArray(lessons) || lessons.length === 0) {
+    throw new Error('Authoritative lesson context is required before recording a proposal review.');
+  }
   if (!progress.completedLessons.includes('CE-PHD-29')) {
     throw new Error('Lesson 29 must be completed before recording its proposal review.');
   }
-  if (lessons && !canAccessLesson('CE-PHD-29', lessons, progress)) {
+  if (!canAccessLesson('CE-PHD-29', lessons, progress)) {
     throw new Error('Lesson 29 is locked until its prerequisites are complete.');
   }
   const clean = normaliseProposalReview(review);

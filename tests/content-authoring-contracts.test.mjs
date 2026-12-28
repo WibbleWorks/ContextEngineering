@@ -53,6 +53,9 @@ test('section 5 records resolved sensitivity and X1/X2 data and renderer reconci
   assert.match(section, /regulation-driven-review-increase/);
   assert.match(section, /application: 3/);
   assert.match(section, /artifact: 1/);
+  assert.match(section, /type: numeric|true numeric input/i);
+  assert.match(section, /184/);
+  assert.doesNotMatch(section, /186/);
   assert.match(section, /tests\/labs-sensitivity\.test\.mjs/);
   assert.match(section, /Independent human review remains open/i);
 });

@@ -272,7 +272,7 @@ function collectResponses(form, questions, orderingState) {
   return responses;
 }
 
-function renderResult(container, lesson, questions, result, { record, api, onRetry }) {
+function renderResult(container, lesson, questions, result, { record, mode, api, onRetry }) {
   container.replaceChildren();
   const completion = result.objective ?? {
     earned: result.earned,
@@ -280,13 +280,17 @@ function renderResult(container, lesson, questions, result, { record, api, onRet
     score: result.percent,
     passed: result.passed,
   };
-  const summary = element('div', `lab-output${completion.passed ? '' : ' warning'}`);
+  const summary = element('div', `lab-output${record ? (completion.passed ? '' : ' warning') : ''}`);
   summary.setAttribute('role', 'status');
   summary.setAttribute('aria-live', 'polite');
-  summary.append(element('h3', '', `${completion.score}% · ${completion.passed ? 'Pass' : 'Not yet passed'}`));
-  summary.append(element('p', '', record
-    ? `${completion.earned} / ${completion.possible} objective points · ${lesson.quiz.passingScore}% required for completion`
-    : `${result.earned} / ${result.possible} points · ${lesson.quiz.passingScore}% required`));
+  if (record) {
+    summary.append(element('h3', '', `${completion.score}% · ${completion.passed ? 'Pass' : 'Not yet passed'}`));
+    summary.append(element('p', '', `${completion.earned} / ${completion.possible} objective points · ${lesson.quiz.passingScore}% required for completion`));
+  } else {
+    const label = mode === 'targeted' ? 'Formative check · not recorded' : 'Review complete · not recorded';
+    summary.append(element('h3', '', `${result.percent}% · ${label}`));
+    summary.append(element('p', '', `${result.earned} / ${result.possible} points · formative feedback only; this does not complete the lesson`));
+  }
   if (result.selfAssessed) {
     const formative = result.formative ?? { earned: 0, possible: 0, score: 0 };
     summary.append(element('p', 'metric warning', `Formative self-assessment: ${formative.earned} / ${formative.possible} points (${formative.score}%) · excluded from completion · not an independent grade`));
@@ -313,12 +317,13 @@ function renderResult(container, lesson, questions, result, { record, api, onRet
   container.append(retry);
 }
 
-function renderForm(container, lesson, questions, { record, api }) {
+function renderForm(container, lesson, questions, { record, mode, api }) {
   const orderingState = {};
   const form = element('form', 'quiz-form');
-  form.setAttribute('aria-label', record ? `${lesson.title} knowledge check` : 'Missed-question review');
+  const ariaLabel = record ? `${lesson.title} knowledge check` : mode === 'targeted' ? 'Targeted formative check' : 'Missed-question review';
+  form.setAttribute('aria-label', ariaLabel);
   for (const question of questions) form.append(renderQuestion(question, orderingState));
-  const submit = element('button', '', record ? 'Submit answers' : 'Check review answers');
+  const submit = element('button', '', record ? 'Submit answers' : mode === 'targeted' ? 'Check answers' : 'Check review answers');
   submit.type = 'submit';
   form.append(submit);
   form.addEventListener('submit', (event) => {
@@ -348,6 +353,7 @@ function renderForm(container, lesson, questions, { record, api }) {
     }
     renderResult(container, lesson, questions, result, {
       record,
+      mode,
       api,
       onRetry: () => {
         const returnLesson = record ? lesson : api.lessons.find((item) => item.id === api.getProgress().currentLessonId) ?? lesson;
@@ -361,15 +367,19 @@ function renderForm(container, lesson, questions, { record, api }) {
 
 export function renderQuiz(container, lesson, api, options = {}) {
   container.replaceChildren();
+  const targeted = options.questionIds !== undefined;
   const intro = element('div', 'quiz-intro');
-  intro.append(element('p', '', `${lesson.quiz.questions.length} questions in the bank · ${lesson.quiz.sampleSize} sampled · ${lesson.quiz.passingScore}% required to complete this lesson.`));
+  if (targeted) {
+    intro.append(element('p', '', `${options.questionIds.length} targeted question${options.questionIds.length === 1 ? '' : 's'} · formative practice only · not recorded toward completion`));
+  } else {
+    intro.append(element('p', '', `${lesson.quiz.questions.length} questions in the bank · ${lesson.quiz.sampleSize} sampled · ${lesson.quiz.passingScore}% required to complete this lesson`));
+  }
   const progress = api.getProgress();
   const reviewIds = getReviewIds(progress);
-  if (reviewIds.length > 0) intro.append(element('p', 'helper-text', `${reviewIds.length} missed question${reviewIds.length === 1 ? '' : 's'} due in your review queue.`));
-  const start = element('button', '', 'Start knowledge check');
+  if (reviewIds.length > 0) intro.append(element('p', 'helper-text', `${reviewIds.length} question${reviewIds.length === 1 ? '' : 's'} due for review (review practice is not recorded toward completion).`));
+  const start = element('button', '', targeted ? 'Start targeted formative check' : 'Start knowledge check');
   start.type = 'button';
   start.addEventListener('click', () => {
-    const targeted = options.questionIds !== undefined;
     let questions;
     if (targeted) {
       if (!Array.isArray(options.questionIds) || options.questionIds.length === 0 || new Set(options.questionIds).size !== options.questionIds.length) {
@@ -380,7 +390,7 @@ export function renderQuiz(container, lesson, api, options = {}) {
     } else {
       questions = createQuiz(lesson).questions;
     }
-    renderForm(container, lesson, questions, { record: !targeted, api });
+    renderForm(container, lesson, questions, { record: !targeted, mode: targeted ? 'targeted' : 'lesson', api });
   });
   intro.append(start);
   if (reviewIds.length > 0) {
@@ -394,7 +404,7 @@ export function renderQuiz(container, lesson, api, options = {}) {
         return;
       }
       const reviewLesson = { ...lesson, id: 'review', quiz: { ...lesson.quiz, questions } };
-      renderForm(container, reviewLesson, questions.slice(0, 5), { record: false, api });
+      renderForm(container, reviewLesson, questions.slice(0, 5), { record: false, mode: 'review', api });
     });
     intro.append(review);
   }

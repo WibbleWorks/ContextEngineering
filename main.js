@@ -718,11 +718,15 @@ function applyTheme() {
 
 function applyReviewResults(current, details) {
   if (!Array.isArray(details)) throw new Error('Review results must be an array.');
+  const seenQuestions = new Set();
   for (const detail of details) {
     const questionId = detail?.questionId;
     if (typeof questionId !== 'string' || !authoritativeQuestionIds.has(questionId)) {
       throw new Error(`Unknown review question ID: ${questionId ?? '(missing)'}`);
     }
+    if (typeof detail.correct !== 'boolean') throw new Error(`Review result ${questionId} requires a boolean correct flag.`);
+    if (seenQuestions.has(questionId)) throw new Error(`Duplicate review result for question ${questionId}.`);
+    seenQuestions.add(questionId);
     const lesson = questionLessonById.get(questionId);
     if (!canAccessLesson(lesson.id, lessons, current)) {
       throw new Error(`Review question ${questionId} is locked until its lesson prerequisites are complete.`);

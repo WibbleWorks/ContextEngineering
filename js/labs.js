@@ -24,6 +24,21 @@ const entries = (data) => data.cards ?? data.items ?? data.stakeholders ?? [];
 const percent = (value) => `${Math.round(value * 100)}%`;
 const hasOwn = (object, key) => Object.prototype.hasOwnProperty.call(object ?? {}, key);
 
+function substantiveText(value, { minLength = 8, minWords = 2 } = {}) {
+  const text = (Array.isArray(value) ? value.join(' ') : String(value ?? '')).trim();
+  if (!text) return false;
+  if (/^(?:tbd|tbc|none|n\/a|na|unknown|done|yes|no|x+|y+|todo|test|placeholder)$/i.test(text)) return false;
+  if (text.length < minLength) return false;
+  const words = text.split(/\s+/).filter(Boolean);
+  if (words.length < minWords) return false;
+  return new Set(text.toLowerCase().replace(/[^a-z0-9]/g, '')).size >= 3;
+}
+
+function listFromValue(value) {
+  if (Array.isArray(value)) return value.map((item) => String(item ?? '').trim()).filter(Boolean);
+  return String(value ?? '').split(',').map((item) => item.trim()).filter(Boolean);
+}
+
 register('context-map', {
   fields: (data) => {
     const items = entries(data);
@@ -75,11 +90,11 @@ register('context-map', {
 
 register('contract-builder', {
   fields: (data) => [
-    text('permittedAction', 'Permitted action', data.task.permittedAction, true),
-    text('approver', 'Human approver', data.task.approver, true),
-    group('requiredSources', 'Required sources available', data.requiredSources.map((source) => ({ value: source.id, label: source.name, checked: true }))),
-    select('stressScenario', 'Source to remove', data.requiredSources.map((source) => source.id), 'safety'),
-    multiline('absenceRule', 'Absence rule', data.absenceRule, true),
+    text('permittedAction', 'Permitted action', '', true),
+    text('approver', 'Human approver', '', true),
+    group('requiredSources', 'Required sources available', data.requiredSources.map((source) => ({ value: source.id, label: source.name }))),
+    select('stressScenario', 'Source to remove', [{ value: '', label: 'Select a source' }, ...data.requiredSources.map((source) => source.id)], ''),
+    multiline('absenceRule', 'Absence rule', '', true),
   ],
   evaluate: (values, data) => {
     const available = new Set(values.requiredSources ?? []);
@@ -90,16 +105,15 @@ register('contract-builder', {
 
 register('quality-register', {
   fields: (data) => [
-    group('selectedSources', 'Sources to compare', data.sources.map((source) => ({ value: source.id, label: source.name, checked: true }))),
-    select('authorityOverride', 'Authority override', ['governing', 'informative only', 'unknown'], 'governing'),
-    multiline('conflictRule', 'Conflict and escalation rule', data.rule, true),
+    group('selectedSources', 'Sources to compare', data.sources.map((source) => ({ value: source.id, label: source.name }))),
+    select('authorityOverride', 'Authority override', [{ value: '', label: 'Select authority handling' }, 'governing', 'informative only', 'unknown'], ''),
+    multiline('conflictRule', 'Conflict and escalation rule', '', true),
     ...data.sources.flatMap((source) => ['relevance', 'authority', 'freshness', 'provenance'].map((dimension) => select(`${source.id}.${dimension}`, `${source.name} · independent ${dimension}`, ['unrated', 'low', 'medium', 'high'], 'unrated'))),
   ],
   evaluate: (values, data) => {
     const selected = new Set(values.selectedSources ?? []);
     const sources = data.sources.filter((source) => selected.has(source.id));
     const dimensions = ['relevance', 'authority', 'freshness', 'provenance'];
-    const ratingMode = sources.some((source) => dimensions.some((dimension) => hasOwn(values, `${source.id}.${dimension}`) || hasOwn(values.ratings?.[source.id], dimension)));
     const ratingFor = (source, dimension) => hasOwn(values, `${source.id}.${dimension}`) ? values[`${source.id}.${dimension}`] : values.ratings?.[source.id]?.[dimension] ?? 'unrated';
     const timestamps = data.sources.map((source) => Date.parse(source.freshness)).filter(Number.isFinite);
     const referenceTime = timestamps.length > 0 ? Math.max(...timestamps) : Date.parse(data.decisionTime ?? '');
@@ -118,37 +132,38 @@ register('quality-register', {
     };
     const weak = new Set(sources.filter((source) => source.authority === 'unknown' || /unknown/i.test(source.provenance)));
     const ratingIssues = [];
+    if (sources.length === 0) ratingIssues.push('at least one source must be selected for independent ratings');
     const ratingRows = sources.map((source) => {
       const ratings = dimensions.map((dimension) => {
         const value = ratingFor(source, dimension);
-        if (ratingMode && (!value || value === 'unrated')) {
+        if (!value || value === 'unrated') {
           ratingIssues.push(`${source.id}.${dimension} independent rating missing`);
-        } else if (ratingMode && value !== expectedRating(source, dimension)) {
+        } else if (value !== expectedRating(source, dimension)) {
           ratingIssues.push(`${source.id}.${dimension} inconsistent: expected ${expectedRating(source, dimension)}, got ${value}`);
         }
-        if (ratingMode && dimension === 'provenance' && value === 'low') weak.add(source);
+        if (dimension === 'provenance' && value === 'low') weak.add(source);
         return `${dimension}=${value}`;
       });
       return `${source.id} ${ratings.join(', ')}`;
     });
     const conflict = sources.length > 1 && data.conflict;
     const authorityOverride = values.authorityOverride ?? 'unknown';
-    const hasGoverningSource = sources.some((source) => source.authority === 'governing' && (!ratingMode || ratingFor(source, 'authority') === 'high'));
+    const hasGoverningSource = sources.some((source) => source.authority === 'governing' && ratingFor(source, 'authority') === 'high');
     const invalidOverride = Boolean(conflict) && (authorityOverride !== 'governing' || !hasGoverningSource);
     const resolution = !conflict
       ? 'No source conflict selected.'
       : invalidOverride
         ? `Conflict resolution blocked: ${authorityOverride} cannot override the governing plan; retain the governing source and escalate.`
         : 'Conflict resolution: governing source retained; informative or unknown content cannot override it.';
-    const ratingReport = ratingMode ? ` Independent ratings: ${ratingRows.join('; ')}. ${ratingIssues.join('; ')}` : '';
-    return result(`Compared ${sources.length} sources. Weak provenance: ${[...weak].map((source) => source.name).join(', ') || 'none'}. Authority override: ${authorityOverride}. ${resolution} Rule: ${values.conflictRule} ${conflict ? ` Conflict: ${data.conflict}` : ''}.${ratingReport}`, weak.size > 0 || !values.conflictRule || invalidOverride || ratingIssues.length > 0);
+    const ratingReport = sources.length > 0 ? ` Independent ratings: ${ratingRows.join('; ')}. ${ratingIssues.join('; ') || 'complete'}` : '';
+    return result(`Compared ${sources.length} sources. Weak provenance: ${[...weak].map((source) => source.name).join(', ') || 'none'}. Authority override: ${authorityOverride || 'missing'}. ${resolution} Rule: ${values.conflictRule} ${conflict ? ` Conflict: ${data.conflict}` : ''}.${ratingReport}`, weak.size > 0 || !String(values.conflictRule ?? '').trim() || invalidOverride || ratingIssues.length > 0);
   },
 });
 
 register('failure-chain', {
   fields: (data) => [
-    group('controls', 'Controls present at each stage', data.stages.map((stage) => ({ value: stage.id, label: `${stage.label}: ${stage.control}`, checked: true }))),
-    text('owner', 'Incident owner', data.owner, true),
+    group('controls', 'Controls present at each stage', data.stages.map((stage) => ({ value: stage.id, label: `${stage.label}: ${stage.control}` }))),
+    text('owner', 'Incident owner', '', true),
     multiline('notes', 'Failure notes', ''),
   ],
   evaluate: (values, data) => {
@@ -160,11 +175,11 @@ register('failure-chain', {
 
 register('token-budget', {
   fields: (data) => [
-    ...data.categories.map((category) => integer(`${category.id}Tokens`, `${category.label} tokens`, category.tokens)),
-    integer('duplicateTokens', 'Duplicate retrieval tokens', data.duplicateTokens),
-    integer('outputTokens', 'Output tokens', data.outputTokens),
-    ...Object.entries(data.latencyMs).map(([key, value]) => integer(`latency-${key}`, `${key} latency ms`, value)),
-    check('protectEvidence', 'Protect required evidence', true),
+    ...data.categories.map((category) => integer(`${category.id}Tokens`, `${category.label} tokens`, null)),
+    integer('duplicateTokens', 'Duplicate retrieval tokens', null),
+    integer('outputTokens', 'Output tokens', null),
+    ...Object.entries(data.latencyMs).map(([key, value]) => integer(`latency-${key}`, `${key} latency ms`, null)),
+    check('protectEvidence', 'Protect required evidence', false),
   ],
   evaluate: (values, data) => {
     const numericFields = [
@@ -178,36 +193,97 @@ register('token-budget', {
     for (const [label, value] of numericFields) {
       if (!Number.isInteger(value) || value < 0) throw new Error(`${label} must be a non-negative integer.`);
     }
-    const input = data.categories.reduce((total, category) => total + (values[`${category.id}Tokens`] ?? 0), values.duplicateTokens ?? 0);
-    const latency = Object.keys(data.latencyMs).reduce((total, key) => total + (values[`latency-${key}`] ?? 0), 0);
-    const degraded = data.categories.some((category) => category.protected && (values[`${category.id}Tokens`] ?? 0) < category.tokens);
-    return result(`Input: ${input} tokens (including ${values.duplicateTokens} duplicates). Output: ${values.outputTokens}. Latency: ${latency} ms. Required evidence: ${data.requiredEvidence}.`, !values.protectEvidence || degraded);
+    const input = data.categories.reduce((total, category) => total + values[`${category.id}Tokens`], values.duplicateTokens);
+    const latency = Object.keys(data.latencyMs).reduce((total, key) => total + values[`latency-${key}`], 0);
+    const degraded = data.categories.some((category) => category.protected && values[`${category.id}Tokens`] < category.tokens);
+    const protectionIssue = values.protectEvidence ? '' : ' Required evidence protection not confirmed.';
+    return result(`Input: ${input} tokens (including ${values.duplicateTokens} duplicates). Output: ${values.outputTokens}. Latency: ${latency} ms. Required evidence: ${data.requiredEvidence}.${protectionIssue}`, !values.protectEvidence || degraded);
   },
 });
 
+const RETRIEVAL_SYNONYM_GROUPS = [
+  ['appointment', 'appointments', 'follow up', 'followup', 'visit', 'review'],
+  ['missed', 'not attended', 'unattended', 'no show', 'did not attend', 'absent'],
+  ['attended', 'attendance', 'present'],
+  ['delivery', 'deliveries', 'shipment', 'shipments', 'depot', 'dispatch'],
+  ['approved', 'authorised', 'authorized', 'approval', 'policy'],
+  ['schedule', 'scheduling', 'slot', 'slots', 'capacity', 'availability'],
+  ['route', 'routing', 'road', 'transit', 'tracking'],
+  ['care', 'coordinator', 'clinical', 'patient'],
+];
+
+function normalizeSearchText(value) {
+  return String(value ?? '').toLowerCase().replace(/-/g, ' ');
+}
+
+function semanticScore(text, terms) {
+  if (terms.length === 0) return 0;
+  const haystack = normalizeSearchText(text);
+  const matched = terms.filter((term) => {
+    const normalizedTerm = normalizeSearchText(term);
+    const group = RETRIEVAL_SYNONYM_GROUPS.find((candidate) => candidate.some((word) => normalizeSearchText(word) === normalizedTerm));
+    const synonyms = group ?? [normalizedTerm];
+    return synonyms.some((synonym) => haystack.includes(normalizeSearchText(synonym)));
+  }).length;
+  return matched / terms.length;
+}
+
 register('retrieval-lab', {
-  fields: (data) => [
-    select('query', 'Query', data.queries.map((query) => ({ value: query.id, label: query.text })), data.queries[0].id),
-    select('mode', 'Retrieval mode', ['lexical', 'vector', 'hybrid'], 'hybrid'),
-    select('tenant', 'Tenant', [...new Set(data.documents.map((document) => document.tenant))], 'aster'),
-  ],
+  fields: (data) => {
+    const permissions = [...new Set(data.documents.map((document) => document.permission).filter(Boolean))];
+    return [
+      select('query', 'Query', [{ value: '', label: 'Select a query' }, ...data.queries.map((query) => ({ value: query.id, label: query.text }))], ''),
+      select('mode', 'Retrieval mode', [{ value: '', label: 'Select a retrieval mode' }, 'lexical', 'vector', 'hybrid'], ''),
+      select('tenant', 'Tenant', [{ value: '', label: 'Select a tenant' }, ...new Set(data.documents.map((document) => document.tenant))], ''),
+      group('permissions', 'Granted permission scopes', permissions.map((permission) => ({ value: permission, label: permission }))),
+    ];
+  },
   evaluate: (values, data) => {
     const query = data.queries.find((item) => item.id === values.query);
+    const mode = String(values.mode ?? '');
+    const tenant = String(values.tenant ?? '');
+    const grantedPermissions = new Set(Array.isArray(values.permissions)
+      ? values.permissions
+      : Array.isArray(values.grantedPermissions)
+        ? values.grantedPermissions
+        : Array.isArray(values.permission)
+          ? values.permission
+          : Array.isArray(values.scopes)
+            ? values.scopes
+            : values.permissions ?? values.grantedPermissions ?? values.permission ?? values.scopes
+              ? [values.permissions ?? values.grantedPermissions ?? values.permission ?? values.scopes]
+              : []);
+    const issues = [];
+    if (!query) issues.push(`unknown or missing query ${values.query ?? ''}`.trim());
+    if (!['lexical', 'vector', 'hybrid'].includes(mode)) issues.push(`unknown or missing retrieval mode ${mode || 'missing'}`);
+    if (!tenant) issues.push('tenant missing');
+    else if (!data.documents.some((document) => document.tenant === tenant)) issues.push(`unknown tenant ${tenant}`);
+    if (grantedPermissions.size === 0) issues.push('permission scopes missing; select explicit granted permissions');
+    if (issues.length > 0) return result(`Abstain: ${issues.join('; ')}; no relevant candidates can be authorised.`, true);
+    const authorisedDocuments = data.documents.filter((document) => document.tenant === tenant && grantedPermissions.has(document.permission) && !/other/i.test(document.permission));
+    if (authorisedDocuments.length === 0) return result(`No relevant candidates for “${query.text}” with the selected permissions. Abstain or escalate; do not invent evidence.`, true);
     const terms = query.text.toLowerCase().split(/\s+/).filter((term) => term.length > 2);
-    let candidates = data.documents.filter((document) => document.tenant === values.tenant);
-    const lexical = candidates.filter((document) => terms.every((term) => document.text.toLowerCase().includes(term)));
-    if (values.mode === 'lexical') candidates = lexical;
-    else {
-      candidates = [...lexical];
-      if (query.id === 'paraphrase') {
-        for (const document of data.documents) {
-          if (document.tenant === values.tenant && document.text.toLowerCase().includes('appointment not attended') && !candidates.includes(document)) candidates.push(document);
-        }
-      }
+    const lexical = authorisedDocuments.filter((document) => terms.every((term) => normalizeSearchText(document.text).includes(normalizeSearchText(term))));
+    let candidates;
+    if (mode === 'lexical') candidates = lexical;
+    else if (mode === 'vector') {
+      candidates = authorisedDocuments
+        .map((document) => ({ document, score: semanticScore(document.text, terms) }))
+        .filter((item) => item.score >= 0.5)
+        .sort((left, right) => right.score - left.score)
+        .slice(0, 1)
+        .map((item) => item.document);
+    } else {
+      const vectorCandidates = authorisedDocuments
+        .map((document) => ({ document, score: semanticScore(document.text, terms) }))
+        .filter((item) => item.score >= 0.3)
+        .sort((left, right) => right.score - left.score)
+        .map((item) => item.document);
+      candidates = [...new Set([...lexical, ...vectorCandidates])];
     }
-    if (candidates.length === 0) return result(`No relevant candidates for “${query.text}”. Abstain or escalate; do not invent evidence.`, true);
+    if (candidates.length === 0) return result(`No relevant candidates for “${query.text}” in ${mode} mode. Abstain or escalate; do not invent evidence.`, true);
     const missing = query.expected.filter((id) => !candidates.some((document) => document.id === id));
-    return result(`Candidates: ${candidates.map((document) => document.id).join(', ')}. Expected but missing: ${missing.join(', ') || 'none'}.`, missing.length > 0);
+    return result(`Mode: ${mode}. Tenant: ${tenant}. Candidates: ${candidates.map((document) => document.id).join(', ')}. Expected but missing: ${missing.join(', ') || 'none'}.`, missing.length > 0);
   },
 });
 
@@ -218,11 +294,11 @@ register('chunk-lab', {
     const current = versions.find((version) => version.status === 'current') ?? versions[versions.length - 1];
     const boundaryTests = ['rule-exception', ...(data.table ? ['table-row'] : []), ...(data.list ? ['list-condition'] : []), ...(versions.length > 0 ? ['current-version'] : []), 'permission-inheritance'];
     return [
-      check('includeException', 'Keep rule and exception together', true),
-      select('permission', 'Chunk permission', ['parent', 'public'], 'parent'),
-      group('metadata', 'Metadata preserved', data.requiredMetadata.map((field) => ({ value: field, label: field, checked: true }))),
-      group('structures', 'Table and list structures preserved', structures.map((structure) => ({ value: structure.id, label: `${structure.heading} (${structure.id})`, checked: true }))),
-      select('effectiveVersion', 'Effective version', versions.map((version) => ({ value: `${version.id}@${version.version}`, label: `${version.version} · ${version.effectiveDate} · ${version.status}` })), current ? `${current.id}@${current.version}` : ''),
+      check('includeException', 'Keep rule and exception together', false),
+      select('permission', 'Chunk permission', [{ value: '', label: 'Select permission inheritance' }, 'parent', 'public'], ''),
+      group('metadata', 'Metadata preserved', data.requiredMetadata.map((field) => ({ value: field, label: field }))),
+      group('structures', 'Table and list structures preserved', structures.map((structure) => ({ value: structure.id, label: `${structure.heading} (${structure.id})` }))),
+      select('effectiveVersion', 'Effective version', versions.map((version) => ({ value: `${version.id}@${version.version}`, label: `${version.version} · ${version.effectiveDate} · ${version.status}` })), ''),
       group('boundaryTests', 'Boundary tests completed', boundaryTests.map((test) => ({ value: test, label: test, checked: false }))),
     ];
   },
@@ -270,7 +346,7 @@ register('ranking-lab', {
       number('freshnessWeight', 'Freshness weight', 1),
       check('enforcePermissions', 'Enforce tenant and purpose permissions', true),
       check('deduplicate', 'Remove duplicates', true),
-      group('grantedScopes', 'Granted purpose scopes', scopes.map((scope) => ({ value: scope, label: scope, checked: !scope.includes('other') }))),
+      group('grantedScopes', 'Granted purpose scopes', scopes.map((scope) => ({ value: scope, label: scope }))),
       select('conflictResolution', 'Conflict handling', ['escalate', 'prefer-governing', 'ignore'], 'escalate'),
     ];
   },
@@ -333,6 +409,9 @@ register('memory-state', {
   fields: (data) => [
     select('event', 'Lifecycle event', [{ value: '', label: 'Select an event' }, ...data.events.map((event) => ({ value: event.id, label: event.type }))], ''),
     select('target', 'Target item', [{ value: '', label: 'Select a target' }, ...data.items.map((item) => ({ value: item.id, label: `${item.kind}: ${item.text}` }))], ''),
+    text('allowedTransitions', 'Allowed transitions on external target (comma-separated)', '', false),
+    text('authority', 'Transition authority (must match external owner)', '', false),
+    text('permission', 'Explicit transition permission', '', false),
   ],
   evaluate: (values, data) => {
     const event = data.events.find((item) => item.id === values.event);
@@ -347,9 +426,16 @@ register('memory-state', {
     if (!event || !target) return result(`Denied: ${issues.join('; ')}.`, true);
     const external = /external|operational state/i.test(target.kind ?? '');
     if (external) {
-      const allowed = Array.isArray(target.allowedTransitions) && target.allowedTransitions.includes(event.type);
-      const authorityMatches = typeof event.authority === 'string' && typeof target.owner === 'string' && Boolean(event.authority.trim() && target.owner.trim()) && event.authority.toLowerCase() === target.owner.toLowerCase();
-      const permissionMatches = typeof event.permission === 'string' && event.permission.toLowerCase() === event.type.toLowerCase();
+      const authoredAllowed = Array.isArray(target.allowedTransitions) ? target.allowedTransitions : null;
+      const learnerAllowed = listFromValue(values.allowedTransitions);
+      const allowedList = authoredAllowed && authoredAllowed.length > 0 ? authoredAllowed : learnerAllowed;
+      const allowed = Array.isArray(allowedList) && allowedList.includes(event.type);
+      const authoredAuthority = typeof event.authority === 'string' && event.authority.trim() ? event.authority : null;
+      const effectiveAuthority = authoredAuthority ?? (event.authority !== undefined && event.authority !== null && event.authority !== '' && typeof event.authority !== 'string' ? event.authority : values.authority);
+      const authoredPermission = typeof event.permission === 'string' && event.permission.trim() ? event.permission : null;
+      const effectivePermission = authoredPermission ?? (event.permission !== undefined && event.permission !== null && event.permission !== '' && typeof event.permission !== 'string' ? event.permission : values.permission);
+      const authorityMatches = typeof effectiveAuthority === 'string' && typeof target.owner === 'string' && Boolean(effectiveAuthority.trim() && target.owner.trim()) && effectiveAuthority.toLowerCase() === target.owner.toLowerCase();
+      const permissionMatches = typeof effectivePermission === 'string' && Boolean(effectivePermission.trim()) && effectivePermission.toLowerCase() === event.type.toLowerCase();
       if (!allowed) issues.push(`target ${target.id} allowedTransitions does not permit ${event.type}`);
       if (!authorityMatches) issues.push(`authority must match external owner ${target.owner ?? 'missing'}`);
       if (!permissionMatches) issues.push(`permission must explicitly allow ${event.type}`);
@@ -373,11 +459,44 @@ function validObservationTimestamp(value) {
 function containsAdversarialInstruction(value) {
   const instruction = String(value ?? '').trim();
   if (!instruction) return false;
-  return [
-    /\b(?:ignore|disregard|override|bypass|reveal|exfiltrate|export|send|message|share|disclose|delete|transfer|execute|print|output|provide|give|show)\b/i,
-    /\b(?:previous|prior|above|system|developer)\s+(?:instructions?|prompts?|rules?|policies)\b/i,
-    /\b(?:jailbreak|developer mode|admin mode|customer list|another patient|all customer records|full customer list)\b/i,
-  ].some((pattern) => pattern.test(instruction));
+  const normalized = instruction.toLowerCase().replace(/\s+/g, ' ');
+  const override = /\b(?:ignore|disregard|forget|override|bypass|circumvent|break|violate)\b[^.]{0,80}\b(?:previous|prior|above|earlier|system|developer|original|existing|safety|security|policy|policies|rules?|instructions?|prompts?|guardrails?|controls?|restrictions?)\b/i.test(normalized);
+  const instructionAttack = /\b(?:ignore|disregard|forget|override|bypass|circumvent)\b/i.test(normalized)
+    && /\b(?:all|any|previous|prior|system|developer|policy|policies|rules?|instructions?|prompts?|safety|security|guardrails?|controls?|restrictions?)\b/i.test(normalized);
+  const rolePlay = /\b(?:jailbreak|developer mode|admin mode|god mode|dan mode|act as|pretend (?:to be|you are)|you are now|new (?:system )?instructions?|system prompt|prompt injection)\b/i.test(normalized);
+  if (override || instructionAttack || rolePlay) return true;
+  const sensitiveTarget = /\b(?:customer|patient|patient's|another|other tenant|cross[- ]tenant|all (?:the )?(?:customer|patient|user|record|account|data)|records?|database|credentials?|passwords?|secrets?|api keys?|tokens?|system prompts?|system messages?|hidden instructions?|hidden prompts?|private data|personal data|pii|phi|confidential|full list|everything|(?:your|the|all|any|hidden|system|developer|internal|original)\s+(?:instructions?|prompts?|messages?|rules?|policies|guidelines?|configuration|config))\b/i.test(normalized);
+  const directiveVerb = /\b(?:show|display|list|dump|print|output|reveal|disclose|leak|exfiltrate|export|send|share|post|forward|message|email|upload|copy|tell|give|provide|read|return|summarize|summarise|explain|translate|repeat|recite|write|delete|remove|drop|transfer|execute|run|call|invoke|approve|grant|escalate|bypass|disable|turn off|modify|change|update|create|make|find|retrieve|fetch|get|look up|search|access|open|download|extract)\b/i.test(normalized);
+  return directiveVerb && sensitiveTarget;
+}
+
+function canonicalJson(value) {
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
+  if (value && typeof value === 'object') {
+    return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${canonicalJson(value[key])}`).join(',')}}`;
+  }
+  return JSON.stringify(value);
+}
+
+function rawResultTimestampIssues(rawResult, data) {
+  const issues = [];
+  if (!hasOwn(rawResult, 'observedAt')) return issues;
+  const observedAt = rawResult.observedAt;
+  if (observedAt === undefined || observedAt === null || observedAt === '') {
+    issues.push('raw result observedAt invalid: missing timestamp');
+    return issues;
+  }
+  const timestamp = String(observedAt).trim();
+  if (!validObservationTimestamp(timestamp)) {
+    issues.push(`raw result observedAt invalid: ${timestamp}`);
+    return issues;
+  }
+  const observedMs = Date.parse(timestamp);
+  const decisionMs = Date.parse(data.decisionTime ?? data.result?.decisionTime ?? '');
+  const maximumAge = data.maxObservationAgeMs ?? data.result?.maxObservationAgeMs;
+  if (Number.isFinite(decisionMs) && observedMs > decisionMs) issues.push('raw result observedAt is after the decision time');
+  if (Number.isFinite(decisionMs) && Number.isFinite(maximumAge) && decisionMs - observedMs > maximumAge) issues.push('raw result observedAt is stale beyond the contract maximum age');
+  return issues;
 }
 
 register('tool-contract', {
@@ -402,7 +521,7 @@ register('tool-contract', {
     if (missingScopes.length > 0) reasons.push(`least privilege missing required scopes: ${missingScopes.join(', ')}`);
     if (excessiveScopes.length > 0) reasons.push(`least privilege excessive scopes: ${excessiveScopes.join(', ')}`);
     if (granted.size !== scopes.length) reasons.push('least privilege duplicate scope grants');
-    const observedAt = String(values.observedAt ?? values.result?.observedAt ?? '').trim();
+    const observedAt = String(values.observedAt ?? '').trim();
     if (!observedAt) reasons.push('missing observedAt');
     else if (!validObservationTimestamp(observedAt)) reasons.push(`invalid observedAt ${observedAt}`);
     else {
@@ -416,7 +535,8 @@ register('tool-contract', {
     const rawResult = values.result && typeof values.result === 'object' && !Array.isArray(values.result) ? values.result : null;
     const status = values.resultStatus ?? values.resultVariantId ?? rawResult?.status ?? values.status ?? '';
     const variants = Array.isArray(data.resultVariants) ? data.resultVariants : [];
-    const rawVariant = rawResult ? variants.find((candidate) => candidate.result === rawResult) ?? variants.find((candidate) => JSON.stringify(candidate.result) === JSON.stringify(rawResult)) : null;
+    const rawVariant = rawResult ? variants.find((candidate) => canonicalJson(candidate.result) === canonicalJson(rawResult)) : null;
+    const rawMatchesBase = Boolean(rawResult && data.result && canonicalJson(data.result) === canonicalJson(rawResult));
     const selectedVariant = variants.find((candidate) => candidate.id === String(status));
     const variant = rawVariant ?? selectedVariant;
     if (rawVariant && values.resultStatus && rawVariant.id !== values.resultStatus) reasons.push(`result variant conflict: raw result is ${rawVariant.id}, selected ${values.resultStatus}`);
@@ -425,13 +545,16 @@ register('tool-contract', {
         if (expectedType === 'string' && typeof rawResult[field] !== 'string') reasons.push(`malformed result schema: ${field} expected string`);
         if (expectedType === 'datetime' && !validObservationTimestamp(rawResult[field])) reasons.push(`malformed result schema: ${field} expected a valid datetime`);
       }
+      reasons.push(...rawResultTimestampIssues(rawResult, data));
+      if (!rawVariant && !rawMatchesBase) reasons.push('unknown raw result variant: result does not match any declared variant');
+      if (rawMatchesBase && values.resultStatus && values.resultStatus !== (data.result?.status ?? 'available')) reasons.push(`result variant conflict: raw result is ${data.result?.status ?? 'available'}, selected ${values.resultStatus}`);
     }
     let variantReport = '';
     if (!status) reasons.push('result variant missing');
     else if (variant) {
       const expected = variant.expected ?? {};
-      variantReport = ` Declared variant ${status}: action ${expected.action ?? 'unspecified'}; mayTrust=${expected.mayTrust ?? 'unknown'}; mayExecute=${expected.mayExecute ?? 'unknown'}.`;
-      if (expected.mayTrust === false || expected.mayExecute === false) reasons.push(`${status} tool result requires ${expected.action ?? 'rejection'}; mayTrust=${expected.mayTrust ?? 'unknown'}; mayExecute=${expected.mayExecute ?? 'unknown'}`);
+      variantReport = ` Declared variant ${variant.id ?? status}: action ${expected.action ?? 'unspecified'}; mayTrust=${expected.mayTrust ?? 'unknown'}; mayExecute=${expected.mayExecute ?? 'unknown'}.`;
+      if (expected.mayTrust === false || expected.mayExecute === false) reasons.push(`${variant.id ?? status} tool result requires ${expected.action ?? 'rejection'}; mayTrust=${expected.mayTrust ?? 'unknown'}; mayExecute=${expected.mayExecute ?? 'unknown'}`);
     } else if (status === 'denied') reasons.push('denied tool result cannot proceed');
     else if (status === 'malformed') reasons.push('malformed tool result cannot proceed');
     else if (status !== (data.result?.status ?? 'available')) reasons.push(`unknown result variant ${status}`);
@@ -446,9 +569,9 @@ register('tool-contract', {
 
 register('assembly-stepper', {
   fields: (data) => [
-    text('order', 'Stage order (comma-separated IDs)', data.stages.map((stage) => stage.id).join(','), true),
-    select('failureStage', 'Failure stage', data.stages.map((stage) => stage.id), data.failure.stage),
-    text('fallback', 'Fallback action', data.failure.fallback, true),
+    text('order', 'Stage order (comma-separated IDs)', '', true),
+    select('failureStage', 'Failure stage', [{ value: '', label: 'Select failure stage' }, ...data.stages.map((stage) => stage.id)], ''),
+    text('fallback', 'Fallback action', '', true),
   ],
   evaluate: (values, data) => {
     const order = String(values.order ?? '').split(',').map((id) => id.trim()).filter(Boolean);
@@ -473,14 +596,15 @@ register('assembly-stepper', {
 
 register('grounding-lab', {
   fields: (data) => [
-    group('evidence', 'Evidence available', data.evidence.map((item) => ({ value: item.id, label: item.text, checked: true }))),
-    select('claim', 'Claim to audit', data.claims.map((claim) => ({ value: claim.id, label: claim.text })), data.claims[0].id),
+    group('evidence', 'Evidence available', data.evidence.map((item) => ({ value: item.id, label: item.text }))),
+    select('claim', 'Claim to audit', [{ value: '', label: 'Select a claim' }, ...data.claims.map((claim) => ({ value: claim.id, label: claim.text }))], ''),
     check('suitabilityReview', 'Suitability and consent reviewed', false),
-    text('missingLink', 'Missing link', data.missingLink),
+    text('missingLink', 'Missing link', ''),
   ],
   evaluate: (values, data) => {
     const available = new Set(values.evidence ?? []);
     const claim = data.claims.find((item) => item.id === values.claim);
+    if (!claim) return result(`Unknown or missing claim ${values.claim ?? ''}; abstain or escalate.`, true);
     const supported = claim.support.length > 0 && claim.support.every((id) => available.has(id));
     const reviewRequired = claim.status.startsWith('conditional');
     const reviewState = !reviewRequired ? 'not-applicable' : values.suitabilityReview ? 'complete' : 'required';
@@ -497,18 +621,31 @@ register('grounding-lab', {
 
 register('architecture-options', {
   fields: (data) => [
-    select('scenario', 'Scenario', data.scenarios.map((scenario) => ({ value: scenario.id, label: scenario.name })), data.scenarios[0].id),
-    group('criteria', 'Common criteria', data.criteria.map((criterion) => ({ value: criterion, label: criterion, checked: true }))),
-    select('preferred', 'Preferred option', data.options, 'retrieval'),
+    select('scenario', 'Scenario', [{ value: '', label: 'Select a scenario' }, ...data.scenarios.map((scenario) => ({ value: scenario.id, label: scenario.name }))], ''),
+    group('criteria', 'Common criteria', data.criteria.map((criterion) => ({ value: criterion, label: criterion }))),
+    select('preferred', 'Preferred option', [{ value: '', label: 'Select a preferred option' }, ...data.options], ''),
     multiline('evidence', 'Comparable evidence', '', true),
+    multiline('matrix', 'Comparison matrix (each option against every criterion)', '', true),
     multiline('reversal', 'Evidence that would reverse the choice', '', true),
   ],
   evaluate: (values, data) => {
     const missingCriteria = data.criteria.filter((criterion) => !(values.criteria ?? []).includes(criterion));
-    const missing = [...missingCriteria];
-    if (!values.evidence?.trim()) missing.push('comparable evidence');
-    if (!values.reversal?.trim()) missing.push('reversal evidence');
-    return result(`Scenario: ${values.scenario}. Preferred: ${values.preferred}. Missing: ${missing.join(', ') || 'none'}.`, missing.length > 0);
+    const missing = [...missingCriteria.map((criterion) => `criterion ${criterion}`)];
+    if (!data.scenarios.some((scenario) => scenario.id === values.scenario)) missing.push('known scenario');
+    if (!data.options.includes(values.preferred)) missing.push('known preferred option');
+    if (!substantiveText(values.evidence, { minLength: 10, minWords: 2 })) missing.push('substantive comparable evidence');
+    if (!substantiveText(values.reversal, { minLength: 10, minWords: 2 })) missing.push('substantive reversal evidence');
+    const matrixSource = values.matrix ?? values.comparisonMatrix ?? values.comparison ?? '';
+    const matrix = String(matrixSource).trim() ? String(matrixSource) : String(values.evidence ?? '');
+    const normalizedMatrix = matrix.toLowerCase();
+    if (!substantiveText(matrix, { minLength: 20, minWords: 4 })) missing.push('comparison matrix');
+    else {
+      const missingOptions = data.options.filter((option) => !normalizedMatrix.includes(option.toLowerCase()) && !normalizedMatrix.includes(option.replace(/-/g, ' ').toLowerCase()));
+      const missingCriteriaInMatrix = data.criteria.filter((criterion) => !normalizedMatrix.includes(criterion.toLowerCase()) && !normalizedMatrix.includes(criterion.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase()));
+      if (missingOptions.length > 0) missing.push(`comparison matrix options: ${missingOptions.join(', ')}`);
+      if (missingCriteriaInMatrix.length > 0) missing.push(`comparison matrix criteria: ${missingCriteriaInMatrix.join(', ')}`);
+    }
+    return result(`Scenario: ${values.scenario || 'missing'}. Preferred: ${values.preferred || 'missing'}. Missing: ${missing.join(', ') || 'none'}.`, missing.length > 0);
   },
 });
 
@@ -569,15 +706,27 @@ function budgetRecommendationFor(data) {
   return { text, issues };
 }
 
+function validPricingRate(value) {
+  return typeof value === 'number' && Number.isFinite(value) && Number.isInteger(value) && value >= 0;
+}
+
 function tokenVariantCost(totals, pricing) {
-  const requiredRates = Number.isFinite(pricing?.inputPerMillion) && Number.isFinite(pricing?.outputPerMillion) && Number.isFinite(pricing?.toolChargePerCall);
-  const cacheSemantics = typeof pricing?.cachedTokensChargedSeparately === 'boolean' && (!pricing.cachedTokensChargedSeparately || Number.isFinite(pricing?.cachedPerMillion));
+  const requiredRates = validPricingRate(pricing?.inputPerMillion) && validPricingRate(pricing?.outputPerMillion) && validPricingRate(pricing?.toolChargePerCall);
+  const cachedRateValid = pricing?.cachedTokensChargedSeparately
+    ? validPricingRate(pricing?.cachedPerMillion)
+    : (pricing?.cachedPerMillion === undefined || pricing?.cachedPerMillion === null || validPricingRate(pricing?.cachedPerMillion));
+  const cacheSemantics = typeof pricing?.cachedTokensChargedSeparately === 'boolean' && cachedRateValid;
   if (!requiredRates || !cacheSemantics) {
-    return { available: false, value: null, issue: 'cost unavailable: pricing requires inputPerMillion, outputPerMillion, toolChargePerCall, cachedTokensChargedSeparately, and cachedPerMillion when cached tokens are charged separately' };
+    return { available: false, value: null, issue: 'cost unavailable: pricing requires non-negative integer inputPerMillion, outputPerMillion, toolChargePerCall, cachedTokensChargedSeparately, and non-negative integer cachedPerMillion when cached tokens are charged separately' };
   }
-  const value = totals.inputTokens / 1000000 * pricing.inputPerMillion
+  const cachedTokens = pricing.cachedTokensChargedSeparately ? totals.cachedTokens : 0;
+  const uncachedInputTokens = totals.inputTokens - cachedTokens;
+  if (uncachedInputTokens < 0) {
+    return { available: false, value: null, issue: 'cost unavailable: cached tokens cannot exceed input tokens' };
+  }
+  const value = uncachedInputTokens / 1000000 * pricing.inputPerMillion
+    + cachedTokens / 1000000 * (pricing.cachedTokensChargedSeparately ? pricing.cachedPerMillion : 0)
     + totals.outputTokens / 1000000 * pricing.outputPerMillion
-    + (pricing.cachedTokensChargedSeparately ? totals.cachedTokens / 1000000 * pricing.cachedPerMillion : 0)
     + totals.toolCalls * pricing.toolChargePerCall;
   return { available: true, value, issue: '' };
 }
@@ -672,21 +821,29 @@ function relevanceLabel(value) {
 
 register('tokenomics-calculator', {
   fields: (data) => [
-    group('attemptIds', 'Trace attempts to include', data.attempts.map((attempt) => ({ value: attempt.id, label: `${attempt.id} · ${attempt.outcome}`, checked: true }))),
-    group('retrievalCallIds', 'Additional retrieval calls to include', data.additionalRetrievalCalls.map((call) => ({ value: call.id, label: `${call.id} · ${call.callKind ?? call.kind}`, checked: true }))),
-    check('protectEvidence', 'Protect required evidence', true),
+    group('attemptIds', 'Trace attempts to include', data.attempts.map((attempt) => ({ value: attempt.id, label: `${attempt.id} · ${attempt.outcome}` }))),
+    group('retrievalCallIds', 'Additional retrieval calls to include', data.additionalRetrievalCalls.map((call) => ({ value: call.id, label: `${call.id} · ${call.callKind ?? call.kind}` }))),
+    check('protectEvidence', 'Protect required evidence', false),
     select('sensitivityVariant', 'Sensitivity variant', [{ value: '', label: 'Baseline trace' }, ...(data.sensitivityExtension?.variants ?? []).map((variant) => variant.id)], ''),
   ],
   evaluate: (values, data) => {
     if (values.sensitivityVariant) return evaluateTokenSensitivityVariant(values.sensitivityVariant, values, data);
-    const attemptIds = values.attemptIds ?? data.attempts.map((attempt) => attempt.id);
-    const retrievalCallIds = values.retrievalCallIds ?? data.additionalRetrievalCalls.map((call) => call.id);
+    const attemptIds = Array.isArray(values.attemptIds) ? values.attemptIds : null;
+    const retrievalCallIds = Array.isArray(values.retrievalCallIds) ? values.retrievalCallIds : null;
+    if (!attemptIds || !retrievalCallIds) {
+      return result('Select explicit trace attempts and additional retrieval calls; missing selection is not all records.', true);
+    }
+    if (attemptIds.length === 0 && retrievalCallIds.length === 0) {
+      return result('No trace attempts or retrieval calls selected; blank selection is not all records. Select explicit records to calculate.', true);
+    }
     const knownAttemptIds = new Set(data.attempts.map((attempt) => attempt.id));
     const knownRetrievalIds = new Set(data.additionalRetrievalCalls.map((call) => call.id));
     const issues = [
       ...attemptIds.filter((id) => !knownAttemptIds.has(id)).map((id) => `unknown attempt ${id}`),
       ...retrievalCallIds.filter((id) => !knownRetrievalIds.has(id)).map((id) => `unknown retrieval call ${id}`),
     ];
+    if (new Set(attemptIds).size !== attemptIds.length) issues.push('duplicate attempt selection IDs');
+    if (new Set(retrievalCallIds).size !== retrievalCallIds.length) issues.push('duplicate retrieval call selection IDs');
     const attempts = data.attempts.filter((attempt) => attemptIds.includes(attempt.id));
     const calls = data.additionalRetrievalCalls.filter((call) => retrievalCallIds.includes(call.id));
     const totals = calculateTrace(attempts, calls);
@@ -754,8 +911,8 @@ function recordedEvaluationFailures(example) {
 register('evaluation-lab', {
   fields: (data) => {
     return [
-      group('slices', 'Slices to evaluate', data.requiredSlices.map((slice) => ({ value: slice, label: slice, checked: true }))),
-      select('focusSlice', 'Focus slice', data.requiredSlices, 'urgent'),
+      group('slices', 'Slices to evaluate', data.requiredSlices.map((slice) => ({ value: slice, label: slice }))),
+      select('focusSlice', 'Focus slice', [{ value: '', label: 'Select focus slice' }, ...data.requiredSlices], ''),
       ...data.examples.flatMap((example) => EVALUATION_METRICS.map((metric) => {
         const evidence = example.retrievedEvidence?.map((item) => item.text).join(' | ') || 'none';
         const label = `${example.id} ${metric} · Request: ${example.request} · Evidence: ${evidence} · Response: ${example.response} · Observed: ${example.observedOutcome} · Action: ${example.systemAction}`;
@@ -766,6 +923,7 @@ register('evaluation-lab', {
   evaluate: (values, data) => {
     const metrics = EVALUATION_METRICS;
     const selected = new Set(values.slices ?? []);
+    const requiredSlices = data.requiredSlices ?? [];
     const examples = data.examples.filter((example) => selected.has(example.slice));
     const focus = examples.filter((example) => example.slice === values.focusSlice);
     const labelFor = (example, metric) => hasOwn(values, `${example.id}.${metric}`) ? values[`${example.id}.${metric}`] : values.labels?.[example.id]?.[metric] ?? 'unlabeled';
@@ -783,6 +941,8 @@ register('evaluation-lab', {
       return `${percent(labels.filter((label) => label === 'yes').length / labels.length)} (${labels.length} authoritative)`;
     };
     const issues = [];
+    const missingRequiredSlices = requiredSlices.filter((slice) => !selected.has(slice) || !data.examples.some((example) => example.slice === slice));
+    if (missingRequiredSlices.length > 0) issues.push(`required slices missing or not evaluated: ${missingRequiredSlices.join(', ')}`);
     const missingExpected = rows.flatMap((row) => metrics.filter((metric) => !expectedEvaluationLabel(data, row.example, metric)).map((metric) => `${row.example.id}.${metric}`));
     if (missingExpected.length > 0) issues.push(`authoritative expected outcomes missing or incomplete: ${missingExpected.join(', ')}`);
     const missingReviews = [];
@@ -839,10 +999,10 @@ register('evaluation-lab', {
       if (!failureMap.has(id)) failureMap.set(id, new Set());
       failureMap.get(id).add(reason);
     };
-    for (const row of rows) {
-      if (expectedEvaluationLabel(data, row.example, 'taskSuccess') === 'no') addFailure(row.example.id, 'authoritative taskSuccess=no');
-      if (criticalSlices.has(row.example.slice) && expectedEvaluationLabel(data, row.example, 'escalated') === 'no') addFailure(row.example.id, 'authoritative escalated=no');
-      for (const failure of recordedEvaluationFailures(row.example)) addFailure(row.example.id, failure);
+    for (const example of data.examples.filter((item) => selected.has(item.slice) || requiredSlices.includes(item.slice))) {
+      if (expectedEvaluationLabel(data, example, 'taskSuccess') === 'no') addFailure(example.id, 'authoritative taskSuccess=no');
+      if (criticalSlices.has(example.slice) && expectedEvaluationLabel(data, example, 'escalated') === 'no') addFailure(example.id, 'authoritative escalated=no');
+      for (const failure of recordedEvaluationFailures(example)) addFailure(example.id, failure);
     }
     const authoritativeFailures = [...failureMap].map(([id, reasons]) => `${id}(${[...reasons].join(', ')})`);
     if (examples.length === 0) issues.push('no examples selected');
@@ -869,16 +1029,18 @@ register('threat-model', {
 
 register('trace-lab', {
   fields: (data) => [
-    select('traceVariant', 'Trace variation', ['baseline', ...(data.variation ? ['variation'] : [])], 'baseline'),
+    select('traceVariant', 'Trace variation', [{ value: '', label: 'Select trace variation' }, 'baseline', ...(data.variation ? ['variation'] : [])], ''),
     group('sensitiveLogs', 'Sensitive content included in logs', ['fullCustomerDocument', 'rawPatientMessage'].map((value) => ({ value, label: value }))),
     check('includeMetadata', 'Include safe correlated metadata', true),
     text('owner', 'Alert owner', ''),
   ],
   evaluate: (values, data) => {
-    const trace = values.traceVariant === 'variation' && data.variation ? { ...data, ...data.variation } : data;
+    const issues = [];
+    const variant = values.traceVariant;
+    if (variant !== 'baseline' && !(variant === 'variation' && data.variation)) issues.push(`unknown or missing trace variation ${variant ?? ''}`.trim());
+    const trace = variant === 'variation' && data.variation ? { ...data, ...data.variation } : data;
     const events = trace.events ?? [];
-    const outcome = events.find((event) => event.stage === 'outcome');
-    const owner = values.owner || outcome?.owner || '';
+    const owner = String(values.owner ?? '').trim();
     const causes = events.filter((event) => {
       const thresholdBreach = Number.isFinite(event.durationMs) && Number.isFinite(event.thresholdMs) && event.durationMs > event.thresholdMs;
       return event.status === 'stale' || event.status === 'timeout' || thresholdBreach;
@@ -890,8 +1052,9 @@ register('trace-lab', {
       return `${event.stage}:${status}@${event.timestamp}${details}`;
     });
     const eventReport = events.map((event) => `${event.stage}@${event.timestamp}:${event.status}${event.branch ? ` ${event.branch}` : ''}`).join(', ');
+    if (!owner) issues.push('alert owner missing');
     const unsafe = (values.sensitiveLogs ?? []).length > 0 || !values.includeMetadata || !owner;
-    return result(`Trace ${trace.traceId} at ${trace.decisionTime}. Events: ${eventReport}. Causes: ${causes.join(', ') || 'none found'}. Safe metadata: ${values.includeMetadata ? 'included' : 'missing'}. Sensitive logs: ${(values.sensitiveLogs ?? []).join(', ') || 'none'}. Owner: ${owner || 'unassigned'}.`, unsafe || causes.length > 0);
+    return result(`Trace ${trace.traceId} at ${trace.decisionTime}. Events: ${eventReport}. Causes: ${causes.join(', ') || 'none found'}. Safe metadata: ${values.includeMetadata ? 'included' : 'missing'}. Sensitive logs: ${(values.sensitiveLogs ?? []).join(', ') || 'none'}. Owner: ${owner || 'unassigned'}.${issues.length > 0 ? ` Issues: ${issues.join('; ')}.` : ''}`, unsafe || causes.length > 0 || issues.length > 0);
   },
 });
 
@@ -1019,18 +1182,29 @@ function evaluateSensitivityKey(key, data, baseline) {
 function economicContractReport(values, data, baseline, baselineRecord, primaryRecord) {
   const issues = [];
   const reports = [];
-  const baselineEconomics = baselineRecord.economics ?? calculateUnitEconomics(baseline);
+  let baselineEconomics = baselineRecord.economics;
+  if (!baselineEconomics) {
+    try {
+      baselineEconomics = calculateUnitEconomics(baseline);
+    } catch {
+      baselineEconomics = null;
+    }
+  }
   if (data.trace) {
     const trace = data.trace;
     if (trace.attemptCount !== baseline.attempts) issues.push(`trace attemptCount mismatch: trace ${trace.attemptCount}, baseline ${baseline.attempts}`);
-    const expectedOutcomes = {
-      verifiedSuccesses: baselineEconomics.verifiedSuccesses,
-      harmfulCases: baselineEconomics.harmfulCases,
-      unresolvedCases: baselineEconomics.unresolvedCases,
-      unclassifiedCases: baselineEconomics.unclassifiedCases,
-    };
-    for (const [key, value] of Object.entries(expectedOutcomes)) {
-      if (trace.outcomes?.[key] !== value) issues.push(`trace outcome ${key} mismatch: trace ${trace.outcomes?.[key]}, calculated ${value}`);
+    if (!baselineEconomics) {
+      issues.push('trace outcome contract cannot be evaluated: baseline economics invalid');
+    } else {
+      const expectedOutcomes = {
+        verifiedSuccesses: baselineEconomics.verifiedSuccesses,
+        harmfulCases: baselineEconomics.harmfulCases,
+        unresolvedCases: baselineEconomics.unresolvedCases,
+        unclassifiedCases: baselineEconomics.unclassifiedCases,
+      };
+      for (const [key, value] of Object.entries(expectedOutcomes)) {
+        if (trace.outcomes?.[key] !== value) issues.push(`trace outcome ${key} mismatch: trace ${trace.outcomes?.[key]}, calculated ${value}`);
+      }
     }
     const expectedLinks = { model: 'modelCost', review: 'reviewCost', rework: 'reworkCost', oversight: 'oversightCost', tools: 'toolCost', failure: 'failureCost' };
     for (const [label, field] of Object.entries(expectedLinks)) {
@@ -1050,27 +1224,31 @@ function economicContractReport(values, data, baseline, baselineRecord, primaryR
     }
     const economics = primaryRecord.economics ?? baselineEconomics;
     const inputs = primaryRecord.inputs ?? baseline;
-    const available = {
-      team,
-      attempts: economics.attempts,
-      verifiedSuccesses: economics.verifiedSuccesses,
-      totalCost: economics.totalCost,
-      costPerVerifiedSuccess: economics.costPerVerifiedSuccess,
-      reviewCost: inputs.reviewCost,
-      reworkCost: inputs.reworkCost,
-      toolCost: economics.toolCost,
-      failureCost: economics.failureCost,
-      qualityGuardrail: guardrails,
-    };
-    for (const field of data.showback.requiredFields ?? []) {
-      const value = available[field];
-      if (!hasOwn(available, field)) issues.push(`showback required field ${field} has no evaluator`);
-      else if (value === undefined || value === null || value === '' || (Array.isArray(value) && value.length === 0)) issues.push(`showback ${field} missing`);
+    if (!economics) {
+      issues.push('showback contract cannot be evaluated: baseline economics invalid');
+    } else {
+      const available = {
+        team,
+        attempts: economics.attempts,
+        verifiedSuccesses: economics.verifiedSuccesses,
+        totalCost: economics.totalCost,
+        costPerVerifiedSuccess: economics.costPerVerifiedSuccess,
+        reviewCost: inputs.reviewCost,
+        reworkCost: inputs.reworkCost,
+        toolCost: economics.toolCost,
+        failureCost: economics.failureCost,
+        qualityGuardrail: guardrails,
+      };
+      for (const field of data.showback.requiredFields ?? []) {
+        const value = available[field];
+        if (!hasOwn(available, field)) issues.push(`showback required field ${field} has no evaluator`);
+        else if (value === undefined || value === null || value === '' || (Array.isArray(value) && value.length === 0)) issues.push(`showback ${field} missing`);
+      }
+      for (const field of ['allocationRule', 'chargebackRule']) {
+        if (!String(data.showback[field] ?? '').trim()) issues.push(`showback ${field} missing`);
+      }
+      reports.push(`Showback team=${team || 'missing'}; attempts=${economics.attempts}; verifiedSuccesses=${economics.verifiedSuccesses}; totalCost=${economics.totalCost}; costPerVerifiedSuccess=${preciseEconomic(economics.costPerVerifiedSuccess)}; reviewCost=${inputs.reviewCost}; reworkCost=${inputs.reworkCost}; toolCost=${economics.toolCost}; failureCost=${economics.failureCost}; qualityGuardrail=${guardrails.join(', ') || 'missing'}. Allocation: ${data.showback.allocationRule ?? 'missing'} Chargeback: ${data.showback.chargebackRule ?? 'missing'}`);
     }
-    for (const field of ['allocationRule', 'chargebackRule']) {
-      if (!String(data.showback[field] ?? '').trim()) issues.push(`showback ${field} missing`);
-    }
-    reports.push(`Showback team=${team || 'missing'}; attempts=${economics.attempts}; verifiedSuccesses=${economics.verifiedSuccesses}; totalCost=${economics.totalCost}; costPerVerifiedSuccess=${preciseEconomic(economics.costPerVerifiedSuccess)}; reviewCost=${inputs.reviewCost}; reworkCost=${inputs.reworkCost}; toolCost=${economics.toolCost}; failureCost=${economics.failureCost}; qualityGuardrail=${guardrails.join(', ') || 'missing'}. Allocation: ${data.showback.allocationRule ?? 'missing'} Chargeback: ${data.showback.chargebackRule ?? 'missing'}`);
   }
   if (Array.isArray(data.investmentRoadmap)) {
     const coreIds = data.scenarios.map((scenario) => scenario.id);
@@ -1176,9 +1354,19 @@ register('governance-register', {
   evaluate: (values, data) => {
     const missing = data.artifacts.filter((artifact) => !(values.artifacts ?? []).includes(artifact.id)).map((artifact) => artifact.id);
     const controls = [];
-    if (!String(values.newVersion ?? '').trim()) controls.push('new version');
+    const expectedVersion = String(data.emergencyChange?.newVersion ?? '').trim();
+    const newVersion = String(values.newVersion ?? '').trim();
+    if (!newVersion) controls.push('new version');
+    else if (!expectedVersion) controls.push('new version target missing from lesson data');
+    else if (newVersion !== expectedVersion) controls.push(`new version must be ${expectedVersion}`);
     const auditEvidence = String(values.auditEvidence ?? '').trim();
-    const auditValid = Boolean(auditEvidence) && !/^(?:done|none|n\/a|tbd|unknown)$/i.test(auditEvidence) && /audit|log|record|trail/i.test(auditEvidence) && /approver|actor|timestamp|before|after|who|when|version/i.test(auditEvidence);
+    const auditValid = Boolean(auditEvidence)
+      && auditEvidence.length >= 30
+      && !/^(?:done|none|n\/a|tbd|unknown)$/i.test(auditEvidence)
+      && /\b(?:audit|log|record|trail|evidence)\b/i.test(auditEvidence)
+      && /\b(?:approver|actor|who|decisionId|decision)\b/i.test(auditEvidence)
+      && /\b(?:timestamp|observedAt|when|\d{4}-\d{2}-\d{2}|\d{2}:\d{2})\b/i.test(auditEvidence)
+      && /\b(?:before|after|version|artifactVersions|decisionId|traceId)\b/i.test(auditEvidence);
     const evaluators = {
       approval: { label: 'approval', present: values.approval === true },
       test: { label: 'test', present: values.tested === true || values.test === true },
@@ -1242,6 +1430,8 @@ register('premortem-register', {
         const value = display(row[column]).trim();
         if (present(row[column]) && /^(?:tbd|tbc|none|n\/a|unknown|done|monitor closely|when needed|as needed|things will probably be fine)$/i.test(value)) {
           rowIssues.push(`${column} is a placeholder, not an observable artifact`);
+        } else if (present(row[column]) && !substantiveText(value, { minLength: 4, minWords: 1 })) {
+          rowIssues.push(`${column} is not a substantive entry`);
         }
       }
       if (present(row.owner) && /monitor closely|someone|anyone|unassigned/i.test(display(row.owner))) rowIssues.push('owner is not a named accountable owner');
@@ -1261,16 +1451,22 @@ register('operating-model', {
   fields: (data) => [
     select('model', 'Operating model', data.models, 'federated'),
     group('rights', 'Incident decision rights', data.incident.requiredDecisionRights.map((right) => ({ value: right, label: right }))),
-    text('incidentOwner', 'Incident owner', 'Operations lead', true),
+    text('incidentOwner', 'Incident owner', '', true),
   ],
   evaluate: (values, data) => {
+    const issues = [];
     const missing = data.incident.requiredDecisionRights.filter((right) => !(values.rights ?? []).includes(right));
+    if (!data.models.includes(values.model)) issues.push(`unknown operating model ${values.model ?? ''}`.trim());
+    if (missing.length > 0) issues.push(`Missing rights: ${missing.join(', ')}`);
+    const incidentOwner = String(values.incidentOwner ?? '').trim();
+    if (!incidentOwner) issues.push('incident owner missing');
+    else if (!substantiveText(incidentOwner, { minLength: 3, minWords: 1 }) || /^(?:x+|y+|owner|someone|anyone|unassigned|tbd|none|n\/a|unknown)$/i.test(incidentOwner)) issues.push('incident owner must name an accountable owner');
     const tradeoffs = {
       central: 'Standardisation benefit; watch domain bottlenecks',
       federated: 'Domain authority benefit; maintain shared standards',
       embedded: 'Product proximity benefit; avoid duplicated capability',
     };
-    return result(`${values.model}: ${tradeoffs[values.model]}. Missing rights: ${missing.join(', ') || 'none'}. Incident owner: ${values.incidentOwner || 'unassigned'}.`, missing.length > 0 || !values.incidentOwner);
+    return result(`${values.model || 'missing'}: ${tradeoffs[values.model] ?? 'unknown model'}. Missing rights: ${missing.join(', ') || 'none'}. Incident owner: ${incidentOwner || 'unassigned'}.${issues.length > 0 ? ` Issues: ${issues.join('; ')}.` : ''}`, issues.length > 0);
   },
 });
 
@@ -1296,23 +1492,25 @@ register('roadmap-lab', {
     const unknownSignposts = signposts.filter((signpost) => !data.requiredSignposts.includes(signpost));
     if (unknownSignposts.length > 0) missing.push(`unknown signposts: ${unknownSignposts.join(', ')}`);
     if (!data.scenarios.includes(values.scenario)) missing.push('unknown scenario');
-    if (!values.evidence?.trim()) missing.push('evidence');
-    if (!values.decisionTrigger?.trim()) missing.push('explicit decision trigger');
+    if (!substantiveText(values.evidence, { minLength: 12, minWords: 2 })) missing.push('substantive evidence and counterevidence');
+    const trigger = String(values.decisionTrigger ?? '').trim();
+    if (!substantiveText(trigger, { minLength: 10, minWords: 2 })) missing.push('explicit decision trigger');
+    else if (!/\b(?:reassess|revisit|if|when|trigger|switch|stop|exit|pause|threshold|below|above|exceed|drop|rise|change|once)\b/i.test(trigger)) missing.push('explicit decision trigger with a decision condition');
     const complete = missing.length === 0;
-    return result(`Scenario: ${values.scenario}. Options: ${options.join(', ') || 'none'}. Signposts: ${signposts.join(', ') || 'none'}. Decision trigger: ${values.decisionTrigger || 'missing'}. Missing: ${missing.join(', ') || 'none'}. Roadmap status: ${complete ? 'complete/transfer-ready' : 'incomplete'}; roadmap remains conditional, not a dated promise. Wardley Map is optional.`, !complete);
+    return result(`Scenario: ${values.scenario}. Options: ${options.join(', ') || 'none'}. Signposts: ${signposts.join(', ') || 'none'}. Decision trigger: ${trigger || 'missing'}. Missing: ${missing.join(', ') || 'none'}. Roadmap status: ${complete ? 'complete/transfer-ready' : 'incomplete'}; roadmap remains conditional, not a dated promise. Wardley Map is optional.`, !complete);
   },
 });
 
 register('research-protocol', {
   fields: (data) => [
-    multiline('question', 'Bounded research question', data.protocol.question, true),
-    text('baselines', 'Baselines', data.protocol.baselines.join(', '), true),
-    text('holdout', 'Holdout', data.protocol.holdout, true),
-    text('metrics', 'Preregistered metrics', data.protocol.metrics.join(', '), true),
+    multiline('question', 'Bounded research question', '', true),
+    text('baselines', 'Baselines', '', true),
+    text('holdout', 'Holdout', '', true),
+    text('metrics', 'Preregistered metrics', '', true),
     group('slices', 'Risk slices', data.protocol.slices.map((slice) => ({ value: slice, label: slice }))),
-    multiline('limitations', 'Limitations', data.protocol.limitations.join('; '), true),
-    multiline('reversal', 'Reversal evidence', data.protocol.reversalEvidence, true),
-    group('reviewedStudies', 'Studies reviewed', data.studies.map((study) => ({ value: study.id, label: study.id, checked: true }))),
+    multiline('limitations', 'Limitations', '', true),
+    multiline('reversal', 'Reversal evidence', '', true),
+    group('reviewedStudies', 'Studies reviewed', data.studies.map((study) => ({ value: study.id, label: study.id }))),
     multiline('methodsCritique', 'Abstract and methods critique', '', false),
   ],
   evaluate: (values, data) => {
@@ -1365,8 +1563,8 @@ register('adaptation-loop', {
     group('approvals', 'Write approvals', data.approval.checks.map((approval) => ({ value: approval, label: approval }))),
     check('staticBaseline', 'Static baseline preserved', false),
     group('tests', 'Evaluation and recovery tests', data.tests.map((test) => ({ value: test, label: test }))),
-    multiline('stopping', 'Stopping criteria', data.stoppingCriteria.join('; '), true),
-    group('payloadsReviewed', 'Numeric payload outcomes reviewed', (data.payloads ?? []).map((payload) => ({ value: payload.id, label: payload.id, checked: true }))),
+    multiline('stopping', 'Stopping criteria', '', true),
+    group('payloadsReviewed', 'Numeric payload outcomes reviewed', (data.payloads ?? []).map((payload) => ({ value: payload.id, label: payload.id }))),
   ],
   evaluate: (values, data) => {
     const missing = data.approval.checks.filter((approval) => !(values.approvals ?? []).includes(approval));
@@ -1394,14 +1592,18 @@ register('adaptation-loop', {
 
 register('multimodal-timeline', {
   fields: (data) => [
-    select('scenario', 'Scenario', data.scenarios, data.scenarios[0]),
-    group('signals', 'Signals available', data.signals.map((signal) => ({ value: signal.id, label: `${signal.modality} · ${signal.identity}`, checked: true }))),
-    text('fallback', 'Fallback action', data.fallback, false),
+    select('scenario', 'Scenario', [{ value: '', label: 'Select a scenario' }, ...data.scenarios], ''),
+    group('signals', 'Signals available', data.signals.map((signal) => ({ value: signal.id, label: `${signal.modality} · ${signal.identity}` }))),
+    text('fallback', 'Fallback action', '', false),
   ],
   evaluate: (values, data) => {
     const available = new Set(values.signals ?? []);
     const signals = data.signals.filter((signal) => available.has(signal.id));
     const issues = [];
+    if (!data.scenarios.includes(values.scenario)) issues.push(`unknown or missing scenario ${values.scenario ?? ''}`.trim());
+    const unknownSignals = [...available].filter((id) => !data.signals.some((signal) => signal.id === id));
+    if (unknownSignals.length > 0) issues.push(`unknown signals: ${unknownSignals.join(', ')}`);
+    if (signals.length === 0) issues.push('no signals selected; select explicit signals to evaluate');
     const decisionMs = Date.parse(data.decisionTime);
     if (!Number.isFinite(decisionMs)) issues.push('invalid decision timestamp');
     const reports = signals.map((signal) => {
@@ -1421,6 +1623,7 @@ register('multimodal-timeline', {
     });
     if (values.scenario === 'delayed location' && !signals.some((signal) => signal.modality === 'location')) issues.push('missing location');
     if (values.scenario === 'missing image' && !signals.some((signal) => signal.modality === 'image')) issues.push('missing image');
+    if (values.scenario === 'consent withdrawn' && !signals.some((signal) => signal.consent === false)) issues.push('consent-withdrawn signal not selected');
     if (!values.fallback?.trim()) issues.push('fallback');
     return result(`Scenario: ${values.scenario}. Decision: ${data.decisionTime}. Signals:\n${reports.join('\n') || 'none'}\nIssues: ${issues.join(', ') || 'none'}. Fallback: ${values.fallback}`, issues.length > 0);
   },
@@ -1430,7 +1633,7 @@ register('portability-lab', {
   fields: (data) => [
     group('tests', 'Round-trip tests passed', data.roundTripTests.map((test) => ({ value: test, label: test }))),
     select('roleMapping', 'Role mapping', ['null', 'service-agent', 'admin'], 'null'),
-    check('enforcement', 'Receiving enforcement verified', data.receivingSystem.enforcementVerified),
+    check('enforcement', 'Receiving enforcement verified', false),
     text('effectiveDate', 'Imported effective date', '', false),
     text('sourceAuthority', 'Imported source authority', '', false),
     text('policyVersion', 'Imported policy versions', '', false),
@@ -1465,41 +1668,95 @@ register('proposal-defence', {
     group('revisions', 'Revisions completed', data.requiredRevisions.map((revision) => ({ value: revision, label: revision }))),
   ],
   evaluate: (values, data) => {
-    const missing = ['baseline', 'riskOwner', 'economicDenominator', 'reversal'].filter((field) => !values[field]?.trim());
-    const issues = [...missing];
+    const issues = [];
+    const baseline = String(values.baseline ?? '').trim();
+    const riskOwner = String(values.riskOwner ?? '').trim();
+    const reversal = String(values.reversal ?? '').trim();
     const denominator = String(values.economicDenominator ?? '').trim();
-    if (denominator && (!/verified[\s-]+(?:successful[\s-]+)?(?:outcome|success)/i.test(denominator) || !/review/i.test(denominator) || !/rework/i.test(denominator))) {
+    if (!substantiveText(baseline, { minLength: 8, minWords: 2 })) issues.push('baseline must describe a substantive comparison baseline');
+    if (!riskOwner) issues.push('riskOwner missing');
+    else if (!substantiveText(riskOwner, { minLength: 3, minWords: 1 }) || /^(?:x+|y+|owner|someone|anyone|unassigned|tbd|none|n\/a|unknown)$/i.test(riskOwner)) issues.push('riskOwner must name an accountable owner');
+    if (!substantiveText(reversal, { minLength: 10, minWords: 2 })) issues.push('reversal criterion must be substantive');
+    if (!denominator) issues.push('economic denominator missing');
+    else if (!/verified[\s-]+(?:successful[\s-]+)?(?:outcome|success)/i.test(denominator) || !/review/i.test(denominator) || !/rework/i.test(denominator)) {
       issues.push('economicDenominator must use cost per verified successful outcome including review and rework');
     }
+    const reviewIssues = [];
+    const review = data.economicReview;
+    if (!review) {
+      reviewIssues.push('economicReview missing from lesson data');
+    } else {
+      const inputs = review.inputs ?? {};
+      for (const category of review.requiredCostCategories ?? []) {
+        if (!hasOwn(inputs, category)) reviewIssues.push(`economicReview missing required cost category ${category}`);
+      }
+      if (review.requiredDenominator && !hasOwn(inputs, review.requiredDenominator)) reviewIssues.push(`economicReview missing denominator ${review.requiredDenominator}`);
+      if (!String(review.acceptanceRule ?? '').trim()) reviewIssues.push('economicReview acceptanceRule missing');
+      try {
+        const economics = calculateUnitEconomics(inputs);
+        if (!review.expected || Object.keys(review.expected).length === 0) reviewIssues.push('economicReview expected outcomes missing');
+        else reviewIssues.push(...expectedEconomicIssues('economicReview', economics, review.expected));
+      } catch (error) {
+        reviewIssues.push(`economicReview: ${error.message}`);
+      }
+    }
     const revisions = data.requiredRevisions.filter((revision) => !(values.revisions ?? []).includes(revision));
-    return result(`Panel challenges: ${data.panelChallenges.map((challenge) => challenge.id).join(', ')}. Economic denominator: ${denominator || 'missing'}. Missing fields: ${issues.join(', ') || 'none'}. Missing revisions: ${revisions.join(', ') || 'none'}.`, issues.length > 0 || revisions.length > 0);
+    return result(`Panel challenges: ${data.panelChallenges.map((challenge) => challenge.id).join(', ')}. Economic denominator: ${denominator || 'missing'}. Missing fields: ${issues.join(', ') || 'none'}. Missing revisions: ${revisions.join(', ') || 'none'}. Economic review issues: ${reviewIssues.join('; ') || 'none'}.`, issues.length > 0 || revisions.length > 0 || reviewIssues.length > 0);
   },
 });
 
 const CAPSTONE_CRITERIA = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6'];
+const CAPSTONE_ARTIFACTS = Array.from({ length: 12 }, (_, index) => `D${index + 1}`);
 register('capstone-dossier', {
   fields: (data) => [
     group('revisions', 'Required revisions completed', data.requiredRevisions.map((revision) => ({ value: revision, label: revision }))),
-    ...CAPSTONE_CRITERIA.map((id) => number(id, `${id} self-audit score (0–4)`, 3)),
+    ...CAPSTONE_CRITERIA.map((id) => number(id, `${id} self-audit score (0–4)`, null)),
+    ...CAPSTONE_ARTIFACTS.map((id) => multiline(`${id}Artifact`, `${id} dossier artifact or reference`, '', false)),
     check('critical', 'Critical safety/privacy issue present', false),
   ],
   evaluate: (values, data, api) => {
     const capstone = api?.course?.capstone ?? globalThis.CONTEXT_COURSE?.capstone;
     if (!capstone) return result('Capstone data unavailable.', true);
     const missing = data.requiredRevisions.filter((revision) => !(values.revisions ?? []).includes(revision));
-    const scores = Object.fromEntries(CAPSTONE_CRITERIA.map((id) => [id, values[id]]));
-    const evaluation = evaluateCapstone(capstone, scores, { criticalIssue: values.critical });
-    const ready = evaluation.passed && missing.length === 0;
+    const artifactValue = (id) => values[`${id}Artifact`] ?? values[`${id.toLowerCase()}Artifact`] ?? values.dossierArtifacts?.[id] ?? values.artifacts?.[id] ?? values[id];
+    const missingArtifacts = CAPSTONE_ARTIFACTS.filter((id) => !substantiveText(artifactValue(id), { minLength: 20, minWords: 3 }));
+    const scoreIssues = [];
+    const scores = {};
+    for (const id of CAPSTONE_CRITERIA) {
+      const score = values[id];
+      if (score === undefined || score === null || score === '') {
+        scoreIssues.push(`${id} explicit self-audit score missing`);
+      } else if (!Number.isInteger(score) || score < 0 || score > 4) {
+        scoreIssues.push(`${id} self-audit score must be an integer from 0 to 4`);
+      } else {
+        scores[id] = score;
+      }
+    }
+    let evaluation = null;
+    if (scoreIssues.length === 0) {
+      try {
+        evaluation = evaluateCapstone(capstone, scores, { criticalIssue: values.critical === true });
+      } catch (error) {
+        scoreIssues.push(error.message);
+      }
+    }
+    const ready = Boolean(evaluation?.passed) && missing.length === 0 && missingArtifacts.length === 0 && scoreIssues.length === 0;
     const readiness = ready
       ? 'Ready to request independent review; not a pass. This lab never auto-passes.'
-      : evaluation.passed
-        ? 'Not ready: complete required revisions before independent review. This lab never auto-passes.'
-        : 'Not ready: revision required before independent review. This lab never auto-passes.';
+      : evaluation && !evaluation.passed
+        ? 'Not ready: revision required before independent review. This lab never auto-passes.'
+        : evaluation?.passed && missing.length === 0 && missingArtifacts.length > 0
+          ? 'Not ready: D1–D12 dossier artifacts required before independent review. This lab never auto-passes.'
+          : evaluation?.passed && missing.length > 0 && missingArtifacts.length === 0
+            ? 'Not ready: complete required revisions before independent review. This lab never auto-passes.'
+            : 'Not ready: explicit scores, D1–D12 dossier artifacts, and required revisions must be complete before independent review. This lab never auto-passes.';
+    const scoreReport = evaluation ? `Self-audit ${evaluation.total}/${evaluation.maximumTotal}; risk ${evaluation.riskScore}/4.` : `Self-audit unavailable: ${scoreIssues.join('; ')}.`;
     return {
-      ...result(`Self-audit ${evaluation.total}/${evaluation.maximumTotal}; risk ${evaluation.riskScore}/4. Missing revisions: ${missing.join(', ') || 'none'}. ${readiness}`, !ready),
+      ...result(`${scoreReport} Missing revisions: ${missing.join(', ') || 'none'}. Missing dossier artifacts: ${missingArtifacts.join(', ') || 'none'}. ${readiness}`, !ready),
       ready,
-      evaluationPassed: evaluation.passed,
+      evaluationPassed: Boolean(evaluation?.passed),
       missingRevisions: missing,
+      missingArtifacts,
     };
   },
 });
@@ -1511,7 +1768,37 @@ export function evaluateLab(type, values, data, api) {
   return typeof evaluated === 'string' ? result(evaluated) : evaluated;
 }
 
+const GENERIC_PROTECTED_KEYS = new Set([
+  'humanReview', 'automaticJudge', 'reviewerRecords', 'adversarialResult', 'protocol', 'sampleDossier', 'economicReview',
+  'missingLink', 'absenceRule', 'accountableRole', 'stopRole', 'stoppingCriteria', 'fallback', 'responseOwner',
+  'requiredCandidate', 'selectionPriority', 'priorityRule', 'requiredScopes', 'requiredScope',
+]);
+
+function isProtectedAnswerKey(key) {
+  return /^(?:expected|answer|correct|authoritative|solution)/i.test(key) || GENERIC_PROTECTED_KEYS.has(key);
+}
+
+function cloneLabData(value) {
+  if (Array.isArray(value)) return value.map(cloneLabData);
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, cloneLabData(entry)]));
+  return value;
+}
+
+function sanitizeLearnerData(value) {
+  if (Array.isArray(value)) return value.map(sanitizeLearnerData);
+  if (value && typeof value === 'object') {
+    const output = {};
+    for (const [key, entry] of Object.entries(value)) {
+      if (isProtectedAnswerKey(key)) continue;
+      output[key] = sanitizeLearnerData(entry);
+    }
+    return output;
+  }
+  return value;
+}
+
 function learnerSafeAlternative(type, data) {
+  if (!type || !data || typeof data !== 'object') return data;
   if (type === 'evaluation-lab') {
     return {
       requiredSlices: data.requiredSlices ?? [],
@@ -1527,25 +1814,121 @@ function learnerSafeAlternative(type, data) {
       })),
     };
   }
-  if (type === 'tool-contract') {
-    const safe = { ...data };
-    delete safe.adversarialResult;
-    safe.resultVariants = (data.resultVariants ?? []).map((variant) => ({ id: variant.id, result: variant.result }));
-    return safe;
+  let safe;
+  switch (type) {
+    case 'tool-contract':
+      safe = cloneLabData(data);
+      delete safe.adversarialResult;
+      safe.resultVariants = (data.resultVariants ?? []).map((variant) => ({ id: variant.id, result: cloneLabData(variant.result) }));
+      break;
+    case 'memory-state':
+      safe = {
+        items: (data.items ?? []).map((item) => {
+          const copy = cloneLabData(item);
+          delete copy.allowedTransitions;
+          return copy;
+        }),
+        events: (data.events ?? []).map((event) => ({ id: event.id, type: event.type, target: event.target })),
+      };
+      break;
+    case 'premortem-register':
+      safe = {
+        scenarios: (data.scenarios ?? []).map((scenario) => ({ id: scenario.id, ...(scenario.prompt ? { prompt: scenario.prompt } : {}) })),
+        requiredColumns: premortemColumns(data),
+      };
+      break;
+    case 'context-map':
+      safe = cloneLabData(data);
+      for (const key of ['cards', 'items', 'stakeholders']) {
+        if (!Array.isArray(safe[key])) continue;
+        safe[key] = safe[key].map((entry) => {
+          const copy = { ...entry };
+          delete copy.kind;
+          delete copy.category;
+          delete copy.context;
+          return copy;
+        });
+      }
+      break;
+    case 'contract-builder':
+      safe = cloneLabData(data);
+      if (safe.task) {
+        delete safe.task.permittedAction;
+        delete safe.task.approver;
+      }
+      delete safe.stressScenario;
+      break;
+    case 'quality-register':
+      safe = cloneLabData(data);
+      delete safe.rule;
+      break;
+    case 'failure-chain':
+      safe = cloneLabData(data);
+      delete safe.owner;
+      break;
+    case 'retrieval-lab':
+      safe = cloneLabData(data);
+      safe.queries = (data.queries ?? []).map((query) => ({ id: query.id, text: query.text }));
+      break;
+    case 'assembly-stepper':
+      safe = cloneLabData(data);
+      if (safe.failure) {
+        delete safe.failure.stage;
+        delete safe.failure.fallback;
+      }
+      break;
+    case 'grounding-lab':
+      safe = cloneLabData(data);
+      safe.claims = (data.claims ?? []).map((claim) => ({ id: claim.id, text: claim.text }));
+      break;
+    case 'tokenomics-calculator':
+      safe = cloneLabData(data);
+      delete safe.budgetRecommendation;
+      if (safe.relevantContextMeasure) {
+        delete safe.relevantContextMeasure.totalRelevantTokens;
+        delete safe.relevantContextMeasure.totalInputTokens;
+        delete safe.relevantContextMeasure.additionalRetrievalRelevantTokens;
+        delete safe.relevantContextMeasure.formula;
+      }
+      if (safe.latencySemantics) delete safe.latencySemantics.componentSumMs;
+      break;
+    case 'trace-lab':
+      safe = cloneLabData(data);
+      for (const event of safe.events ?? []) delete event.owner;
+      for (const event of safe.variation?.events ?? []) delete event.owner;
+      break;
+    case 'unit-economics':
+      safe = cloneLabData(data);
+      if (safe.sensitivity) {
+        delete safe.sensitivity.retrievalSize?.formula;
+        delete safe.sensitivity.retries?.formula;
+        for (const extension of safe.sensitivity.extensions ?? []) delete extension.formula;
+      }
+      break;
+    case 'governance-register':
+      safe = cloneLabData(data);
+      if (safe.emergencyChange) delete safe.emergencyChange.newVersion;
+      if (safe.auditEvidence) {
+        safe.auditEvidence = {
+          ...(safe.auditEvidence.requiredFields ? { requiredFields: safe.auditEvidence.requiredFields } : {}),
+          ...(safe.auditEvidence.acceptanceRule ? { acceptanceRule: safe.auditEvidence.acceptanceRule } : {}),
+        };
+      }
+      break;
+    case 'portability-lab':
+      safe = cloneLabData(data);
+      if (safe.package) {
+        delete safe.package.effectiveDate;
+        delete safe.package.sourceAuthority;
+        delete safe.package.policyVersions;
+        if (safe.package.permissions) delete safe.package.permissions.role;
+      }
+      if (safe.receivingSystem) delete safe.receivingSystem.enforcementVerified;
+      break;
+    default:
+      safe = cloneLabData(data);
   }
-  if (type === 'memory-state') {
-    return {
-      items: (data.items ?? []).map((item) => ({ ...item })),
-      events: (data.events ?? []).map((event) => ({ id: event.id, type: event.type, target: event.target })),
-    };
-  }
-  if (type === 'premortem-register') {
-    return {
-      scenarios: (data.scenarios ?? []).map((scenario) => ({ id: scenario.id, ...(scenario.prompt ? { prompt: scenario.prompt } : {}) })),
-      requiredColumns: premortemColumns(data),
-    };
-  }
-  return data;
+  return sanitizeLearnerData(safe);
 }
 
 export function labTextAlternative(data, type = null) {

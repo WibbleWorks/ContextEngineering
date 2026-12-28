@@ -27,7 +27,7 @@ try {
     const lesson = api.lessons.find((item) => item.id === 'CE-101-02');
     renderQuiz(document.querySelector('#quiz-root'), lesson, api, { questionIds: ['CE-101-02-Q5'] });
   });
-  await page.getByRole('button', { name: 'Start knowledge check' }).click();
+  await page.getByRole('button', { name: 'Start targeted formative check' }).click();
   await page.waitForSelector('#quiz-root fieldset.quiz-question');
   assert.equal(await page.locator('#quiz-root fieldset.quiz-question').count(), 1, 'Targeted ordering question must be deterministic');
   const questionId = 'CE-101-02-Q5';

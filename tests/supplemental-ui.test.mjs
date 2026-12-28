@@ -66,7 +66,7 @@ test('skip link ignores non-lesson fragments and preserves unsaved lab, quiz, an
       const api = window.ContextCourse;
       renderQuiz(document.querySelector('#quiz-root'), api.lessons[0], api, { questionIds: ['CE-101-01-Q1'] });
     });
-    await page.getByRole('button', { name: 'Start knowledge check' }).click();
+    await page.getByRole('button', { name: 'Start targeted formative check' }).click();
     await page.locator('#quiz-root input[type="radio"]').first().check();
     await page.evaluate(() => {
       window.__skipLab = document.querySelector('#lab-root input[type="text"]');

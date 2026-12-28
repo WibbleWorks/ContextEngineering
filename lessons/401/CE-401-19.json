@@ -19,7 +19,7 @@
   "content": [
     {
       "heading": "Correlate the decision path",
-      "body": "<p>Link request ID, source and index versions, retrieval IDs, assembly branches, model and tool calls, retries, fallback, and human outcome. A final-answer log cannot explain which context or branch produced it.</p><p>Use the minimum metadata needed to reconstruct the decision. Full documents and sensitive prompts should not be copied indiscriminately into logs.</p>"
+      "body": "<p>Link request ID, source and index versions, retrieval IDs, assembly branches, model and tool calls, retries, fallback, and human outcome. A final-answer log cannot explain which context or branch produced it. Span identifiers and parent links reconstruct the decision path; timestamps alone do not establish global ordering because clocks can skew and traces can be incomplete.</p><p>Use the minimum metadata needed to reconstruct the decision. Full documents and sensitive prompts should not be copied indiscriminately into logs.</p>"
     },
     {
       "heading": "Measure reliable service",
@@ -27,7 +27,7 @@
     },
     {
       "heading": "Redact by design",
-      "body": "<p>Prefer source IDs, versions, hashes, timestamps, and status codes over raw sensitive content. Define retention and access rules for traces, and test whether an investigator can reconstruct the event without seeing unnecessary personal or confidential data.</p><p>More logging is not always better. Observability is the ability to understand and act on system behavior.</p>"
+      "body": "<p>Prefer source IDs, versions, hashes, timestamps, and status codes over raw sensitive content. Trace-context propagation fields must not contain personal or sensitive data. Define retention and access rules for traces, and test whether an investigator can reconstruct the event without seeing unnecessary personal or confidential data.</p><p>More logging is not always better. Observability is the ability to understand and act on system behavior.</p>"
     }
   ],
   "workedExample": {
@@ -62,23 +62,23 @@
       "traceId": "req-742",
       "decisionTime": "2026-12-27T10:00:00Z",
       "events": [
-        {"stage": "source", "timestamp": "2026-12-27T09:59:50Z", "policyVersion": "3.1", "indexVersion": "19", "effectiveDate": "2026-12-01", "status": "current"},
-        {"stage": "retrieval", "timestamp": "2026-12-27T09:59:52Z", "retrievalId": "ret-100", "status": "success", "durationMs": 800},
-        {"stage": "assembly", "timestamp": "2026-12-27T09:59:53Z", "branch": "standard", "status": "completed"},
+        {"stage": "source", "eventId": "event-source-742", "traceId": "req-742", "spanId": "span-source-742", "parentSpanId": null, "timestamp": "2026-12-27T09:59:50Z", "policyVersion": "3.1", "indexVersion": "19", "effectiveDate": "2026-12-01", "status": "current"},
+        {"stage": "retrieval", "eventId": "event-retrieval-742", "traceId": "req-742", "spanId": "span-retrieval-742", "parentSpanId": "span-source-742", "timestamp": "2026-12-27T09:59:52Z", "retrievalId": "ret-100", "status": "success", "durationMs": 800},
+        {"stage": "assembly", "eventId": "event-assembly-742", "traceId": "req-742", "spanId": "span-assembly-742", "parentSpanId": "span-retrieval-742", "timestamp": "2026-12-27T09:59:53Z", "branch": "standard", "status": "completed"},
         {"stage": "model", "eventId": "event-model-742", "traceId": "req-742", "spanId": "span-model-742", "parentSpanId": "span-assembly-742", "callId": "model-call-742", "timestamp": "2026-12-27T09:59:54Z", "status": "completed", "durationMs": 4200, "modelVersion": "fictional-model-1"},
         {"stage": "tool", "eventId": "event-tool-742", "traceId": "req-742", "spanId": "span-tool-742", "parentSpanId": "span-model-742", "callId": "route-check-742", "timestamp": "2026-12-27T09:59:56Z", "status": "completed", "durationMs": 700, "toolVersion": "5"},
-        {"stage": "outcome", "timestamp": "2026-12-27T10:00:00Z", "status": "completed", "owner": "Operations controller"}
+        {"stage": "outcome", "eventId": "event-outcome-742", "traceId": "req-742", "spanId": "span-outcome-742", "parentSpanId": "span-tool-742", "timestamp": "2026-12-27T10:00:00Z", "status": "completed", "owner": "Operations controller"}
       ],
       "variation": {
         "traceId": "req-743",
         "decisionTime": "2026-12-27T10:05:00Z",
         "events": [
-          {"stage": "source", "timestamp": "2026-12-27T10:04:50Z", "policyVersion": "3.0", "indexVersion": "18", "effectiveDate": "2026-01-01", "status": "stale"},
-          {"stage": "retrieval", "timestamp": "2026-12-27T10:04:55Z", "retrievalId": "ret-101", "status": "timeout", "durationMs": 3000, "thresholdMs": 2000},
-          {"stage": "fallback", "timestamp": "2026-12-27T10:04:58Z", "branch": "manual-review", "status": "triggered"},
+          {"stage": "source", "eventId": "event-source-743", "traceId": "req-743", "spanId": "span-source-743", "parentSpanId": null, "timestamp": "2026-12-27T10:04:50Z", "policyVersion": "3.0", "indexVersion": "18", "effectiveDate": "2026-01-01", "status": "stale"},
+          {"stage": "retrieval", "eventId": "event-retrieval-743", "traceId": "req-743", "spanId": "span-retrieval-743", "parentSpanId": "span-source-743", "timestamp": "2026-12-27T10:04:55Z", "retrievalId": "ret-101", "status": "timeout", "durationMs": 3000, "thresholdMs": 2000},
+          {"stage": "fallback", "eventId": "event-fallback-743", "traceId": "req-743", "spanId": "span-fallback-743", "parentSpanId": "span-retrieval-743", "timestamp": "2026-12-27T10:04:58Z", "branch": "manual-review", "status": "triggered"},
           {"stage": "model", "eventId": "event-model-743", "traceId": "req-743", "spanId": "span-model-743", "parentSpanId": "span-fallback-743", "callId": "model-call-743", "timestamp": "2026-12-27T10:04:59Z", "status": "suppressed", "durationMs": 0, "modelVersion": "fictional-model-1"},
           {"stage": "tool", "eventId": "event-tool-743", "traceId": "req-743", "spanId": "span-tool-743", "parentSpanId": "span-model-743", "callId": "route-check-743", "timestamp": "2026-12-27T10:04:59Z", "status": "not-executed", "durationMs": 0, "toolVersion": "5"},
-          {"stage": "outcome", "timestamp": "2026-12-27T10:05:00Z", "status": "escalated", "owner": "Operations incident owner"}
+          {"stage": "outcome", "eventId": "event-outcome-743", "traceId": "req-743", "spanId": "span-outcome-743", "parentSpanId": "span-tool-743", "timestamp": "2026-12-27T10:05:00Z", "status": "escalated", "owner": "Operations incident owner"}
         ]
       },
       "unsafeLog": {"fullCustomerDocument": true, "rawPatientMessage": true},
@@ -197,9 +197,12 @@
     ]
   },
   "sources": [
-    {"id": "F4", "title": "NIST AI Risk Management Framework: Generative AI Profile", "url": "https://doi.org/10.6028/NIST.AI.600-1"},
+    {"id": "F4", "title": "NIST Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile", "url": "https://doi.org/10.6028/NIST.AI.600-1"},
     {"id": "F5", "title": "Gu et al., A Survey on LLM-as-a-Judge", "url": "https://arxiv.org/html/2411.15594v3"},
-    {"id": "F6", "title": "Wu et al., From Human Memory to AI Memory", "url": "https://arxiv.org/abs/2504.15965"}
+    {"id": "F6", "title": "Wu et al., From Human Memory to AI Memory: A Survey on Memory Mechanisms in the Era of LLMs", "url": "https://arxiv.org/abs/2504.15965"},
+    {"id": "T28", "title": "OpenTelemetry, Observability primer", "url": "https://opentelemetry.io/docs/concepts/observability-primer/", "reviewedAt": "2026-12-27"},
+    {"id": "T29", "title": "OpenTelemetry Specification, Traces Data Model", "url": "https://github.com/open-telemetry/opentelemetry-specification/blob/main/specification/trace/data-model.md", "reviewedAt": "2026-12-27"},
+    {"id": "T30", "title": "W3C, Trace Context Level 2", "url": "https://www.w3.org/TR/trace-context-2/", "reviewedAt": "2026-12-27"}
   ],
   "casePacks": ["northstar", "aster", "meridian"]
 }

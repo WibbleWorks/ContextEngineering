@@ -135,10 +135,10 @@
         "id": "CE-401-20-Q1", "type": "multiple-choice", "cognitiveLevel": "recall",
         "question": "How does cost per attempt differ from cost per verified successful outcome?",
         "options": [
+          {"id": "b", "text": "They always use the same denominator, but outcome cost reports fewer categories because review and rework are excluded whenever attempts succeed"},
+          {"id": "c", "text": "Outcome cost excludes review and rework by definition, while attempt cost always includes every hidden service cost"},
           {"id": "a", "text": "The first divides cost by attempts; the second divides relevant service cost by verified successes"},
-          {"id": "b", "text": "They always use the same denominator"},
-          {"id": "c", "text": "Outcome cost excludes review and rework by definition"},
-          {"id": "d", "text": "Attempt cost always includes every hidden cost"}
+          {"id": "d", "text": "Both divide total cost by attempts, with outcome cost adding a fixed review multiplier"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "The denominators answer different questions. Naming the cost categories and success definition is essential.",
@@ -181,8 +181,8 @@
         "options": [
           {"id": "a", "text": "Rewarding teams for minimising tokens even when required context and quality decline"},
           {"id": "b", "text": "Make whole-service costs visible with verified-outcome and quality guardrails so teams cannot hide review or rework"},
-          {"id": "c", "text": "Include review, rework, oversight, tool, and failure costs in every team allocation and outcome report"},
-          {"id": "d", "text": "Test unsafe under-contextualisation before allowing any allocation rule to affect investment decisions"}
+          {"id": "c", "text": "Allocate review and rework costs to the accountable team with quality guardrails"},
+          {"id": "d", "text": "Report verified successes, harmful cases, and unresolved cases separately"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Allocation rules must not reward unsafe under-contextualisation. Cost visibility needs quality and risk countermetrics.",
@@ -192,10 +192,10 @@
         "id": "CE-401-20-Q6", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "Which caching optimisation is appropriately guarded?",
         "options": [
-          {"id": "a", "text": "Cache an authorised unchanged source with tenant-scoped keys, freshness checks, and outcome evaluation"},
-          {"id": "b", "text": "Share one cache across all tenants"},
-          {"id": "c", "text": "Cache stale policy forever"},
-          {"id": "d", "text": "Skip quality evaluation to save money"}
+          {"id": "b", "text": "Share one cache across all tenants and skip freshness checks because cached policy text is always authorised and current"},
+          {"id": "c", "text": "Cache stale policy permanently and remove tenant scope so repeated requests are cheaper"},
+          {"id": "d", "text": "Skip quality evaluation to save money"},
+          {"id": "a", "text": "Cache an authorised unchanged source with tenant-scoped keys, freshness checks, and outcome evaluation"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Caching can reduce repeated work only when authority, tenant scope, freshness, and outcomes remain valid.",
@@ -205,9 +205,9 @@
         "id": "CE-401-20-Q7", "type": "multiple-choice", "cognitiveLevel": "analysis",
         "question": "How should falling inference prices affect strategy?",
         "options": [
+          {"id": "b", "text": "Assume inference prices will keep falling forever and that review, rework, and failure costs will disappear as model bills shrink"},
           {"id": "a", "text": "Model them as a sensitivity scenario while testing acceptance, rework, and where differentiation may move"},
-          {"id": "b", "text": "Assume prices fall forever and all other costs disappear"},
-          {"id": "c", "text": "Ignore review and failure costs"},
+          {"id": "c", "text": "Treat one price forecast as permanent evidence and remove decision triggers and guardrails"},
           {"id": "d", "text": "Assume commoditisation is inevitable"}
         ],
         "correctOptionIds": ["a"],
@@ -218,9 +218,9 @@
         "id": "CE-401-20-Q8", "type": "multiple-choice", "cognitiveLevel": "artifact",
         "question": "X2 roadmap critique: a showback report rewards the lowest model cost per attempt, omits review and rework, treats 60 verified successes as 100 attempts, and recommends permanent partner investment after one price drop. What is the best revision?",
         "options": [
-          {"id": "a", "text": "Use cost per verified successful outcome, include review, rework, oversight, tool, and failure costs, reconcile 60+2+18+20=100 outcomes, and require quality guardrails plus a reversal trigger before investment"},
           {"id": "b", "text": "Keep model cost per attempt as the only denominator and make the partner commitment permanent, because visible token savings prove that review, rework, harmful cases, and unresolved cases no longer affect the investment decision"},
           {"id": "c", "text": "Report only the price-drop scenario and remove the acceptance-drop scenario so the roadmap can preserve its original investment trigger without new outcome evidence"},
+          {"id": "a", "text": "Use cost per verified successful outcome, include review, rework, oversight, tool, and failure costs, reconcile 60+2+18+20=100 outcomes, and require quality guardrails plus a reversal trigger before investment"},
           {"id": "d", "text": "Allocate the entire service cost to the review team and reward lower token counts even when required context, verified outcomes, or safety controls decline"}
         ],
         "correctOptionIds": ["a"],
@@ -228,22 +228,18 @@
         "difficulty": "expert", "concept": "X2 showback/investment roadmap critique"
       },
       {
-        "id": "CE-401-20-Q9", "type": "multiple-choice", "cognitiveLevel": "numeric",
-        "question": "Which artifact check best validates a unit-economics model?",
-        "options": [
-          {"id": "a", "text": "Verify 1.0 model-bill, 1.6 fully loaded attempt, and 2.0 verified-success costs plus every cost category, denominator, outcome population, sensitivity, and risk guardrail against the trace"},
-          {"id": "b", "text": "Divide model cost by attempts and ignore review, rework, oversight, tool, and failure costs so the model appears cheaper than the actual service"},
-          {"id": "c", "text": "Count failed, harmful, and unresolved attempts as verified successes so the denominator increases and cost per successful outcome appears lower"},
-          {"id": "d", "text": "Assume current vendor rates never change and omit sensitivity analysis, reversal triggers, and quality guardrails from the investment roadmap"}
-        ],
-        "correctOptionIds": ["a"],
-        "explanation": "A valid model makes its denominators, inclusions, exclusions, scenarios, and safeguards explicit and reproducible: 100 / 100 = 1.0, 160 / 100 = 1.6, and 160 / 80 = 2.0 in illustrative units.",
+        "id": "CE-401-20-Q9", "type": "numeric", "cognitiveLevel": "numeric",
+        "question": "A service records 100 attempts, model cost 100, review 30, rework 20, and oversight 10 units, with no tool or failure cost. Enter the fully loaded cost per attempt in cost units.",
+        "answer": 1.6,
+        "tolerance": 0,
+        "unit": "cost units per attempt",
+        "explanation": "Total service cost = 100 + 30 + 20 + 10 + 0 + 0 = 160; 160 / 100 = 1.6 fully loaded cost units per attempt. The model-bill cost per attempt is 1.0 and the cost per verified success (160 / 80) is 2.0.",
         "difficulty": "expert", "concept": "X1 independent numeric unit-economics model validation"
       }
     ]
   },
   "sources": [
-    {"id": "F4", "title": "NIST AI Risk Management Framework: Generative AI Profile", "url": "https://doi.org/10.6028/NIST.AI.600-1"},
+    {"id": "F4", "title": "NIST Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile", "url": "https://doi.org/10.6028/NIST.AI.600-1"},
     {"id": "F5", "title": "Gu et al., A Survey on LLM-as-a-Judge", "url": "https://arxiv.org/html/2411.15594v3"}
   ],
   "casePacks": ["northstar", "aster", "meridian"]

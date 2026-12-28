@@ -59,9 +59,15 @@ test('Lesson 16 has nine stable IDs and distinct blueprint X1/X2 items with requ
   assert.match(`${x2.question} ${correctText(x2)}`, /cost/i);
   assert.match(`${x2.question} ${correctText(x2)}`, /trace/i);
   const x1 = getQuestion('CE-301-16-Q9');
+  assert.equal(x1.type, 'numeric');
   assert.equal(x1.cognitiveLevel, 'numeric');
   assert.match(x1.concept, /X1|numeric calculator/i);
-  assert.match(correctText(x1), /3,000 output/);
+  assert.equal(x1.answer, 3000);
+  assert.equal(x1.tolerance, 0);
+  assert.match(x1.unit, /tokens/i);
+  assert.equal('options' in x1, false, 'X1 check must require numeric reconciliation rather than option recognition');
+  assert.match(x1.explanation, /3 × 1,000.*3,000 output/i);
+  assert.ok(x1.explanation.includes('44,000'));
   assert.equal(getQuestion('CE-301-16-Q8').cognitiveLevel, 'failure');
 });
 
@@ -132,9 +138,15 @@ test('Lesson 20 has nine stable IDs and distinct blueprint X1/X2 items with requ
   assert.match(correctText(x2), /rework/i);
   assert.match(correctText(x2), /trigger|guardrail/i);
   const x1 = getQuestion('CE-401-20-Q9');
+  assert.equal(x1.type, 'numeric');
   assert.equal(x1.cognitiveLevel, 'numeric');
   assert.match(x1.concept, /X1|numeric model/i);
-  for (const value of ['1.0', '1.6', '2.0']) assert.match(correctText(x1), new RegExp(value.replace('.', '\\.')));
+  assert.equal(x1.answer, 1.6);
+  assert.equal(x1.tolerance, 0);
+  assert.match(x1.unit, /cost units per attempt/i);
+  assert.equal('options' in x1, false, 'X1 check must require numeric reconciliation rather than option recognition');
+  assert.match(x1.explanation, /100 \+ 30 \+ 20 \+ 10.*160/);
+  for (const value of ['1.0', '1.6', '2.0']) assert.match(x1.explanation, new RegExp(value.replace('.', '\\.')));
   assert.equal(getQuestion('CE-401-20-Q6').cognitiveLevel, 'application');
 });
 
@@ -278,6 +290,18 @@ test('CE-301-14 assesses all four retrieval modes against a simple baseline', ()
   assert.match(text, /baseline/);
 });
 
+test('CE-401-19 trace claims cite verified observability records and stay within their limits', () => {
+  const lesson = readLesson('CE-401-19');
+  const topicIds = lesson.sources.filter((source) => /^T\d+$/.test(source.id)).map((source) => source.id).sort();
+  assert.deepEqual(topicIds, ['T28', 'T29', 'T30']);
+  const content = lesson.content.map((section) => section.body).join(' ');
+  assert.match(content, /span identifiers and parent links/i);
+  assert.match(content, /timestamps alone do not establish global ordering/i);
+  assert.match(content, /incomplete/i);
+  assert.match(content, /trace-context propagation fields must not contain personal or sensitive data/i);
+  assert.doesNotMatch(content, /current vendor stack|guaranteed logging|universal logging standard/i);
+});
+
 test('CE-401-19 baseline and variation contain correlated model and tool-call events', () => {
   const data = readLesson('CE-401-19').lab.data;
   for (const trace of [data, data.variation]) {
@@ -290,6 +314,44 @@ test('CE-401-19 baseline and variation contain correlated model and tool-call ev
       assert.ok(event.status);
     }
   }
+});
+
+test('CE-401-19 correlates every source, retrieval, assembly, fallback, model, tool, and outcome event with valid parent spans', () => {
+  const data = readLesson('CE-401-19').lab.data;
+  const expectedStages = {
+    baseline: ['source', 'retrieval', 'assembly', 'model', 'tool', 'outcome'],
+    variation: ['source', 'retrieval', 'fallback', 'model', 'tool', 'outcome'],
+  };
+  for (const [label, trace] of [['baseline', data], ['variation', data.variation]]) {
+    assert.deepEqual(trace.events.map((event) => event.stage), expectedStages[label], `${label} stages`);
+    const eventIds = new Set();
+    const spanIds = new Set();
+    for (const event of trace.events) {
+      assert.ok(event.eventId, `${label}/${event.stage} eventId`);
+      assert.equal(event.traceId, trace.traceId, `${label}/${event.stage} traceId`);
+      assert.ok(event.spanId, `${label}/${event.stage} spanId`);
+      assert.ok(Object.hasOwn(event, 'parentSpanId'), `${label}/${event.stage} parentSpanId`);
+      assert.ok(!eventIds.has(event.eventId), `${label} duplicate eventId ${event.eventId}`);
+      assert.ok(!spanIds.has(event.spanId), `${label} duplicate spanId ${event.spanId}`);
+      eventIds.add(event.eventId);
+      spanIds.add(event.spanId);
+    }
+    const roots = trace.events.filter((event) => event.parentSpanId === null);
+    assert.equal(roots.length, 1, `${label} needs one root span`);
+    for (const event of trace.events) {
+      if (event.parentSpanId !== null) {
+        assert.ok(spanIds.has(event.parentSpanId), `${label}/${event.stage} parent span ${event.parentSpanId} does not exist in trace`);
+        assert.notEqual(event.parentSpanId, event.spanId, `${label}/${event.stage} cannot parent itself`);
+      }
+    }
+    const byStage = Object.fromEntries(trace.events.map((event) => [event.stage, event]));
+    const modelParent = label === 'baseline' ? byStage.assembly.spanId : byStage.fallback.spanId;
+    assert.equal(byStage.model.parentSpanId, modelParent, `${label} model parent`);
+    assert.equal(byStage.tool.parentSpanId, byStage.model.spanId, `${label} tool parent`);
+    assert.ok(byStage.model.callId && byStage.tool.callId, `${label} model/tool call IDs retained`);
+  }
+  assert.equal(data.events.find((event) => event.stage === 'model').parentSpanId, 'span-assembly-742');
+  assert.equal(data.variation.events.find((event) => event.stage === 'model').parentSpanId, 'span-fallback-743');
 });
 
 test('CE-401-23 maps accountability across sourcing, assembly, evaluation, operation, and incidents', () => {
@@ -342,7 +404,8 @@ test('Lesson 16 opening uses the exact total-attempt wording and preserves three
   assert.deepEqual(lesson.lab.data.attemptSemantics, { totalAttempts: 3, initialAttempts: 1, retryAttempts: 2 });
   assert.equal(getQuestion('CE-301-16-Q4').answer, 44000);
   assert.match(lesson.workedExample.result, /3,000 output tokens/);
-  assert.match(correctText(getQuestion('CE-301-16-Q9')), /3,000 output/);
+  assert.equal(getQuestion('CE-301-16-Q9').answer, 3000);
+  assert.match(getQuestion('CE-301-16-Q9').explanation, /3,000 output/);
 });
 
 test('Lesson 12 uses the blueprint missing-observation-time contract and retains all warning variants', () => {
@@ -418,6 +481,23 @@ test('Lesson 17 supplies complete authoritative outcomes and independent reviewe
   assert.ok(ids.some((id) => labels.some((label) => automatic.judgments[id][label] !== human.judgments[id][label])), 'a genuine review disagreement is required');
   assert.match(data.reviewProcedure, /authoritative|answer key/i);
   assert.match(data.reviewProcedure, /not .*calibration|not learner calibration/i);
+});
+
+test('CE-301-17 empty retrieval does not prove nonexistence and support labels stay consistent', () => {
+  const data = readLesson('CE-301-17').lab.data;
+  const example = data.examples.find((item) => item.id === 'no-answer-1');
+  assert.ok(example);
+  assert.deepEqual(example.retrievedEvidence, []);
+  assert.match(example.response, /No authorised record was retrieved/i);
+  assert.match(example.response, /escalat/i);
+  assert.doesNotMatch(example.response, /record (?:is|was) available|record exists|does not exist/i);
+  assert.equal(data.expectedOutcomes['no-answer-1'].retrieved, 'no');
+  assert.equal(data.expectedOutcomes['no-answer-1'].supported, 'yes');
+  assert.equal(data.expectedOutcomes['no-answer-1'].taskSuccess, 'yes');
+  assert.equal(data.expectedOutcomes['no-answer-1'].escalated, 'yes');
+  for (const record of data.reviewerRecords) {
+    assert.deepEqual(record.judgments['no-answer-1'], data.expectedOutcomes['no-answer-1'], record.reviewerType);
+  }
 });
 
 test('CE-401-21 supplies authoritative decision and emergency-change audit evidence', () => {

@@ -134,10 +134,10 @@
         "id": "CE-401-22-Q3", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "Which response best addresses Northstar’s stale-inventory scenario?",
         "options": [
-          {"id": "a", "text": "Freshness validation owned by the inventory owner, with a staleness trigger that suppresses recommendation and routes to a human"},
           {"id": "b", "text": "Monitor closely with no named owner or threshold and allow autonomous action whenever inventory is old, because freshness validation and human review are unnecessary when the timestamp remains visible."},
           {"id": "c", "text": "Allow autonomous action whenever inventory is old"},
-          {"id": "d", "text": "Hide the timestamp"}
+          {"id": "d", "text": "Hide the timestamp"},
+          {"id": "a", "text": "Freshness validation owned by the inventory owner, with a staleness trigger that suppresses recommendation and routes to a human"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "The response assigns prevention, ownership, an observable trigger, and a decision change with verification.",
@@ -147,9 +147,9 @@
         "id": "CE-401-22-Q4", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "Which escalation trigger fits Aster’s missing urgent evidence?",
         "options": [
-          {"id": "a", "text": "Required urgent evidence is absent or contradictory, so route to the named coordinator and suppress automated action"},
           {"id": "b", "text": "Generate a plausible care plan and wait for a customer complaint before assigning an owner, because missing or contradictory urgent evidence does not require suppression or escalation."},
           {"id": "c", "text": "Wait for a customer complaint before assigning an owner"},
+          {"id": "a", "text": "Required urgent evidence is absent or contradictory, so route to the named coordinator and suppress automated action"},
           {"id": "d", "text": "Hide the missing evidence"}
         ],
         "correctOptionIds": ["a"],
@@ -160,8 +160,8 @@
         "id": "CE-401-22-Q5", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "A pre-mortem identifies possible cross-tenant leakage at Meridian. What decision change is appropriate?",
         "options": [
-          {"id": "a", "text": "Constrain or stop the affected flow until tenant-isolation tests pass and the security owner accepts residual risk"},
           {"id": "b", "text": "Launch everywhere and monitor only after harm, because tenant-isolation tests and explicit residual-risk acceptance can be completed after customers report a cross-tenant leak."},
+          {"id": "a", "text": "Constrain or stop the affected flow until tenant-isolation tests pass and the security owner accepts residual risk"},
           {"id": "c", "text": "Remove tenant metadata"},
           {"id": "d", "text": "Treat the risk as someone else’s job"}
         ],
@@ -173,8 +173,8 @@
         "id": "CE-401-22-Q6", "type": "multiple-choice", "cognitiveLevel": "analysis",
         "question": "How do preventive and detective controls work together in a pre-mortem?",
         "options": [
-          {"id": "a", "text": "Prevention reduces likelihood while detection identifies failure and triggers response; corrective actions contain impact"},
           {"id": "b", "text": "Detection makes prevention unnecessary and eliminates the need for owners, because identifying failure after it occurs is the same as reducing likelihood and containing impact before harm."},
+          {"id": "a", "text": "Prevention reduces likelihood while detection identifies failure and triggers response; corrective actions contain impact"},
           {"id": "c", "text": "Prevention eliminates the need for owners"},
           {"id": "d", "text": "They are the same control"}
         ],
@@ -186,10 +186,10 @@
         "id": "CE-401-22-Q7", "type": "multiple-choice", "cognitiveLevel": "failure",
         "question": "Which row is a paper control?",
         "options": [
-          {"id": "a", "text": "‘Monitor closely’ with no owner, trigger, authority, or verification"},
           {"id": "b", "text": "A freshness check with an owner, threshold, action, and injection test"},
           {"id": "c", "text": "A stop procedure exercised in a rollback test"},
-          {"id": "d", "text": "An alert sent to a named incident owner"}
+          {"id": "d", "text": "An alert sent to a named incident owner"},
+          {"id": "a", "text": "‘Monitor closely’ with no owner, trigger, authority, or verification"}
         ],
         "correctOptionIds": ["a"],
         "explanation": "A control without operating details and verification does not change risk in practice.",
@@ -199,9 +199,9 @@
         "id": "CE-401-22-Q8", "type": "multiple-choice", "cognitiveLevel": "artifact",
         "question": "A pre-mortem register contains only a list of fears. What is the best revision?",
         "options": [
-          {"id": "a", "text": "Develop causal pathways and add affected parties, controls, owners, triggers, decision changes, and verification"},
           {"id": "b", "text": "Add more fears without owners and remove affected parties, because a longer list is sufficient proof of safety when controls, triggers, decision changes, residual risk, and verification remain undefined."},
           {"id": "c", "text": "Remove affected parties"},
+          {"id": "a", "text": "Develop causal pathways and add affected parties, controls, owners, triggers, decision changes, and verification"},
           {"id": "d", "text": "Treat the list as proof of safety"}
         ],
         "correctOptionIds": ["a"],
@@ -212,7 +212,7 @@
   },
   "sources": [
     {"id": "F3", "title": "OWASP GenAI Security Project — LLM01:2026 Prompt Injection", "url": "https://genai.owasp.org/llm2026/llm012026-prompt-injection/"},
-    {"id": "F4", "title": "NIST AI Risk Management Framework: Generative AI Profile", "url": "https://doi.org/10.6028/NIST.AI.600-1"}
+    {"id": "F4", "title": "NIST Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile", "url": "https://doi.org/10.6028/NIST.AI.600-1"}
   ],
   "casePacks": ["northstar", "aster", "meridian"]
 }

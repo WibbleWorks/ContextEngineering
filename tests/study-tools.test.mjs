@@ -47,6 +47,8 @@ test('due reviews and review IDs combine queue and schedule without duplicates',
 test('review schedule validation rejects invalid intervals and dates', () => {
   assert.throws(() => normaliseReviewSchedule({ [Q1]: { intervalDays: 99, repetitions: 1, dueAt: 'bad', lastReviewed: 'bad' } }), /interval|date/i);
   assert.throws(() => normaliseReviewSchedule({ [Q1]: { intervalDays: 1, repetitions: -1, dueAt: '2026-12-28', lastReviewed: '2026-12-27' } }), /repetitions/i);
+  assert.throws(() => normaliseReviewSchedule({ [Q1]: { intervalDays: 3, repetitions: 1, dueAt: '2026-12-30', lastReviewed: '2026-12-27' } }), /inconsistent/i);
+  assert.throws(() => normaliseReviewSchedule({ [Q1]: { intervalDays: 1, repetitions: 1, dueAt: '2026-12-30', lastReviewed: '2026-12-27' } }), /due date/i);
 });
 
 test('certificate requires every lesson and produces an accessible model', () => {

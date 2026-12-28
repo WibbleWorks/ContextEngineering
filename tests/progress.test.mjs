@@ -44,7 +44,7 @@ const validNanoEvidence = (spec) => ({
 });
 const validProposal = () => ({
   status: 'approved',
-  proposalArtifact: 'Fixture proposal (test data)',
+  proposalArtifact: 'Proposal dossier with architecture options, evaluation plan, and risk appendix',
   panelFeedback: 'Fixture panel feedback (test data)',
   revisionLog: 'Fixture revision log (test data)',
   reviewedAt: '2026-12-27T00:00:00Z',
@@ -56,6 +56,7 @@ const capstoneBaseProgress = () => {
   const progress = recordProposalReview(
     recordQuizAttempt(createProgress(), 'CE-PHD-29', { passed: true, score: 100, earned: 1, possible: 1, completedAt: '2026-12-27T00:00:00Z' }, capstoneCourse.levels[0].lessons),
     validProposal(),
+    capstoneCourse.levels[0].lessons,
   );
   progress.selectedCase = { id: 'aster', label: 'Aster Health', source: 'course-pack' };
   return progress;
@@ -134,6 +135,16 @@ test('review schedule metadata round-trips and validates intervals', () => {
   const tampered = JSON.parse(exportProgress(progress, lessons));
   tampered.progress.reviewSchedule['CE-101-01-Q1'].intervalDays = 99;
   assert.throws(() => importProgress(JSON.stringify(tampered), lessons), /interval/i);
+
+  for (const inconsistent of [
+    { intervalDays: 1, repetitions: 0, dueAt: '2026-12-28T00:00:00.000Z', lastReviewed: '2026-12-27T00:00:00.000Z' },
+    { intervalDays: 0, repetitions: 1, dueAt: '2026-12-27T00:00:00.000Z', lastReviewed: '2026-12-27T00:00:00.000Z' },
+    { intervalDays: 1, repetitions: 1, dueAt: '2026-12-29T00:00:00.000Z', lastReviewed: '2026-12-27T00:00:00.000Z' },
+  ]) {
+    const invalid = JSON.parse(exportProgress(progress, lessons));
+    invalid.progress.reviewSchedule['CE-101-01-Q1'] = inconsistent;
+    assert.throws(() => importProgress(JSON.stringify(invalid), lessons), /interval|due date|inconsistent/i);
+  }
 });
 
 test('nano-project milestone is validated, completed once, and preserved on import', () => {

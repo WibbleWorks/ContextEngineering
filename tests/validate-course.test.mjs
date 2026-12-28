@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
-import { validateCourse } from '../scripts/validate-course.mjs';
+import { APPROVED_LESSONS, validateCourse } from '../scripts/validate-course.mjs';
 
 const fixture = JSON.parse(
   readFileSync(new URL('./fixtures/valid-lesson.json', import.meta.url), 'utf8'),
@@ -67,10 +67,18 @@ function makeCourse(lessonCount, questionsByIndex = {}) {
     const number = index + 1;
     const level = LEVELS[Math.floor(index / 6)];
     const lesson = copyFixture();
-    lesson.id = `CE-${level.idLevel}-${String(number).padStart(2, '0')}`;
+    const approved = APPROVED_LESSONS[index];
+    lesson.id = approved ? approved.id : `CE-${level.idLevel}-${String(number).padStart(2, '0')}`;
     lesson.number = number;
     lesson.level = level.level;
-    lesson.prerequisites = index === 0 ? [] : [lessons[index - 1].id];
+    if (approved) {
+      lesson.title = approved.title;
+      lesson.estimatedMinutes = approved.minutes;
+      lesson.prerequisites = [...approved.prerequisites];
+      lesson.lab.type = approved.labType;
+    } else {
+      lesson.prerequisites = index === 0 ? [] : [lessons[index - 1].id];
+    }
     lesson.quiz.passingScore = level.passingScore;
     lesson.quiz.questions.forEach((question, questionIndex) => {
       question.id = `${lesson.id}-Q${questionIndex + 1}`;
@@ -419,6 +427,22 @@ test('final validation requires six lessons at each level', () => {
   course.lessons[29].level = '401';
   course.lessons[29].quiz.passingScore = 80;
   assertError(validateCourse(course, { final: true }), /six lessons.*PhD|PhD.*six lessons/i);
+});
+
+test('final validation enforces the approved blueprint mapping and arithmetic', () => {
+  const mutations = [
+    (course) => { course.lessons[0].title = 'Generic Lesson'; },
+    (course) => { course.lessons[3].estimatedMinutes = 5; },
+    (course) => { course.lessons[7].prerequisites = ['CE-101-06']; },
+    (course) => { course.lessons[12].lab.type = 'context-map'; },
+    (course) => { course.lessons[15].quiz.questions.pop(); course.lessons[16].quiz.questions.push(structuredClone(course.lessons[16].quiz.questions.at(-1))); },
+    (course) => { course.lessons[2].quiz.questions[0].id = 'WRONG-Q1'; },
+  ];
+  for (const mutate of mutations) {
+    const course = makeCourse(30, { 15: 9, 19: 9 });
+    mutate(course);
+    assert.equal(validateCourse(course, { final: true }).valid, false);
+  }
 });
 
 test('CLI accepts a partial course by default', (t) => {

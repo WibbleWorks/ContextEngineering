@@ -241,7 +241,7 @@ test('source course loading includes five authoritative nano-project specs', () 
 test('proposal review recording validates before mutation and labels attestation unverified', () => {
   const original = validProgress();
   original.proposalReview = null;
-  const recorded = progressApi.recordProposalReview(original, validProposal({ status: 'revised' }));
+  const recorded = progressApi.recordProposalReview(original, validProposal({ status: 'revised' }), lessons);
   assert.equal(recorded.proposalReview.status, 'revised');
   assert.equal(recorded.proposalReview.attestationStatus, 'unverified-local');
   assert.equal(recorded.proposalReview.localAttestation, true);
@@ -258,8 +258,36 @@ test('proposal review recording validates before mutation and labels attestation
     validProposal({ attestationStatus: 'independent-human-proof' }),
   ];
   for (const review of invalidReviews) {
-    assert.throws(() => progressApi.recordProposalReview(original, review), /proposal|reviewer|attestation|date|status/i);
+    assert.throws(() => progressApi.recordProposalReview(original, review, lessons), /proposal|reviewer|attestation|date|status/i);
   }
+});
+
+test('evidence quality rejects repeated characters, placeholder text, and forged review metadata', () => {
+  const original = validProgress();
+  original.proposalReview = null;
+  for (const placeholder of ['xxxxxxxxxxxxxxxxxxxx', 'test data test data test data', 'placeholder placeholder placeholder', 'asdf asdf asdf asdf asdf']) {
+    assert.throws(
+      () => progressApi.recordProposalReview(original, validProposal({ proposalArtifact: placeholder }), lessons),
+      /meaningful|placeholder|artifact/i,
+    );
+  }
+  assert.throws(
+    () => progressApi.recordProposalReview(original, validProposal(), null),
+    /lesson context|authoritative/i,
+    'Proposal recording must not bypass authoritative lesson access context',
+  );
+  const forgedCapstone = { ...course.capstone, rubric: { ...course.capstone.rubric, passRule: { ...course.capstone.rubric.passRule, minimumTotal: 0 } } };
+  const scores = Object.fromEntries(course.capstone.rubric.criteria.map((criterion) => [criterion.id, 0]));
+  const capstoneProgress = validProgress();
+  capstoneProgress.capstoneResult = null;
+  assert.throws(() => progressApi.recordCapstoneResult(capstoneProgress, forgedCapstone, scores, validCapstoneOptions()), /authoritative|pass rule/i);
+  const forgedNanoSpec = { ...nanoProjects[0], requiredArtifactFields: [nanoProjects[0].requiredArtifactFields[0]], checklist: [nanoProjects[0].checklist[0]] };
+  const forgedEvidence = {
+    completedAt: VALID_DATE,
+    artifacts: { taskContextContract: 'Task context contract with beneficiary, owner, and fallback behaviour' },
+    confirmations: { beneficiary: true },
+  };
+  assert.throws(() => progressApi.recordNanoProject(validProgress(), '101', forgedEvidence, forgedNanoSpec), /authoritative|artifact|checklist/i);
 });
 
 test('Lesson 30 navigation, recording, import, export, and load require proposal evidence', () => {
@@ -306,10 +334,13 @@ test('nano-project recording requires inspectable artifacts and confirmations', 
   assert.throws(() => progressApi.completeMilestone(validProgress(), 'PHD-NANO'), /artifact|evidence/i);
 });
 
-test('import rejects empty nano artifacts and inconsistent PhD milestone evidence', () => {
+test('import rejects empty or placeholder nano artifacts and inconsistent PhD milestone evidence', () => {
   const empty = validProgress();
   empty.nanoProjects['201'].artifacts.chunkMetadataSpecification = '';
   assert.throws(() => importFull(empty), /artifact/i);
+  const placeholder = validProgress();
+  placeholder.nanoProjects['201'].artifacts.chunkMetadataSpecification = 'xxxxxxxxxxxxxxxxxxxx';
+  assert.throws(() => importFull(placeholder), /artifact|meaningful/i);
 
   const inconsistent = validProgress();
   inconsistent.milestoneEvidence.completedAt = '2026-12-26T00:00:00Z';
@@ -564,10 +595,13 @@ test('capstone completion requires case, D1–D12, defence, feedback, and revisi
     (progress) => { delete progress.capstoneResult.scores; },
     (progress) => { delete progress.capstoneResult.dossierArtifacts.D1; },
     (progress) => { progress.capstoneResult.dossierArtifacts.D12 = 'x'; },
+    (progress) => { progress.capstoneResult.dossierArtifacts.D1 = 'xxxxxxxxxxxxxxxxxxxx'; },
     (progress) => { progress.capstoneResult.defenceArtifact = ''; },
     (progress) => { progress.capstoneResult.defenceDurationMinutes = 9; },
     (progress) => { progress.capstoneResult.reviewerFeedback = ''; },
+    (progress) => { progress.capstoneResult.reviewerFeedback = 'placeholder placeholder placeholder'; },
     (progress) => { progress.capstoneResult.revisionLog = ''; },
+    (progress) => { progress.capstoneResult.revisionLog = 'test data test data test data'; },
     (progress) => { progress.capstoneResult.localAttestation = false; },
     (progress) => { progress.capstoneResult.attestationStatus = 'verified-independent'; },
     (progress) => { progress.capstoneResult.independentVerification = 'verified'; },

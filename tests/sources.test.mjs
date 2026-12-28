@@ -6,6 +6,7 @@ import test from 'node:test';
 const root = resolve(import.meta.dirname, '..');
 const registerPath = resolve(root, 'docs/sources/source-register.md');
 const verificationPath = resolve(root, 'docs/sources/verification-2026-12.md');
+const topicReviewPath = resolve(root, 'docs/sources/topic-review-2026-12.md');
 
 function courseLessons() {
   const manifest = JSON.parse(readFileSync(resolve(root, 'lessons/manifest.json'), 'utf8'));
@@ -22,10 +23,44 @@ function registerBlocks() {
   return blocks;
 }
 
+function topicBlocks() {
+  const catalog = readFileSync(topicReviewPath, 'utf8');
+  const blocks = {};
+  const parts = catalog.split(/^### (T\d+) —/m);
+  for (let index = 1; index < parts.length; index += 2) blocks[parts[index]] = parts[index + 1];
+  return blocks;
+}
+
 function canonicalRegisterUrl(block) {
   const match = block.match(/^- \*\*URL:\*\* (https?:\/\/\S+)$/m);
   assert.ok(match, 'Every F-source block needs one exact canonical URL field');
   return match[1];
+}
+
+function canonicalTopicUrl(block) {
+  const line = block.match(/^- \*\*URL:\*\* (.+)$/m)?.[1];
+  assert.ok(line, 'Every T-source block needs a canonical URL field');
+  const url = line.match(/https?:\/\/[^\s;)]+/)?.[0];
+  assert.ok(url, 'Every T-source block needs one exact canonical URL');
+  return url;
+}
+
+function canonicalWorkTitle(block) {
+  const line = block.match(/^- \*\*Title:\*\* (.+)$/m)?.[1];
+  assert.ok(line, 'Every source block needs a canonical title field');
+  const italicTexts = [...line.matchAll(/\*([^*]+)\*/g)].map((match) => match[1].trim());
+  assert.ok(italicTexts.length > 0, `Canonical title lacks a work title: ${line}`);
+  return italicTexts.join(' — ');
+}
+
+function canonicalAccessed(block) {
+  const match = block.match(/^(?:- )?(?:\*\*Accessed:\*\*|Accessed:)\s*(\d{4}-\d{2}-\d{2})\s*$/m);
+  assert.ok(match, 'Every source block needs one canonical Accessed date');
+  return match[1];
+}
+
+function normaliseTitle(text) {
+  return text.toLowerCase().replace(/[`*]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
 test('source register resolves every F-source ID by exact canonical URL equality', () => {
@@ -42,6 +77,102 @@ test('source register resolves every F-source ID by exact canonical URL equality
       assert.match(block, /Limitations:/);
     }
   }
+});
+
+test('every lesson source citation resolves to a canonical register or topic-review entry with matching title, URL, and reviewedAt when present', () => {
+  const fBlocks = registerBlocks();
+  const tBlocks = topicBlocks();
+  const problems = [];
+  for (const lesson of courseLessons()) {
+    assert.ok(Array.isArray(lesson.sources) && lesson.sources.length > 0, `${lesson.id} needs source citations`);
+    for (const source of lesson.sources) {
+      const isF = /^F\d+$/.test(source.id);
+      const isT = /^T\d+$/.test(source.id);
+      const block = isF ? fBlocks[source.id] : isT ? tBlocks[source.id] : null;
+      if (!isF && !isT) {
+        problems.push(`${lesson.id}: unknown source ID ${source.id}`);
+        continue;
+      }
+      if (!block) {
+        problems.push(`${lesson.id}: ${source.id} has no canonical register entry`);
+        continue;
+      }
+      const canonicalUrl = isF ? canonicalRegisterUrl(block) : canonicalTopicUrl(block);
+      const canonicalTitle = canonicalWorkTitle(block);
+      const accessed = canonicalAccessed(block);
+      if (source.url !== canonicalUrl) problems.push(`${lesson.id}: ${source.id} URL ${source.url} does not match ${canonicalUrl}`);
+      if (!normaliseTitle(source.title ?? '').includes(normaliseTitle(canonicalTitle))) {
+        problems.push(`${lesson.id}: ${source.id} title "${source.title}" does not match canonical work title "${canonicalTitle}"`);
+      }
+      if (source.reviewedAt !== undefined) {
+        assert.match(source.reviewedAt, /^\d{4}-\d{2}-\d{2}$/, `${lesson.id}: ${source.id} reviewedAt format`);
+        if (source.reviewedAt !== accessed) problems.push(`${lesson.id}: ${source.id} reviewedAt ${source.reviewedAt} does not match canonical Accessed date ${accessed}`);
+      }
+    }
+  }
+  assert.deepEqual(problems, []);
+});
+
+test('all sourceId references in lesson lab data resolve to cited canonical sources', () => {
+  const fBlocks = registerBlocks();
+  const tBlocks = topicBlocks();
+  const problems = [];
+  const visit = (value, lessonId, path) => {
+    if (Array.isArray(value)) return value.forEach((item, index) => visit(item, lessonId, `${path}[${index}]`));
+    if (!value || typeof value !== 'object') return;
+    for (const [key, child] of Object.entries(value)) {
+      if (key === 'sourceId' && typeof child === 'string' && /^[FT]\d+$/.test(child)) {
+        const cited = JSON.parse(readFileSync(resolve(root, 'lessons', manifestPathFor(lessonId)), 'utf8')).sources.some((source) => source.id === child);
+        const canonical = Object.hasOwn(fBlocks, child) || Object.hasOwn(tBlocks, child);
+        if (!cited) problems.push(`${lessonId} ${path}.sourceId ${child} is not cited in lesson.sources`);
+        if (!canonical) problems.push(`${lessonId} ${path}.sourceId ${child} has no canonical register entry`);
+      } else {
+        visit(child, lessonId, `${path}.${key}`);
+      }
+    }
+  };
+  for (const lesson of courseLessons()) visit(lesson, lesson.id, lesson.id);
+  assert.deepEqual(problems, []);
+});
+
+function manifestPathFor(id) {
+  const directory = id.startsWith('CE-PHD') ? 'phd' : id.slice(3, 6);
+  return `${directory}/${id}.json`;
+}
+
+test('lesson JSON makes no uncited current vendor, price, limit, or market claims', () => {
+  const forbidden = [
+    { label: 'named current vendor/model', pattern: /\b(?:OpenAI|Anthropic|Google Cloud|Vertex AI|Gemini|ChatGPT|Claude|GPT-\d|Amazon Bedrock|Azure OpenAI)\b/i },
+    { label: 'price claim', pattern: /\$\s?\d|\b\d+(?:\.\d+)?\s*(?:USD|dollars?)\b|\bper million tokens?\b/i },
+    { label: 'current limit claim', pattern: /\b(?:current|latest) (?:context|token) (?:limit|window) (?:is|of|equals)\s+\d/i },
+    { label: 'market-share claim', pattern: /\bmarket share (?:is|of)\s+\d|\b\d+(?:\.\d+)?%\s+market share\b/i },
+  ];
+  const problems = [];
+  for (const lesson of courseLessons()) {
+    const text = JSON.stringify(lesson);
+    for (const { label, pattern } of forbidden) {
+      const match = text.match(pattern);
+      if (match) problems.push(`${lesson.id}: uncited ${label} "${match[0]}"`);
+    }
+  }
+  assert.deepEqual(problems, []);
+
+  const tokenomics = courseLessons().find((lesson) => lesson.id === 'CE-301-16');
+  assert.equal(tokenomics.lab.data.pricing.inputPerMillion, null);
+  assert.equal(tokenomics.lab.data.pricing.outputPerMillion, null);
+  assert.equal(tokenomics.lab.data.pricing.cachedPerMillion, null);
+  assert.equal(tokenomics.lab.data.pricing.toolCharges, null);
+  assert.match(tokenomics.content.map((section) => section.body).join(' '), /Current prices and caching semantics are deliberately excluded/i);
+  assert.match(tokenomics.lab.data.pricing.note, /verify current provider semantics and prices at implementation time/i);
+
+  const economics = courseLessons().find((lesson) => lesson.id === 'CE-401-20');
+  assert.match(economics.lab.data.trace.note, /illustrative units, not vendor rates or measured market costs/i);
+  assert.match(economics.lab.data.rates.note, /Illustrative units only;\s*replace with verified internal costs and current provider rates at implementation/i);
+
+  const roadmap = courseLessons().find((lesson) => lesson.id === 'CE-401-24');
+  assert.match(roadmap.openingExample, /Fictional assumption.*not verified market evidence/i);
+  assert.match(roadmap.lab.data.evidenceStatus, /fictional assumption.*not verified market evidence/i);
+  assert.match(roadmap.lab.data.wardleyStatus, /authoritative original Wardley review remains OPEN/i);
 });
 
 test('canonical URL comparison rejects a truncated prefix', () => {

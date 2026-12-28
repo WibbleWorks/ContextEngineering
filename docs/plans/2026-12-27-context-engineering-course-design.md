@@ -1,7 +1,7 @@
 # Context Engineering Course Design
 
 **Date:** 2026-12-27  
-**Status:** Round-three fixes in progress; 603-test gate passed, Important review findings and fresh independent/human gates remain open
+**Status:** Round-three Important fix wave integrated; 632-test gate passed, fresh independent whole-branch and human gates remain open
 **Repository:** `WibbleWorks/ContextEngineering`  
 **Scope:** Course curriculum and a static interactive implementation. Whole-branch review fixes are in progress; see `docs/RELEASE_GATE.md` for current blockers.
 
@@ -96,8 +96,8 @@ Implementation requires the gates in the blueprint and `docs/curriculum/validati
 - **Interactive labs:** implemented as 28 accessible lab types covering all 30 lessons with fictional data and text alternatives.
 - **Authoring format:** JSON is the source of truth; deterministic generated `course-data.js` and classic IIFE `course-bundle.js` files support offline and direct `file://` use, with drift checks for both.
 - **Static site:** implemented with vanilla HTML/CSS/JavaScript and no runtime dependencies or application server.
-- **Accounts and synchronisation:** not implemented; they were optional. Local progress plus validated JSON export/import is the portability boundary. A local completion certificate is implemented and is not a central credential.
+- **Accounts and synchronisation:** not implemented; they were optional. Local progress plus validated JSON export/import is the portability boundary. A local “Certificate of Coursework Completion” record is implemented for the 29 taught lessons plus recorded local capstone submission evidence, with independent capstone assessment left external/unverified; it is not a central credential.
 - **Current vendor details:** prices, context limits, cache/tool-charging semantics, APIs, standards adoption, and market positioning remain excluded pending fresh primary-source review.
 - **Assessment content:** all 242 questions are authored and numeric examples independently checked. Constructed responses are formative; the independent capstone is never auto-passed.
 - **Accessibility and security:** automated security, browser, offline, and ten-state axe checks pass. Manual screen-reader, human security, legal/privacy, learner-pilot, and independent capstone-calibration gates remain open.
-- **Round-three evidence:** `npm run check:final` passes 603 Node tests plus all browser, security, recording, recovery, offline-update, mobile-accessibility, keyboard-focus, direct-file, and accessibility suites. Important findings and a fresh independent/human verdict remain open. See `docs/VALIDATION.md` and `docs/RELEASE_GATE.md`.
+- **Round-three evidence:** `npm run check:final` passes 632 Node tests plus all browser, security, recording, recovery, offline-update, mobile-accessibility, keyboard-focus, direct-file, and accessibility suites. A fresh independent whole-branch verdict and human gates remain open. See `docs/VALIDATION.md` and `docs/RELEASE_GATE.md`.

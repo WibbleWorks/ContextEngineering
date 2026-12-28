@@ -80,7 +80,7 @@
         "id": "CE-101-01-Q1", "type": "multiple-choice", "cognitiveLevel": "recall",
         "question": "Which statement best matches this course’s working definition of context engineering?",
         "options": [
-          {"id": "c", "text": "Training on documents so current decision evidence no longer needs to be supplied"},
+          {"id": "c", "text": "Training on documents so current decision evidence no longer needs to be supplied and the model learns every future source, permission, and freshness rule"},
           {"id": "d", "text": "Automating actions while keeping the existing evidence and accountability arrangements"},
           {"id": "a", "text": "Improving instruction wording while leaving source selection and permissions unchanged"},
           {"id": "b", "text": "Designing the system that supplies information, instructions, memory, tools, state, and constraints at the right time"}
@@ -109,7 +109,7 @@
           {"id": "a", "text": "The instruction does not describe the desired logistics expertise"},
           {"id": "b", "text": "Required decision evidence is missing"},
           {"id": "c", "text": "The retrieval index needs a higher similarity threshold"},
-          {"id": "d", "text": "The reviewer needs a more persuasive answer template"}
+          {"id": "d", "text": "The answer template is too vague"}
         ],
         "correctOptionIds": ["b"],
         "explanation": "A current promise is required evidence for this decision. Better wording cannot supply a missing operational fact.",
@@ -119,7 +119,7 @@
         "id": "CE-101-01-Q4", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "A fluent recommendation is unsafe because it ignores a route safety constraint. What should the team inspect first?",
         "options": [
-          {"id": "b", "text": "The answer template and its wording"},
+          {"id": "b", "text": "The answer template wording is the primary defect, so rewrite it before checking source availability"},
           {"id": "c", "text": "The retrieval similarity threshold alone"},
           {"id": "d", "text": "The number of retrieved documents alone"},
           {"id": "a", "text": "The context trace and the constraint’s availability"}
@@ -133,7 +133,7 @@
         "question": "Which addition is most appropriate for Aster’s care-coordination assistant?",
         "options": [
           {"id": "c", "text": "Unrestricted access to every patient record to maximise available evidence"},
-          {"id": "d", "text": "An instruction to provide a confident answer when approved evidence is absent"},
+          {"id": "d", "text": "An instruction to answer confidently when approved evidence is absent"},
           {"id": "a", "text": "The latest approved care plan and the coordinator’s permission boundary"},
           {"id": "b", "text": "A more detailed role description while the approved care plan remains unavailable"}
         ],
@@ -145,7 +145,7 @@
         "id": "CE-101-01-Q6", "type": "multiple-choice", "cognitiveLevel": "analysis",
         "question": "Why can prompt optimisation have limited value when context is stale or unauthorised?",
         "options": [
-          {"id": "d", "text": "Because source freshness matters only after the answer has been generated"},
+          {"id": "d", "text": "Because source freshness matters only after the answer has already been generated and reviewed"},
           {"id": "a", "text": "Because wording cannot establish source freshness, provenance, or permission"},
           {"id": "b", "text": "Because stale context can be detected only by increasing model temperature"},
           {"id": "c", "text": "Because permissions are enforced by the wording of the system prompt"}
@@ -159,7 +159,7 @@
         "question": "Which failure shows the ‘larger prompt is always better’ misconception?",
         "options": [
           {"id": "a", "text": "Duplicated documents bury the current safety rule and increase cost"},
-          {"id": "b", "text": "A short prompt contains only the current safety rule"},
+          {"id": "b", "text": "A short prompt contains only the current safety rule while older duplicated guidance is removed from context"},
           {"id": "c", "text": "The system abstains when required evidence is missing"},
           {"id": "d", "text": "A reviewer checks the source timestamp"}
         ],
@@ -172,7 +172,7 @@
         "question": "A context map lists documents and tools but no accountable human or permission boundary. What is the best critique?",
         "options": [
           {"id": "b", "text": "Add the accountable role and permission boundary before using the map for design"},
-          {"id": "c", "text": "Remove permission boundaries so the map stays focused on documents and tools"},
+          {"id": "c", "text": "Remove permission boundaries and accountable roles so the map stays focused on documents, tools, and model prompts"},
           {"id": "d", "text": "Replace the accountability field with a more detailed model prompt"},
           {"id": "a", "text": "The map is complete because it contains technical components"}
         ],
@@ -184,7 +184,7 @@
   },
   "sources": [
     {"id": "F1", "title": "Lewis et al., Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks", "url": "https://arxiv.org/abs/2005.11401"},
-    {"id": "F5", "title": "Context and task evaluation literature — currency review required", "url": "https://arxiv.org/html/2411.15594v3"}
+    {"id": "F5", "title": "Gu et al., A Survey on LLM-as-a-Judge", "url": "https://arxiv.org/html/2411.15594v3"}
   ],
   "casePacks": ["northstar", "aster", "meridian"]
 }

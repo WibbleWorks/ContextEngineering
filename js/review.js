@@ -27,6 +27,14 @@ export function normaliseReviewSchedule(input) {
     if (![0, 1, 3, 7].includes(value.intervalDays)) throw new Error(`Invalid review interval for ${questionId}`);
     if (!Number.isInteger(value.repetitions) || value.repetitions < 0) throw new Error(`Invalid repetitions for ${questionId}`);
     if (!validDate(value.dueAt) || !validDate(value.lastReviewed)) throw new Error(`Invalid review date for ${questionId}`);
+    const expectedInterval = value.repetitions === 0 ? 0 : value.repetitions === 1 ? 1 : value.repetitions === 2 ? 3 : 7;
+    if (value.intervalDays !== expectedInterval) {
+      throw new Error(`Review interval for ${questionId} is inconsistent with its repetition count.`);
+    }
+    const expectedDue = Date.parse(value.lastReviewed) + value.intervalDays * DAY_MS;
+    if (Date.parse(value.dueAt) !== expectedDue) {
+      throw new Error(`Review due date for ${questionId} is inconsistent with its lastReviewed date and interval.`);
+    }
     output[questionId] = {
       intervalDays: value.intervalDays,
       repetitions: value.repetitions,

@@ -91,13 +91,19 @@ test('Token’omics lab rejects fractional trace tokens and impossible cache sub
 
 test('token-budget evaluator rejects fractional token and latency counts', () => {
   const lesson = lessons.find((item) => item.id === 'CE-201-07');
-  const fields = LAB_CONFIGS['token-budget'].fields(lesson.lab.data);
-  const values = Object.fromEntries(fields.map((field) => [field.name, field.default]));
+  const data = lesson.lab.data;
+  const values = {
+    ...Object.fromEntries(data.categories.map((category) => [`${category.id}Tokens`, category.tokens])),
+    duplicateTokens: data.duplicateTokens,
+    outputTokens: data.outputTokens,
+    ...Object.fromEntries(Object.entries(data.latencyMs).map(([key, value]) => [`latency-${key}`, value])),
+    protectEvidence: true,
+  };
   values.instructionsTokens = 1.5;
-  assert.throws(() => evaluateLab('token-budget', values, lesson.lab.data, { course }), /integer/i);
-  values.instructionsTokens = fields.find((field) => field.name === 'instructionsTokens').default;
+  assert.throws(() => evaluateLab('token-budget', values, data, { course }), /integer/i);
+  values.instructionsTokens = data.categories.find((category) => category.id === 'instructions').tokens;
   values['latency-retrieval'] = 0.5;
-  assert.throws(() => evaluateLab('token-budget', values, lesson.lab.data, { course }), /integer/i);
+  assert.throws(() => evaluateLab('token-budget', values, data, { course }), /integer/i);
 });
 
 test('Token’omics calculator rejects fractional and negative trace latency', () => {
