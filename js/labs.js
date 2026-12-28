@@ -28,13 +28,13 @@ const PLACEHOLDER_WORDS = new Set([
   'test', 'tests', 'fixture', 'sample', 'dummy', 'placeholder', 'lorem', 'ipsum',
   'todo', 'tbd', 'tbc', 'na', 'none', 'asdf', 'qwerty', 'xxx', 'xxxx', 'foo',
   'bar', 'temp', 'temporary', 'unknown', 'empty', 'blank', 'invalid', 'done',
-  'yes', 'no', 'owner', 'someone', 'anyone', 'unassigned',
+  'yes', 'no', 'someone', 'anyone', 'unassigned',
 ]);
 
 function substantiveText(value, { minLength = 8, minWords = 2 } = {}) {
   const text = (Array.isArray(value) ? value.join(' ') : String(value ?? '')).trim();
   if (!text || text.length < minLength) return false;
-  if (/^(?:tbd|tbc|none|n\/a|na|unknown|done|yes|no|x+|y+|todo|test|placeholder)$/i.test(text)) return false;
+  if (/^(?:tbd|tbc|none|n\/a|na|unknown|done|yes|no|x+|y+|todo|test|placeholder|owner|someone|anyone|unassigned)$/i.test(text)) return false;
   const words = text.toLowerCase().match(/[a-z0-9]+/g) ?? [];
   if (words.length < minWords) return false;
   const substantiveWords = words.filter((word) => word.length > 1 && !PLACEHOLDER_WORDS.has(word));

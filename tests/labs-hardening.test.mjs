@@ -264,6 +264,11 @@ test('quality-register, contract-builder, failure-chain, and assembly reject rep
   }, failure, {});
   assert.equal(placeholderFailure.warning, true);
   assert.match(placeholderFailure.text, /owner|placeholder|substantive/i);
+  const legitimateOwner = evaluateLab('failure-chain', {
+    controls: failure.stages.map((stage) => stage.id),
+    owner: 'Platform owner',
+  }, failure, {});
+  assert.equal(legitimateOwner.warning, false, 'A short named role containing owner must remain valid');
 
   const assembly = loadLesson('CE-301-13').lab.data;
   const placeholderAssembly = evaluateLab('assembly-stepper', {
@@ -298,7 +303,7 @@ test('quality-register requires the conflicting source and contract-builder acce
     requiredSources: contract.requiredSources.map((source) => source.id),
     stressScenario: 'safety',
     permittedAction: contract.task.permittedAction,
-    approver: contract.task.approver,
+    approver: 'Data owner',
     absenceRule: contract.absenceRule,
   }, contract, {});
   assert.equal(completeContract.warning, false);
