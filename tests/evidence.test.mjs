@@ -236,11 +236,16 @@ test('source course loading includes five authoritative nano-project specs', () 
   assert.equal(sourceCourse.diagnostic.ungraded, true);
   assert.equal(sourceCourse.diagnostic.locksContent, false);
   assert.deepEqual(sourceCourse.diagnostic.areas.map((area) => area.id), ['terminology', 'artifacts', 'evidenceFormat', 'reviewTopics']);
+  for (const area of sourceCourse.diagnostic.areas) {
+    assert.equal(area.optionSupport.length, area.options.length);
+    assert.equal(new Set(area.optionSupport).size, area.options.length, `${area.id} support must differ by option`);
+  }
 });
 
 test('proposal review recording validates before mutation and labels attestation unverified', () => {
   const original = validProgress();
   original.proposalReview = null;
+  original.capstoneResult = null;
   const recorded = progressApi.recordProposalReview(original, validProposal({ status: 'revised' }), lessons);
   assert.equal(recorded.proposalReview.status, 'revised');
   assert.equal(recorded.proposalReview.attestationStatus, 'unverified-local');
@@ -265,6 +270,7 @@ test('proposal review recording validates before mutation and labels attestation
 test('evidence quality rejects repeated characters, placeholder text, and forged review metadata', () => {
   const original = validProgress();
   original.proposalReview = null;
+  original.capstoneResult = null;
   for (const placeholder of ['xxxxxxxxxxxxxxxxxxxx', 'test data test data test data', 'placeholder placeholder placeholder', 'asdf asdf asdf asdf asdf']) {
     assert.throws(
       () => progressApi.recordProposalReview(original, validProposal({ proposalArtifact: placeholder }), lessons),
@@ -371,7 +377,7 @@ test('certificate eligibility requires proposal evidence and all five valid nano
   assert.equal(certificateEligible(missingProposal, course), false);
 });
 
-test('legacy completion evidence migrates to the latest passing attempt', () => {
+test('existing completion evidence is preserved while missing legacy evidence migrates to latest passing attempt', () => {
   const lesson = { id: 'CE-101-01', number: 1, prerequisites: [], quiz: { passingScore: 60 } };
   const older = { passed: true, score: 80, completedAt: '2026-12-27T00:00:00Z' };
   const newer = { passed: true, score: 100, completedAt: '2026-12-27T00:01:00Z' };
@@ -379,6 +385,10 @@ test('legacy completion evidence migrates to the latest passing attempt', () => 
   progress.completedLessons = [lesson.id];
   progress.quizAttempts[lesson.id] = [older, newer, { passed: false, score: 0, completedAt: '2026-12-27T00:02:00Z' }];
   progress.completionEvidence[lesson.id] = older;
+  const preserved = progressApi.normaliseProgress(progress, [lesson], { requirePassingAttempts: true });
+  assert.equal(preserved.completionEvidence[lesson.id].completedAt, older.completedAt);
+  assert.equal(preserved.completionEvidence[lesson.id].score, 80);
+  delete progress.completionEvidence[lesson.id];
   const restored = progressApi.normaliseProgress(progress, [lesson], { requirePassingAttempts: true });
   assert.equal(restored.completionEvidence[lesson.id].completedAt, newer.completedAt);
   assert.equal(restored.completionEvidence[lesson.id].score, 100);
@@ -552,6 +562,7 @@ test('proposal and capstone reviews cannot predate Lesson 29 or proposal evidenc
 
   const original = validProgress();
   original.proposalReview = null;
+  original.capstoneResult = null;
   assert.throws(() => progressApi.recordProposalReview(original, validProposal({ reviewedAt: '2026-12-26T00:00:00Z' }), lessons), /chronolog|proposal|Lesson 29|before/i);
 });
 

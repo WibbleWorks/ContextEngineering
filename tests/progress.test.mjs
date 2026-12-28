@@ -12,6 +12,7 @@ import {
   importProgress,
   recordQuizAttempt as recordQuizAttemptWithLesson,
   recordCapstoneResult,
+  recordCaseSelection,
   recordProposalReview,
   loadProgressResult,
 } from '../js/progress.js';
@@ -37,10 +38,11 @@ const recordQuizAttempt = (progress, lessonId, attempt, lessonList = lessons) =>
 const capstoneScores = Object.fromEntries(capstone.rubric.criteria.map((criterion) => [criterion.id, 4]));
 const nanoProjects = JSON.parse(readFileSync(resolve(root, 'nano-projects.json'), 'utf8'));
 const phdNanoSpec = nanoProjects.find((spec) => spec.id === 'PhD');
-const validNanoEvidence = (spec) => ({
+const validNanoEvidence = (spec, overrides = {}) => ({
   completedAt: '2026-12-27T00:00:00Z',
   artifacts: Object.fromEntries(spec.requiredArtifactFields.map((field) => [field.id, `Fixture ${field.label} (test data)`])),
   confirmations: Object.fromEntries(spec.checklist.map((item) => [item.id, true])),
+  ...overrides,
 });
 const validProposal = () => ({
   status: 'approved',
@@ -166,6 +168,50 @@ test('nano-project milestone is validated, completed once, and preserved on impo
   assert.ok(restored.milestoneEvidence);
   assert.deepEqual(restored.nanoProjects.PhD, evidence);
   assert.throws(() => completeMilestone(createProgress(), 'OTHER-MILESTONE'), /milestone/i);
+});
+
+test('retaking a passed lesson cannot invalidate downstream completion chronology', () => {
+  let progress = recordQuizAttempt(createProgress(), 'CE-101-01', { passed: true, score: 100, completedAt: '2026-12-27T00:00:00Z' });
+  progress = recordQuizAttempt(progress, 'CE-101-02', { passed: true, score: 100, completedAt: '2026-12-27T00:01:00Z' });
+  progress = recordQuizAttempt(progress, 'CE-101-03', { passed: true, score: 100, completedAt: '2026-12-27T00:02:00Z' });
+  const retaken = recordQuizAttempt(progress, 'CE-101-01', { passed: true, score: 100, completedAt: '2026-12-27T00:05:00Z' });
+  assert.equal(retaken.completionEvidence['CE-101-01'].completedAt, '2026-12-27T00:00:00Z');
+  assert.equal(retaken.quizAttempts['CE-101-01'].length, 2);
+  const restored = importProgress(exportProgress(retaken, lessons, '2026-12-27T00:06:00Z'), lessons);
+  assert.deepEqual(restored.completedLessons, ['CE-101-01', 'CE-101-02', 'CE-101-03']);
+  assert.equal(restored.completionEvidence['CE-101-01'].completedAt, '2026-12-27T00:00:00Z');
+});
+
+test('downstream evidence locks case, proposal, and nano evidence against invalidating overwrites', () => {
+  const recorded = recordCapstoneResult(capstoneBaseProgress(), capstone, capstoneScores, validCapstoneOptions());
+  assert.throws(
+    () => recordCaseSelection(recorded, { id: 'northstar', label: 'Northstar Logistics', source: 'course-pack' }, capstoneCourse.levels[0].lessons),
+    /case|capstone/i,
+  );
+  assert.doesNotThrow(() => recordCaseSelection(recorded, { id: 'aster', label: 'Aster Health', source: 'course-pack' }, capstoneCourse.levels[0].lessons));
+  assert.throws(
+    () => recordProposalReview(recorded, validProposal(), capstoneCourse.levels[0].lessons),
+    /proposal|capstone/i,
+  );
+
+  const nanoProgress = importProgress(exportProgress(
+    (() => {
+      let value = recordQuizAttempt(createProgress(), 'CE-PHD-28', { passed: true, score: 100, completedAt: '2026-12-27T00:00:00Z' }, [
+        { id: 'CE-PHD-28', number: 28, prerequisites: [], quiz: { passingScore: 80 } },
+      ]);
+      return completeMilestone(value, 'PHD-NANO', validNanoEvidence(phdNanoSpec), phdNanoSpec);
+    })(),
+    [{ id: 'CE-PHD-28', number: 28, prerequisites: [], quiz: { passingScore: 80 } }],
+    '2026-12-27T00:05:00Z',
+    null,
+    nanoProjects,
+  ), [{ id: 'CE-PHD-28', number: 28, prerequisites: [], quiz: { passingScore: 80 } }], null, nanoProjects);
+  const changed = validNanoEvidence(phdNanoSpec, { completedAt: '2026-12-27T00:04:00Z' });
+  assert.throws(
+    () => completeMilestone(nanoProgress, 'PHD-NANO', changed, phdNanoSpec),
+    /already recorded|cannot be overwritten/i,
+  );
+  assert.doesNotThrow(() => completeMilestone(nanoProgress, 'PHD-NANO', validNanoEvidence(phdNanoSpec), phdNanoSpec));
 });
 
 test('nested concept score objects round-trip without export or reload loss', () => {

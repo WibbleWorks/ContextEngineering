@@ -631,12 +631,10 @@ export function normaliseProgress(input, lessons, { requirePassingAttempts = fal
   }
   for (const [lessonId, attempts] of Object.entries(progress.quizAttempts)) {
     if (lessonId === 'CE-PHD-30') continue;
+    if (completionPassed(progress.completionEvidence[lessonId])) continue;
     const candidates = attempts
       .map((attempt, index) => ({ attempt, index }))
       .filter(({ attempt }) => completionPassed(attempt));
-    if (completionPassed(progress.completionEvidence[lessonId])) {
-      candidates.push({ attempt: progress.completionEvidence[lessonId], index: -1 });
-    }
     candidates.sort((left, right) => Date.parse(left.attempt.completedAt) - Date.parse(right.attempt.completedAt) || left.index - right.index);
     const latest = candidates.at(-1);
     if (latest) progress.completionEvidence[lessonId] = JSON.parse(JSON.stringify(latest.attempt));
@@ -804,6 +802,9 @@ export function canAccessLesson(lessonId, lessons, completedIds, progressOrPropo
 
 export function recordCaseSelection(progress, selection, lessons) {
   const clean = normaliseCaseSelection(selection, lessons);
+  if (progress.capstoneResult && progress.capstoneResult.caseId !== clean.id) {
+    throw new Error('Selected case cannot change after capstone local evidence is recorded against the previous case.');
+  }
   const next = JSON.parse(JSON.stringify(progress));
   next.selectedCase = clean;
   return next;
@@ -812,6 +813,9 @@ export function recordCaseSelection(progress, selection, lessons) {
 export function recordProposalReview(progress, review, lessons) {
   if (!Array.isArray(lessons) || lessons.length === 0) {
     throw new Error('Authoritative lesson context is required before recording a proposal review.');
+  }
+  if (progress.capstoneResult) {
+    throw new Error('Proposal review cannot change after capstone local evidence depends on it; re-record capstone evidence first.');
   }
   if (!progress.completedLessons.includes('CE-PHD-29')) {
     throw new Error('Lesson 29 must be completed before recording its proposal review.');
@@ -835,6 +839,13 @@ export function recordNanoProject(progress, projectId, evidence, spec) {
   }
   const clean = normaliseNanoProjectEvidence(evidence, spec);
   assertChronology(clean.completedAt, completionTimestamp(progress, spec.anchorLesson), `Nano-project ${projectId}`, spec.anchorLesson);
+  const existing = progress.nanoProjects?.[projectId];
+  if (existing) {
+    if (JSON.stringify(normaliseNanoProjectEvidence(existing, spec)) !== JSON.stringify(clean)) {
+      throw new Error(`Nano-project ${projectId} evidence is already recorded and cannot be overwritten.`);
+    }
+    return JSON.parse(JSON.stringify(progress));
+  }
   const next = JSON.parse(JSON.stringify(progress));
   next.nanoProjects ??= {};
   next.nanoProjects[projectId] = clean;
@@ -859,8 +870,11 @@ export function recordQuizAttempt(progress, lessonId, attempt, lesson) {
   const clean = normaliseAttempt({ ...attempt, completedAt }, lesson);
   assertPrerequisiteChronology(clean.completedAt, lesson, progress, `${lessonId} attempt`);
   const next = JSON.parse(JSON.stringify(progress));
-  if (completionPassed(clean) && lessonId !== 'CE-PHD-30') {
-    if (!next.completedLessons.includes(lessonId)) next.completedLessons.push(lessonId);
+  if (completionPassed(clean) && lessonId !== 'CE-PHD-30' && !next.completedLessons.includes(lessonId)) {
+    next.completedLessons.push(lessonId);
+    next.completionEvidence ??= {};
+    next.completionEvidence[lessonId] = JSON.parse(JSON.stringify(clean));
+  } else if (completionPassed(clean) && lessonId !== 'CE-PHD-30' && !completionPassed(next.completionEvidence?.[lessonId])) {
     next.completionEvidence ??= {};
     next.completionEvidence[lessonId] = JSON.parse(JSON.stringify(clean));
   }

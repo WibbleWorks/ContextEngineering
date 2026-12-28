@@ -68,7 +68,7 @@ async function networkFirst(request, cacheKey, shellRoute, navigation) {
   } catch {
     const cached = await caches.match(cacheKey);
     if (cached) return cached;
-    if (navigation) {
+    if (navigation && shellRoute) {
       const index = await caches.match('./index.html');
       if (index) return index;
     }

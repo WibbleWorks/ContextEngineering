@@ -98,8 +98,16 @@ register('contract-builder', {
   ],
   evaluate: (values, data) => {
     const available = new Set(values.requiredSources ?? []);
+    const stressKnown = data.requiredSources.some((source) => source.id === values.stressScenario);
     const missing = data.requiredSources.filter((source) => !available.has(source.id) || source.id === values.stressScenario);
-    return result(`Missing after stress: ${missing.map((source) => source.name).join(', ') || 'none'}. Action: ${values.permittedAction}. Approver: ${values.approver}. Fallback: ${values.absenceRule}`, missing.length > 0 || !values.permittedAction || !values.approver || !values.absenceRule);
+    const issues = [];
+    if (available.size === 0) issues.push('no required sources selected');
+    if (!stressKnown) issues.push('stress scenario must select a declared source to remove');
+    else if (!available.has(values.stressScenario)) issues.push('stress source must be among the selected available sources');
+    if (!substantiveText(values.permittedAction)) issues.push('permitted action missing or placeholder');
+    if (!substantiveText(values.approver)) issues.push('human approver missing or placeholder');
+    if (!substantiveText(values.absenceRule, { minLength: 10, minWords: 3 })) issues.push('absence rule missing or placeholder');
+    return result(`Missing after stress: ${missing.map((source) => source.name).join(', ') || 'none'}. Action: ${values.permittedAction}. Approver: ${values.approver}. Fallback: ${values.absenceRule}. Issues: ${issues.join('; ') || 'none'}.`, missing.length > 0 || issues.length > 0);
   },
 });
 
@@ -131,8 +139,11 @@ register('quality-register', {
       return referenceTime - sourceTime <= 7 * 86400000 ? 'medium' : 'low';
     };
     const weak = new Set(sources.filter((source) => source.authority === 'unknown' || /unknown/i.test(source.provenance)));
+    const issues = [];
+    if (sources.length === 0) issues.push('at least one source must be selected for independent ratings');
+    if (data.conflict && sources.length < 2) issues.push('select at least two conflicting sources to resolve the source-quality conflict');
+    if (!substantiveText(values.conflictRule)) issues.push('conflict and escalation rule missing or placeholder');
     const ratingIssues = [];
-    if (sources.length === 0) ratingIssues.push('at least one source must be selected for independent ratings');
     const ratingRows = sources.map((source) => {
       const ratings = dimensions.map((dimension) => {
         const value = ratingFor(source, dimension);
@@ -156,7 +167,7 @@ register('quality-register', {
         ? `Conflict resolution blocked: ${authorityOverride} cannot override the governing plan; retain the governing source and escalate.`
         : 'Conflict resolution: governing source retained; informative or unknown content cannot override it.';
     const ratingReport = sources.length > 0 ? ` Independent ratings: ${ratingRows.join('; ')}. ${ratingIssues.join('; ') || 'complete'}` : '';
-    return result(`Compared ${sources.length} sources. Weak provenance: ${[...weak].map((source) => source.name).join(', ') || 'none'}. Authority override: ${authorityOverride || 'missing'}. ${resolution} Rule: ${values.conflictRule} ${conflict ? ` Conflict: ${data.conflict}` : ''}.${ratingReport}`, weak.size > 0 || !String(values.conflictRule ?? '').trim() || invalidOverride || ratingIssues.length > 0);
+    return result(`Compared ${sources.length} sources. Weak provenance: ${[...weak].map((source) => source.name).join(', ') || 'none'}. Authority override: ${authorityOverride || 'missing'}. ${resolution} Rule: ${values.conflictRule} ${conflict ? ` Conflict: ${data.conflict}` : ''}.${ratingReport}${issues.length > 0 ? ` Issues: ${issues.join('; ')}.` : ''}`, weak.size > 0 || invalidOverride || ratingIssues.length > 0 || issues.length > 0);
   },
 });
 
@@ -169,7 +180,8 @@ register('failure-chain', {
   evaluate: (values, data) => {
     const present = new Set(values.controls ?? []);
     const missing = data.stages.filter((stage) => !present.has(stage.id));
-    return result(`Chain: ${data.stages.map((stage) => stage.label).join(' → ')}. Missing controls: ${missing.map((stage) => stage.label).join(', ') || 'none'}. Owner: ${values.owner || 'unassigned'}.`, missing.length > 0 || !values.owner);
+    const ownerValid = substantiveText(values.owner, { minLength: 8, minWords: 2 });
+    return result(`Chain: ${data.stages.map((stage) => stage.label).join(' → ')}. Missing controls: ${missing.map((stage) => stage.label).join(', ') || 'none'}. Owner: ${values.owner || 'unassigned'}.${ownerValid ? '' : ' Owner must be a substantive named role, not a placeholder.'}`, missing.length > 0 || !ownerValid);
   },
 });
 
@@ -590,7 +602,9 @@ register('assembly-stepper', {
       }
     }
     if (!known.has(values.failureStage)) violations.push(`unknown failureStage ${values.failureStage}`);
-    return result(`Order: ${order.join(' → ')}. Dependency/order issues: ${violations.join('; ') || 'none'}. Failure stage: ${values.failureStage || 'unassigned'}; fallback: ${values.fallback}`, violations.length > 0 || !values.fallback);
+    else if (values.failureStage !== data.failure.stage) violations.push(`failureStage ${values.failureStage} does not match the seeded ${data.failure.stage} failure`);
+    if (!substantiveText(values.fallback)) violations.push('fallback action missing or placeholder');
+    return result(`Order: ${order.join(' → ')}. Dependency/order issues: ${violations.join('; ') || 'none'}. Failure stage: ${values.failureStage || 'unassigned'}; fallback: ${values.fallback}`, violations.length > 0);
   },
 });
 
@@ -710,24 +724,39 @@ function validPricingRate(value) {
   return typeof value === 'number' && Number.isFinite(value) && Number.isInteger(value) && value >= 0;
 }
 
+function pricingField(pricing, keys) {
+  if (!pricing || typeof pricing !== 'object') return undefined;
+  for (const key of keys) {
+    if (Object.prototype.hasOwnProperty.call(pricing, key)) return pricing[key];
+  }
+  return undefined;
+}
+
 function tokenVariantCost(totals, pricing) {
-  const requiredRates = validPricingRate(pricing?.inputPerMillion) && validPricingRate(pricing?.outputPerMillion) && validPricingRate(pricing?.toolChargePerCall);
-  const cachedRateValid = pricing?.cachedTokensChargedSeparately
+  const toolRate = pricingField(pricing, ['toolChargePerCall', 'toolCharges']);
+  const requiredRates = validPricingRate(pricing?.inputPerMillion) && validPricingRate(pricing?.outputPerMillion) && validPricingRate(toolRate);
+  const separateFlag = pricing?.cachedTokensChargedSeparately;
+  const separateCached = typeof separateFlag === 'boolean'
+    ? separateFlag
+    : separateFlag === undefined
+      ? pricing?.cachedPerMillion !== undefined && pricing?.cachedPerMillion !== null
+      : null;
+  const cachedRateValid = separateCached
     ? validPricingRate(pricing?.cachedPerMillion)
     : (pricing?.cachedPerMillion === undefined || pricing?.cachedPerMillion === null || validPricingRate(pricing?.cachedPerMillion));
-  const cacheSemantics = typeof pricing?.cachedTokensChargedSeparately === 'boolean' && cachedRateValid;
+  const cacheSemantics = separateCached !== null && cachedRateValid;
   if (!requiredRates || !cacheSemantics) {
-    return { available: false, value: null, issue: 'cost unavailable: pricing requires non-negative integer inputPerMillion, outputPerMillion, toolChargePerCall, cachedTokensChargedSeparately, and non-negative integer cachedPerMillion when cached tokens are charged separately' };
+    return { available: false, value: null, issue: 'cost unavailable: pricing requires non-negative integer inputPerMillion, outputPerMillion, toolChargePerCall or toolCharges, optional boolean cachedTokensChargedSeparately (inferred from cachedPerMillion when absent), and non-negative integer cachedPerMillion when cached tokens are charged separately' };
   }
-  const cachedTokens = pricing.cachedTokensChargedSeparately ? totals.cachedTokens : 0;
+  const cachedTokens = separateCached ? totals.cachedTokens : 0;
   const uncachedInputTokens = totals.inputTokens - cachedTokens;
   if (uncachedInputTokens < 0) {
     return { available: false, value: null, issue: 'cost unavailable: cached tokens cannot exceed input tokens' };
   }
   const value = uncachedInputTokens / 1000000 * pricing.inputPerMillion
-    + cachedTokens / 1000000 * (pricing.cachedTokensChargedSeparately ? pricing.cachedPerMillion : 0)
+    + cachedTokens / 1000000 * (separateCached ? pricing.cachedPerMillion : 0)
     + totals.outputTokens / 1000000 * pricing.outputPerMillion
-    + totals.toolCalls * pricing.toolChargePerCall;
+    + totals.toolCalls * toolRate;
   return { available: true, value, issue: '' };
 }
 
@@ -1861,6 +1890,7 @@ function learnerSafeAlternative(type, data) {
     case 'quality-register':
       safe = cloneLabData(data);
       delete safe.rule;
+      for (const source of safe.sources ?? []) delete source.relevance;
       break;
     case 'failure-chain':
       safe = cloneLabData(data);

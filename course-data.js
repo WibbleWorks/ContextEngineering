@@ -13852,7 +13852,12 @@ globalThis.CONTEXT_COURSE = {
           "I know some terms",
           "I am confident using them"
         ],
-        "support": "Review the glossary and foundation lessons before the transfer exercises."
+        "support": "Use the selected response to choose optional terminology support; no response restricts access.",
+        "optionSupport": [
+          "Start with the glossary and Level 101 foundation lessons before attempting transfer exercises.",
+          "Skim glossary terms, then use lesson outcomes to focus practice on unfamiliar concepts.",
+          "Use terminology as a reference while focusing effort on accountability and transfer exercises."
+        ]
       },
       {
         "id": "artifacts",
@@ -13862,7 +13867,12 @@ globalThis.CONTEXT_COURSE = {
           "I can read them with support",
           "I can critique them independently"
         ],
-        "support": "Use the worked examples and text alternatives before attempting independent diagrams or traces."
+        "support": "Use the selected response to choose optional artifact-reading support; no response restricts access.",
+        "optionSupport": [
+          "Work through worked examples and text alternatives before attempting independent diagrams or traces.",
+          "Use architecture artifacts with a checklist, then explain one trace or data contract unaided.",
+          "Attempt independent diagrams and trace critique, then compare your reasoning against model answers."
+        ]
       },
       {
         "id": "evidenceFormat",
@@ -13872,7 +13882,12 @@ globalThis.CONTEXT_COURSE = {
           "Technical specification or test trace",
           "A mix of both"
         ],
-        "support": "Both routes address the same outcomes; choose the format that helps you explain evidence and accountability."
+        "support": "Both routes address the same outcomes; choose the format that helps you explain evidence and accountability.",
+        "optionSupport": [
+          "Choose the business canvas or decision memo route and interpret technical evidence in plain language.",
+          "Choose the technical specification or trace route and explain business outcomes and affected parties.",
+          "Combine both routes, assigning each dossier section the format that best demonstrates evidence and accountability."
+        ]
       },
       {
         "id": "reviewTopics",
@@ -13883,7 +13898,13 @@ globalThis.CONTEXT_COURSE = {
           "Evaluation and risk",
           "No specific topic yet"
         ],
-        "support": "Use the lesson outcomes and source notes to choose a review path; no diagnostic response restricts access."
+        "support": "Use the selected response to choose a review path; no diagnostic response restricts access.",
+        "optionSupport": [
+          "Review Level 101 socio-technical and contract lessons covering stakeholders, incentives, and authority.",
+          "Review Levels 201–301 retrieval, assembly, and evaluation lessons covering data structures and metrics.",
+          "Review evaluation, Token’omics, security, and governance lessons before attempting the capstone.",
+          "Browse lesson outcomes and source notes, then choose a review path; no diagnostic response restricts access."
+        ]
       }
     ]
   }

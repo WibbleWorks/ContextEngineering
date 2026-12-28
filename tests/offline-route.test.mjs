@@ -205,6 +205,29 @@ test('offline direct resource navigations never substitute the HTML app shell', 
   }
 });
 
+test('offline uncached non-shell navigations fail instead of substituting the HTML app shell', async () => {
+  const url = `${origin}/lessons/101/CE-101-01.json`;
+  const cachedIndex = mockResponse('<html>wrong app-shell fallback</html>');
+  const harness = createWorkerHarness(
+    async () => { throw new Error('offline'); },
+    { './index.html': cachedIndex },
+  );
+  const response = await harness.request(url, 'navigate');
+  assert.equal(response.type, 'error');
+  assert.notEqual(response.body, '<html>wrong app-shell fallback</html>');
+});
+
+test('offline app-shell navigations still fall back to the cached shell', async () => {
+  const url = `${origin}/index.html`;
+  const cachedIndex = mockResponse('<html>cached app shell</html>');
+  const harness = createWorkerHarness(
+    async () => { throw new Error('offline'); },
+    { './index.html': cachedIndex },
+  );
+  const response = await harness.request(url, 'navigate');
+  assert.equal(response, cachedIndex);
+});
+
 async function withCourseBrowser(run) {
   mkdirSync(resolve(root, 'test-results'), { recursive: true });
   const tempRoot = mkdtempSync(resolve(root, 'test-results', 'offline-route-'));

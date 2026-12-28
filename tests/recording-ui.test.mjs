@@ -118,6 +118,29 @@ try {
   });
   assert.equal(failedNote.memoryNote, null, 'A failed note save must not remain in memory');
   assert.equal(failedNote.storedNote, null, 'A later save must not persist a residual failed note');
+  const failedEvidence = await quotaPage.evaluate(() => {
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'contextEngineeringCourseProgress') throw new DOMException('Quota exceeded', 'QuotaExceededError');
+      return original.call(this, key, value);
+    };
+    let error = '';
+    try {
+      window.ContextCourse.recordCaseSelection({ id: 'aster', label: 'Aster Health', source: 'course-pack' });
+    } catch (caught) {
+      error = caught.name;
+    } finally {
+      Storage.prototype.setItem = original;
+    }
+    return {
+      error,
+      selected: window.ContextCourse.getProgress().selectedCase,
+      status: document.querySelector('#status-message').textContent,
+    };
+  });
+  assert.equal(failedEvidence.error, 'QuotaExceededError');
+  assert.equal(failedEvidence.selected, null, 'Quota failure must not leave in-memory case selection');
+  assert.match(failedEvidence.status, /could not be saved/i);
   await notePage.close();
 
   const backupPage = await backupContext.newPage();

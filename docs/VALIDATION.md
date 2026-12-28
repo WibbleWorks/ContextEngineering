@@ -2,7 +2,7 @@
 
 **Verification date:** 2026-12-28
 **Command:** `npm run check:final`  
-**Result:** **PASS — round-three Important fix wave, 0 failures; fresh whole-branch review and human release gates remain open.**
+**Result:** **PASS — round-four follow-up fix wave, 0 failures; fresh whole-branch review and human release gates remain open.**
 
 ## Current round-three gate output
 
@@ -11,7 +11,7 @@
 | Strict content validation | `Valid final course: 30 lessons, 242 questions.` | Pass |
 | Generated-data drift | `course-data.js is up to date: 30 lessons, 242 questions.` | Pass |
 | Generated-runtime drift | `course-bundle.js is up to date.` | Pass |
-| Node test suite | `tests 632`, `pass 632`, `fail 0` | Pass |
+| Node test suite | `tests 638`, `pass 638`, `fail 0` | Pass |
 | Capstone UI smoke | `Capstone UI smoke passed: self-audit is non-passing; complete local evidence is required and remains unverified.` | Pass |
 | Recovery UI smoke | `Recovery UI smoke passed: invalid storage is preserved and read-only saves are rejected.` | Pass |
 | Recording UI smoke | `Recording UI smoke passed: validation, export, quota atomicity, later-save isolation, and backup-failure recovery.` | Pass |
@@ -126,11 +126,11 @@ Raw axe results are written to ignored `test-results/*.json` files during the ru
 
 Task 1 received an independent review and fix re-review with no remaining Critical or Important findings. Several later independent reviewers stalled and were interrupted; those tasks have explicit controller reviews and full test evidence, not claimed independent approvals. Focused independent runtime reviews then identified release-blocking defects. At clean HEAD `3c58ca1`, the scoped independent re-review closed every previously reported Critical/Important runtime finding and found no remaining Critical or Important issue in those paths. Its “ready” verdict is limited to that scope, not whole-branch integration or human release. A separate whole-branch independent review at `6d05421` subsequently returned **NO-GO**, with a reproducible persistent completion/certificate bypass and Important curriculum, runtime, lab, offline, accessibility, source, and CI-evidence findings. Those findings supersede any implication of integration readiness; fixes and a fresh whole-branch verdict are required.
 
-Integrated candidate verification subsequently passed **632/632 Node tests** with all 30 browser lesson/lab/quiz flows, security, recording, recovery, offline update, mobile accessibility, targeted quiz, direct-file, and 10 axe states with zero violations. This is command evidence for the integrated fix candidate, not a fresh whole-branch verdict or human approval; independent whole-branch re-review remains required.
+Integrated candidate verification subsequently passed **638/638 Node tests** with all 30 browser lesson/lab/quiz flows, security, recording, recovery, offline update, mobile accessibility, targeted quiz, direct-file, and 10 axe states with zero violations. This is command evidence for the integrated fix candidate, not a fresh whole-branch verdict or human approval; independent whole-branch re-review remains required.
 
-Fresh whole-branch review at `febf5b8` subsequently returned **NO-GO**, reproducing chronology/capstone-evidence bypasses and additional Important review, storage, lab, reflow, source, and CI findings. The 632-test result above is historical evidence only; another fix cycle, complete gate, and independent verdict are required.
+Fresh whole-branch review at `febf5b8` subsequently returned **NO-GO**, reproducing chronology/capstone-evidence bypasses and additional Important review, storage, lab, reflow, source, and CI findings. The 638-test result above is historical evidence only; another fix cycle, complete gate, and independent verdict are required.
 
-A further whole-branch review at `be23f08` confirmed the strict ISO date fix but returned **NO-GO** for unattainable objective evidence, local self-attestation treated as independent capstone completion, non-navigation shell caching, and additional Important findings. Round-three fixes now reject unattainable objective totals, block non-navigation/204/206 shell replacement, enforce future/export chronology, make notes/theme/navigation persistence transactional, and separate local capstone submission from independent completion. The remaining Important wave adds authoritative nano/capstone validation and meaningful-artifact placeholder rejection, firm validator blueprint mapping, non-passing formative review wording, review-schedule consistency, correlated trace IDs/valid parents, corrected no-answer labels, genuine numeric X1 items, answer-cue/source-traceability repairs, and fail-closed/redacted lab and Token’omics semantics. Current gate: **632/632 Node tests** plus all browser/security/focus/axe suites. A fresh independent whole-branch verdict is required and human gates are not claimed.
+A fresh whole-branch review at `5a400f5` confirmed the prior critical/content/lab hardening fixes were closed but returned **NO-GO** for Important persisted-invalid-state mutations, ignored persistence failures on evidence/import paths, uncached non-shell offline HTML fallback, remaining quality-register/assembly/contract-builder/failure-chain bypasses and relevance exposure, a Token’omics pricing field-contract mismatch, and identical area-level diagnostic support. Round-four fixes now validate every persisted candidate with the strict loader, preserve original completion evidence across retakes, block invalidating case/proposal/nano overwrites, reject/restore failed evidence and import saves, restrict offline shell fallback to shell-route navigations, close those lab bypasses/redactions, accept the authored `toolCharges` pricing shape with inferred cache semantics, and provide option-specific diagnostic support. Current gate: **638/638 Node tests** plus all browser/security/focus/axe suites. A fresh independent whole-branch verdict is required and human gates are not claimed.
 
 Resolved Minor: the ordering-focus fallback now targets `.ordering-list[data-question-id]` directly and has a standalone-list regression. Normal direction-button and fallback focus paths pass. An optional immutable `getProgress()` snapshot remains a hardening consideration, not a claimed requirement.
 

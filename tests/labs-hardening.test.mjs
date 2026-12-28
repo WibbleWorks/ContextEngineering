@@ -15,6 +15,8 @@ const lessons = flattenLessons(course);
 const lessonPaths = {
   'CE-101-01': 'lessons/101/CE-101-01.json',
   'CE-101-05': 'lessons/101/CE-101-05.json',
+  'CE-101-04': 'lessons/101/CE-101-04.json',
+  'CE-101-06': 'lessons/101/CE-101-06.json',
   'CE-201-08': 'lessons/201/CE-201-08.json',
   'CE-201-11': 'lessons/201/CE-201-11.json',
   'CE-201-12': 'lessons/201/CE-201-12.json',
@@ -116,8 +118,9 @@ test('learner alternatives redact protected answer keys and expected records acr
 
   const qualityData = structuredClone(loadLesson('CE-101-05').lab.data);
   qualityData.rule = 'secret-conflict-rule';
+  qualityData.sources[0].relevance = 'secret-relevance-answer';
   const qualityAlternative = labTextAlternative(qualityData, 'quality-register');
-  assert.doesNotMatch(qualityAlternative, /secret-conflict-rule/);
+  assert.doesNotMatch(qualityAlternative, /secret-conflict-rule|secret-relevance-answer|&quot;relevance&quot;\s*:/);
   assert.match(qualityAlternative, /Approved care plan v3/);
 
   const assemblyData = structuredClone(loadLesson('CE-301-13').lab.data);
@@ -219,6 +222,58 @@ test('quality-register requires independent ratings even when rating keys are om
   }, data, {});
   assert.equal(noSources.warning, true);
   assert.match(noSources.text, /source|rating/i);
+});
+
+test('quality-register, contract-builder, failure-chain, and assembly reject narrow or placeholder bypasses', () => {
+  const quality = loadLesson('CE-101-05').lab.data;
+  const singleSource = evaluateLab('quality-register', {
+    selectedSources: ['plan'],
+    authorityOverride: 'governing',
+    conflictRule: 'x',
+    'plan.relevance': 'high',
+    'plan.authority': 'high',
+    'plan.freshness': 'low',
+    'plan.provenance': 'high',
+  }, quality, {});
+  assert.equal(singleSource.warning, true);
+  assert.match(singleSource.text, /at least two|conflict|placeholder|rule/i);
+
+  const contract = loadLesson('CE-101-04').lab.data;
+  const contractBypass = evaluateLab('contract-builder', {
+    requiredSources: contract.requiredSources.map((source) => source.id),
+    stressScenario: '',
+    permittedAction: 'x',
+    approver: 'x',
+    absenceRule: 'x',
+  }, contract, {});
+  assert.equal(contractBypass.warning, true);
+  assert.match(contractBypass.text, /stress|permitted action|approver|absence rule|placeholder/i);
+
+  const failure = loadLesson('CE-101-06').lab.data;
+  const failureBypass = evaluateLab('failure-chain', {
+    controls: failure.stages.map((stage) => stage.id),
+    owner: 'x',
+  }, failure, {});
+  assert.equal(failureBypass.warning, true);
+  assert.match(failureBypass.text, /owner|placeholder|substantive/i);
+
+  const assembly = loadLesson('CE-301-13').lab.data;
+  const validOrder = assembly.stages.map((stage) => stage.id).join(',');
+  const wrongStage = assembly.stages.find((stage) => stage.id !== assembly.failure.stage).id;
+  const mismatch = evaluateLab('assembly-stepper', {
+    order: validOrder,
+    failureStage: wrongStage,
+    fallback: assembly.failure.fallback,
+  }, assembly, {});
+  assert.equal(mismatch.warning, true);
+  assert.match(mismatch.text, /failureStage|match|failure/i);
+  const placeholderFallback = evaluateLab('assembly-stepper', {
+    order: validOrder,
+    failureStage: assembly.failure.stage,
+    fallback: 'x',
+  }, assembly, {});
+  assert.equal(placeholderFallback.warning, true);
+  assert.match(placeholderFallback.text, /fallback|placeholder/i);
 });
 
 test('architecture-options rejects minimal evidence without a comparison matrix', () => {

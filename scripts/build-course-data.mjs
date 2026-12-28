@@ -123,8 +123,8 @@ function validateDiagnostic(diagnostic) {
     fail('Invalid diagnostic.json: diagnostic must be ungraded and must not lock content.');
   }
   const expected = ['terminology', 'artifacts', 'evidenceFormat', 'reviewTopics'];
-  if (diagnostic.areas.length !== expected.length || diagnostic.areas.some((area, index) => !isObject(area) || area.id !== expected[index] || typeof area.question !== 'string' || typeof area.support !== 'string' || !Array.isArray(area.options) || area.options.length === 0 || area.options.some((option) => typeof option !== 'string' || !option.trim()))) {
-    fail('Invalid diagnostic.json: expected four labelled ungraded areas with options and support text.');
+  if (diagnostic.areas.length !== expected.length || diagnostic.areas.some((area, index) => !isObject(area) || area.id !== expected[index] || typeof area.question !== 'string' || typeof area.support !== 'string' || !Array.isArray(area.options) || area.options.length === 0 || area.options.some((option) => typeof option !== 'string' || !option.trim()) || !Array.isArray(area.optionSupport) || area.optionSupport.length !== area.options.length || area.optionSupport.some((support) => typeof support !== 'string' || !support.trim()))) {
+    fail('Invalid diagnostic.json: expected four labelled ungraded areas with options, optionSupport text for every option, and support text.');
   }
   return diagnostic;
 }

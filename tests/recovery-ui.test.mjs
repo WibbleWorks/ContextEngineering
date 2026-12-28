@@ -29,6 +29,41 @@ try {
   }));
   assert.equal(stored.original, '{invalid-json');
   assert.equal(stored.backup, '{invalid-json');
+  await page.evaluate(() => {
+    window.__originalSetItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'contextEngineeringCourseProgress') throw new DOMException('Quota exceeded', 'QuotaExceededError');
+      return window.__originalSetItem.call(this, key, value);
+    };
+  });
+  const payload = JSON.stringify({
+    format: 'context-engineering-progress',
+    version: 1,
+    courseId: 'context-engineering',
+    exportedAt: '2026-12-27T00:00:00Z',
+    progress: {
+      version: 1,
+      completedLessons: [],
+      quizAttempts: {},
+      notes: {},
+      currentLessonId: null,
+      reviewQueue: [],
+      reviewSchedule: {},
+      theme: 'light',
+      lastVisited: null,
+    },
+  });
+  await page.locator('#import-file').setInputFiles({ name: 'progress.json', mimeType: 'application/json', buffer: Buffer.from(payload) });
+  await page.waitForFunction(() => /import rejected|could not be saved/i.test(document.querySelector('#status-message').textContent));
+  const afterFailedImport = await page.evaluate(() => ({
+    status: document.querySelector('#status-message').textContent,
+    exportDisabled: document.querySelector('#export-button').disabled,
+    original: localStorage.getItem('contextEngineeringCourseProgress'),
+  }));
+  assert.match(afterFailedImport.status, /import rejected|could not be saved/i);
+  assert.equal(afterFailedImport.exportDisabled, true, 'A failed import while read-only must not unlock Export');
+  assert.equal(afterFailedImport.original, '{invalid-json', 'A failed import must not mutate stored invalid data');
+  await page.evaluate(() => { Storage.prototype.setItem = window.__originalSetItem; });
   console.log('Recovery UI smoke passed: invalid storage is preserved and read-only saves are rejected.');
 } finally {
   await browser.close();

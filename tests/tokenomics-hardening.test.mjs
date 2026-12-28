@@ -56,6 +56,38 @@ test('cached token pricing charges the cached subset once instead of double char
   assert.equal(bundledResult.warning, false);
 });
 
+test('authored lesson pricing shape with toolCharges and inferred cache semantics is accepted when populated', () => {
+  const data = structuredClone(lesson16());
+  data.pricing = {
+    inputPerMillion: 10,
+    outputPerMillion: 20,
+    cachedPerMillion: 2,
+    toolCharges: 3,
+    note: 'Fictional rate fixture for contract test only',
+  };
+  const variant = data.sensitivityExtension.variants.find((candidate) => candidate.id === 'smaller-retrieval');
+  variant.expectedCost = 18.436;
+  const result = evaluateLab('tokenomics-calculator', tokenValues(data, 'smaller-retrieval'), data, {});
+  assert.equal(result.variant.arithmeticMatches, true);
+  assert.equal(result.variant.costAvailable, true);
+  assert.ok(Math.abs(result.variant.cost - 18.436) < 1e-9);
+  assert.equal(result.warning, false);
+
+  const bundled = structuredClone(data);
+  bundled.pricing.cachedPerMillion = null;
+  const bundledVariant = bundled.sensitivityExtension.variants.find((candidate) => candidate.id === 'smaller-retrieval');
+  bundledVariant.expectedCost = 18.46;
+  const bundledResult = evaluateLab('tokenomics-calculator', tokenValues(bundled, 'smaller-retrieval'), bundled, {});
+  assert.equal(bundledResult.variant.arithmeticMatches, true);
+  assert.ok(Math.abs(bundledResult.variant.cost - 18.46) < 1e-9);
+  assert.equal(bundledResult.warning, false);
+
+  const missing = structuredClone(lesson16());
+  const missingResult = evaluateLab('tokenomics-calculator', tokenValues(missing, 'smaller-retrieval'), missing, {});
+  assert.equal(missingResult.variant.costAvailable, false);
+  assert.match(missingResult.text, /cost unavailable/i);
+});
+
 test('negative or fractional pricing rates fail closed instead of producing negative cost', () => {
   for (const rates of [
     { inputPerMillion: -100, outputPerMillion: 10, cachedPerMillion: 2, cachedTokensChargedSeparately: true, toolChargePerCall: 1 },

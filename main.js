@@ -9,6 +9,7 @@ import {
   exportProgress,
   importProgress,
   loadProgressResult,
+  normaliseProgress,
   recordCaseSelection as recordLocalCaseSelection,
   recordNanoProject as recordNanoProjectEvidence,
   recordProposalReview as recordLocalProposalReview,
@@ -109,13 +110,18 @@ function persist(next = null) {
   }
   const candidate = next ?? progress;
   try {
-    saveProgress(localStorage, candidate);
+    const clean = normaliseProgress(candidate, lessons, {
+      requirePassingAttempts: true,
+      capstone: course.capstone,
+      nanoProjects: course.nanoProjects,
+    });
+    saveProgress(localStorage, clean);
+    progress = clean;
   } catch (error) {
     lastPersistError = error;
     setStatus(`Progress could not be saved: ${error.message}`, true);
     return false;
   }
-  progress = candidate;
   updateProgress();
   return true;
 }
@@ -295,7 +301,7 @@ function renderNanoProject(lesson) {
       const next = spec.id === 'PhD'
         ? completeMilestone(progress, 'PHD-NANO', evidence, spec)
         : recordNanoProjectEvidence(progress, spec.id, evidence, spec);
-      persist(next);
+      if (!persist(next)) return;
       renderSidebar();
       renderPagination(lesson);
       button.textContent = 'Nano-project recorded';
@@ -381,7 +387,7 @@ function renderProposalReview(lesson) {
         localAttestation: attestation.checked,
         attestationStatus: 'unverified-local',
       }, lessons);
-      persist(next);
+      if (!persist(next)) return;
       renderSidebar();
       renderPagination(lesson);
       button.textContent = 'Update local proposal review';
@@ -464,10 +470,16 @@ function renderCaseSelector(lesson) {
     }
     try {
       const next = recordLocalCaseSelection(progress, { id: selector.value, label: COURSE_CASE_LABELS[selector.value] ?? selector.value, source: 'course-pack' }, lessons);
-      persist(next);
+      if (!persist(next)) {
+        selector.value = progress.selectedCase?.source === 'course-pack' ? progress.selectedCase.id : '';
+        ownFields.hidden = selector.value !== 'own-organisation';
+        return;
+      }
       showSelectedGuidance();
       setStatus('Fictional case selection saved locally for transfer guidance.');
     } catch (error) {
+      selector.value = progress.selectedCase?.source === 'course-pack' ? progress.selectedCase.id : '';
+      ownFields.hidden = selector.value !== 'own-organisation';
       setStatus(`Case selection rejected: ${error.message}`, true);
     }
   });
@@ -485,7 +497,7 @@ function renderCaseSelector(lesson) {
         equivalentProtections: ownProtections.checked,
         attestationStatus: 'unverified-local',
       }, lessons);
-      persist(next);
+      if (!persist(next)) return;
       showSelectedGuidance();
       setStatus('Own-case selection saved with unverified local attestations; authorisation and equivalent protections still require artifact evidence.');
     } catch (error) {
@@ -540,7 +552,8 @@ function renderDiagnostic(lesson) {
     const list = makeElement('ul');
     for (const { area, select } of selected) {
       const selectedText = select.selectedOptions[0]?.textContent ?? '';
-      list.append(makeElement('li', '', `Selected: ${selectedText} — ${area.support}`));
+      const support = area.optionSupport?.[select.selectedIndex] ?? area.support;
+      list.append(makeElement('li', '', `Selected: ${selectedText} — ${support}`));
     }
     output.append(makeElement('p', '', 'Optional support only — no content is locked and no score was recorded.'), list);
   });
@@ -774,21 +787,21 @@ const api = {
     const next = projectId === 'PhD'
       ? completeMilestone(progress, 'PHD-NANO', evidence, spec)
       : recordNanoProjectEvidence(progress, projectId, evidence, spec);
-    persist(next);
+    if (!persist(next)) throw lastPersistError;
     renderSidebar();
     return progress;
   },
   recordProposalReview(review) {
     if (progressReadOnly) throw new Error('Progress is read-only until a valid backup is imported.');
     const next = recordLocalProposalReview(progress, review, lessons);
-    persist(next);
+    if (!persist(next)) throw lastPersistError;
     renderSidebar();
     return progress;
   },
   recordCaseSelection(selection) {
     if (progressReadOnly) throw new Error('Progress is read-only until a valid backup is imported.');
     const next = recordLocalCaseSelection(progress, selection, lessons);
-    persist(next);
+    if (!persist(next)) throw lastPersistError;
     if (currentLessonId) {
       const lesson = lessons.find((item) => item.id === currentLessonId);
       if (lesson) renderExercise(lesson);
@@ -800,7 +813,7 @@ const api = {
     if (progressReadOnly) throw new Error('Progress is read-only until a valid backup is imported.');
     if (!canAccess('CE-PHD-30')) throw new Error('Lesson 30 is locked until its prerequisites and proposal review are complete.');
     const next = recordIndependentCapstone(progress, course.capstone, scores, options);
-    persist(next);
+    if (!persist(next)) throw lastPersistError;
     renderSidebar();
     return progress;
   },
@@ -909,12 +922,13 @@ byId('import-file').addEventListener('change', async (event) => {
     const next = importProgress(await file.text(), lessons, course.capstone, course.nanoProjects);
     const wasReadOnly = progressReadOnly;
     progressReadOnly = false;
+    let saved = false;
     try {
-      persist(next);
-    } catch (error) {
-      progressReadOnly = wasReadOnly;
-      throw error;
+      saved = persist(next);
+    } finally {
+      if (!saved) progressReadOnly = wasReadOnly;
     }
+    if (!saved) throw lastPersistError;
     elements.export.disabled = false;
     elements.export.textContent = 'Export';
     applyTheme();
