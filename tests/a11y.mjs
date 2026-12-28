@@ -26,6 +26,12 @@ const page = await context.newPage();
 const reports = [];
 
 async function scan(name) {
+  await page.evaluate(async () => {
+    await Promise.all(document.getAnimations()
+      .filter((animation) => animation.effect?.getTiming?.().iterations !== Infinity)
+      .map((animation) => animation.finished.catch(() => {})));
+    await new Promise((resolveFrame) => requestAnimationFrame(() => requestAnimationFrame(resolveFrame)));
+  });
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
   writeFileSync(resolve(output, `${name}.json`), JSON.stringify(results, null, 2));
   reports.push({ name, violations: results.violations });
