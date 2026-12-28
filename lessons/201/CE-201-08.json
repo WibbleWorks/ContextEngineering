@@ -1,0 +1,189 @@
+{
+  "id": "CE-201-08",
+  "number": 8,
+  "level": "201",
+  "title": "Retrieval Foundations",
+  "subtitle": "Indexing, query formulation, retrieval, and grounding are different stages",
+  "estimatedMinutes": 40,
+  "difficulty": "intermediate",
+  "prerequisites": ["CE-201-07"],
+  "outcomes": [
+    "Describe indexing, query formulation, retrieval, and grounding as separate stages.",
+    "Compare lexical, vector, and hybrid retrieval conceptually.",
+    "Build a small recall test with relevant and non-relevant queries."
+  ],
+  "concepts": ["indexing", "lexical retrieval", "vector retrieval", "hybrid retrieval", "recall", "grounding"],
+  "openingExample": "Aster staff search for ‘missed follow-up’, while a referral letter says ‘appointment not attended’; a purely lexical system misses the relevant record.",
+  "businessLens": "Retrieval determines whether staff can find evidence needed for continuity and timely action. A miss can become a service failure before generation begins.",
+  "technicalLens": "Query representation and indexing affect recall before the model generates anything. Semantic similarity can help paraphrases but can also retrieve merely similar irrelevant records.",
+  "content": [
+    {
+      "heading": "Separate the stages",
+      "body": "<p>Indexing determines what can be found and which metadata travels with it. Query formulation expresses the information need. Retrieval returns candidates. Grounding concerns whether the generated claims are actually supported by the retrieved evidence.</p><p>A failure at one stage cannot be diagnosed correctly by looking only at the final answer.</p>"
+    },
+    {
+      "heading": "Lexical, vector, and hybrid",
+      "body": "<p>Lexical retrieval matches terms and can work well for exact identifiers and terminology. Vector retrieval represents semantic similarity and may connect paraphrases. Hybrid approaches combine signals, but no approach guarantees relevance or grounding in every case.</p><p>Compare them on representative queries, including exact IDs, paraphrases, ambiguous terms, and questions with no valid answer.</p>"
+    },
+    {
+      "heading": "Test recall before generation",
+      "body": "<p>Build a small labeled set with relevant and non-relevant queries. Inspect whether required documents appear in the candidate set and whether permission filters run early enough.</p><p>Recall is not the final goal. The selected evidence must support the answer, and the system must abstain when no adequate evidence exists.</p>"
+    }
+  ],
+  "workedExample": {
+    "scenario": "Aster’s lexical search for ‘missed follow-up’ fails to find a letter that says ‘appointment not attended’.",
+    "steps": [
+      "Record the query, index terms, and empty result set.",
+      "Test a semantic or hybrid representation against the paraphrase.",
+      "Inspect whether the retrieved letter is relevant rather than merely similar.",
+      "Add a no-valid-answer query and verify that the system abstains instead of inventing support."
+    ],
+    "result": "The paraphrase may be recovered, but recall and grounding still require separate evaluation. Similarity alone is not evidence of correctness."
+  },
+  "exercise": {
+    "guided": ["Run three supplied queries against a tiny fictional index and label hits and misses."],
+    "variation": ["Add a paraphrase and a query with no valid answer."],
+    "transfer": ["Define a baseline retrieval set and recall-oriented test for your selected case."]
+  },
+  "misconception": {
+    "claim": "Retrieval guarantees a grounded answer.",
+    "selfCheck": "Inspect top-k evidence, claim-level support, and an abstention case separately."
+  },
+  "failureModes": [
+    {"mode": "Index drift", "signal": "New or updated sources are absent from search results.", "response": "Version and monitor the index lifecycle."},
+    {"mode": "Late permission filtering", "signal": "Unauthorised candidates appear before filtering.", "response": "Enforce tenant and purpose restrictions before exposure."},
+    {"mode": "Forced answer", "signal": "No relevant document exists but the system generates one anyway.", "response": "Include no-answer cases and measure abstention."}
+  ],
+  "lab": {
+    "type": "retrieval-lab",
+    "title": "Compare retrieval and no-answer behavior",
+    "description": "Run exact, paraphrase, and unanswerable queries against a fictional index and inspect candidates.",
+    "data": {
+      "documents": [
+        {"id": "referral-17", "text": "Appointment not attended; coordinator review required", "tenant": "aster", "permission": "care:read"},
+        {"id": "policy-3", "text": "Approved follow-up policy version 3", "tenant": "aster", "permission": "policy:read"},
+        {"id": "shipment-9", "text": "Northstar shipment delayed at depot", "tenant": "northstar", "permission": "shipment:read"}
+      ],
+      "queries": [
+        {"id": "exact", "text": "appointment not attended", "expected": ["referral-17"]},
+        {"id": "paraphrase", "text": "missed follow-up", "expected": ["referral-17"]},
+        {"id": "unanswerable", "text": "approved lunar delivery schedule", "expected": []}
+      ]
+    }
+  },
+  "quiz": {
+    "passingScore": 70,
+    "sampleSize": 5,
+    "questions": [
+      {
+        "id": "CE-201-08-Q1", "type": "ordering", "cognitiveLevel": "recall",
+        "question": "Order the retrieval and grounding stages.",
+        "options": [
+          {"id": "a", "text": "Indexing"},
+          {"id": "b", "text": "Query formulation"},
+          {"id": "c", "text": "Candidate retrieval"},
+          {"id": "d", "text": "Claim grounding"}
+        ],
+        "correctOrder": ["a", "b", "c", "d"],
+        "explanation": "These are distinct stages. A final answer cannot diagnose which earlier stage failed without inspecting each one.",
+        "difficulty": "intermediate", "concept": "retrieval stages"
+      },
+      {
+        "id": "CE-201-08-Q2", "type": "multi-select", "cognitiveLevel": "recall",
+        "question": "Which statements about retrieval approaches are accurate? Select all that apply.",
+        "options": [
+          {"id": "b", "text": "Vector retrieval can represent semantic similarity"},
+          {"id": "d", "text": "Hybrid retrieval removes the need for grounding checks when lexical and vector rankings agree"},
+          {"id": "a", "text": "Lexical retrieval can match exact terms and identifiers"},
+          {"id": "c", "text": "Hybrid approaches can combine signals"}
+        ],
+        "correctOptionIds": ["a", "b", "c"],
+        "explanation": "Each approach has useful capabilities and limitations. None guarantees relevance or grounding in every case.",
+        "difficulty": "intermediate", "concept": "retrieval approaches"
+      },
+      {
+        "id": "CE-201-08-Q3", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "Which approach is a reasonable candidate for Aster’s ‘missed follow-up’ paraphrase?",
+        "options": [
+          {"id": "b", "text": "Keep lexical retrieval because more documents resolve paraphrases"},
+          {"id": "c", "text": "Choose vector retrieval because similarity proves grounding for paraphrases"},
+          {"id": "d", "text": "Increase candidates because a larger retrieved set resolves paraphrases"},
+          {"id": "a", "text": "Test semantic or hybrid retrieval and inspect the returned evidence"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Semantic or hybrid retrieval may connect the paraphrase, but the returned evidence still needs relevance and permission checks.",
+        "difficulty": "intermediate", "concept": "paraphrase retrieval"
+      },
+      {
+        "id": "CE-201-08-Q4", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "Which query variation improves the retrieval test set?",
+        "options": [
+          {"id": "a", "text": "Add a paraphrase and an unanswerable query"},
+          {"id": "b", "text": "Repeat exact retrieval queries and exclude paraphrases"},
+          {"id": "c", "text": "Remove unanswerable queries to simplify recall tests"},
+          {"id": "d", "text": "Use only document titles as queries"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Paraphrases test representation and unanswerable queries test whether the system avoids unsupported generation.",
+        "difficulty": "intermediate", "concept": "test variation"
+      },
+      {
+        "id": "CE-201-08-Q5", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "No relevant document exists for a query. What should the system do?",
+        "options": [
+          {"id": "b", "text": "Return a similar document as query evidence"},
+          {"id": "c", "text": "Use prior knowledge and cite the closest document as support"},
+          {"id": "a", "text": "Abstain or escalate according to the task contract"},
+          {"id": "d", "text": "Broaden the query until a candidate appears and use it as support"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "No-answer behavior is part of retrieval quality. Similarity is not permission to fabricate support.",
+        "difficulty": "intermediate", "concept": "no-answer behavior"
+      },
+      {
+        "id": "CE-201-08-Q6", "type": "multiple-choice", "cognitiveLevel": "analysis",
+        "question": "Why are recall and grounding different metrics?",
+        "options": [
+          {"id": "b", "text": "Recall measures candidate precision; grounding measures how many documents the index contains"},
+          {"id": "c", "text": "Recall measures whether answer claims are supported; grounding measures whether relevant candidates were retrieved"},
+          {"id": "a", "text": "Recall concerns finding relevant candidates; grounding concerns whether claims are supported by evidence"},
+          {"id": "d", "text": "Grounding and recall are interchangeable because both evaluate the retrieved candidate set"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "A system can retrieve relevant material and still make unsupported claims, or fail to retrieve material needed for a correct answer.",
+        "difficulty": "intermediate", "concept": "recall versus grounding"
+      },
+      {
+        "id": "CE-201-08-Q7", "type": "multiple-choice", "cognitiveLevel": "failure",
+        "question": "Which practice challenges ‘retrieval guarantees grounding’?",
+        "options": [
+          {"id": "a", "text": "Inspect top-k evidence, claim-level support, and abstention separately"},
+          {"id": "b", "text": "Treat vector similarity as proof that the answer is grounded"},
+          {"id": "c", "text": "Judge grounding by answer fluency rather than evidence support"},
+          {"id": "d", "text": "Rely on citation count rather than claim-level evidence support"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Retrieved content can be irrelevant, misread, or insufficient. Grounding requires claim-level evaluation.",
+        "difficulty": "intermediate", "concept": "grounding misconception"
+      },
+      {
+        "id": "CE-201-08-Q8", "type": "multiple-choice", "cognitiveLevel": "artifact",
+        "question": "A result table shows that the required document never entered the candidate set. What is the diagnosis?",
+        "options": [
+          {"id": "b", "text": "A reranking failure; promoting candidates will recover the missing document"},
+          {"id": "c", "text": "A grounding failure; regenerating the answer from the same candidates will restore recall"},
+          {"id": "d", "text": "Proof that the document is irrelevant, so no further query or index analysis is needed"},
+          {"id": "a", "text": "A recall failure; reranking cannot recover a document that was never retrieved"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Reranking orders existing candidates. It cannot recover a required document absent from retrieval.",
+        "difficulty": "intermediate", "concept": "recall artifact"
+      }
+    ]
+  },
+  "sources": [
+    {"id": "F1", "title": "Lewis et al., Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks", "url": "https://arxiv.org/abs/2005.11401"},
+    {"id": "F5", "title": "Gu et al., A Survey on LLM-as-a-Judge", "url": "https://arxiv.org/html/2411.15594v3"}
+  ],
+  "casePacks": ["northstar", "aster", "meridian"]
+}

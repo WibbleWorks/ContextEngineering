@@ -1,0 +1,208 @@
+{
+  "id": "CE-401-19",
+  "number": 19,
+  "level": "401",
+  "title": "Observability, Tracing, and Reliability",
+  "subtitle": "Reconstruct decisions without creating a sensitive-data lake",
+  "estimatedMinutes": 45,
+  "difficulty": "expert",
+  "prerequisites": ["CE-301-18"],
+  "outcomes": [
+    "Instrument context sources, assembly decisions, model/tool calls, and human outcomes with correlated traces.",
+    "Define reliability and service measures, including fallback and escalation.",
+    "Diagnose a failure while limiting sensitive-data exposure in logs."
+  ],
+  "concepts": ["observability", "correlated traces", "reliability", "redaction", "fallback"],
+  "openingExample": "Northstar receives intermittent bad recommendations, but the team cannot tell which policy version, retrieval result, tool state, or retry produced them.",
+  "businessLens": "Operators need to detect service degradation, understand impact, and assign incident ownership. Reliability includes safe fallback and escalation, not only uptime.",
+  "technicalLens": "Traces must connect context provenance and system events without becoming an uncontrolled store of sensitive content. Logs alone do not provide observability.",
+  "content": [
+    {
+      "heading": "Correlate the decision path",
+      "body": "<p>Link request ID, source and index versions, retrieval IDs, assembly branches, model and tool calls, retries, fallback, and human outcome. A final-answer log cannot explain which context or branch produced it. Span identifiers and parent links reconstruct the decision path; timestamps alone do not establish global ordering because clocks can skew and traces can be incomplete.</p><p>Use the minimum metadata needed to reconstruct the decision. Full documents and sensitive prompts should not be copied indiscriminately into logs.</p>"
+    },
+    {
+      "heading": "Measure reliable service",
+      "body": "<p>Define service and reliability measures around successful, safe outcomes: availability, latency, fallback rate, escalation rate, unsupported-claim rate, and recovery time. Set owners and actions for thresholds.</p><p>A fallback is reliable only if it preserves essential service, accountability, and security controls rather than silently degrading them.</p>"
+    },
+    {
+      "heading": "Redact by design",
+      "body": "<p>Prefer source IDs, versions, hashes, timestamps, and status codes over raw sensitive content. Trace-context propagation fields must not contain personal or sensitive data. Define retention and access rules for traces, and test whether an investigator can reconstruct the event without seeing unnecessary personal or confidential data.</p><p>More logging is not always better. Observability is the ability to understand and act on system behavior.</p>"
+    }
+  ],
+  "workedExample": {
+    "scenario": "Northstar’s supplied variation trace shows an old policy version and a retrieval timeout that triggered fallback; the baseline trace is healthy.",
+    "steps": [
+      "Correlate the request with policy version, index version, retrieval ID, timeout, and fallback branch.",
+      "Identify the versioning and reliability causes rather than inspecting only the final answer.",
+      "Redact document content while retaining source IDs, hashes, timestamps, and status.",
+      "Assign an owner, alert threshold, rollback, and recovery test."
+    ],
+    "result": "The team can diagnose and act on the failure while limiting sensitive-data exposure."
+  },
+  "exercise": {
+    "guided": ["Annotate a supplied trace with source versions, timestamps, branches, and outcome."],
+    "variation": ["Apply the supplied stale-source and retrieval-timeout variation, then define alerts, fallback, and rollback."],
+    "transfer": ["Write an observability/reliability plan with trace fields, redaction, service measures, owners, and escalation for your case."]
+  },
+  "misconception": {
+    "claim": "Logs equal observability, and more logging is always better.",
+    "selfCheck": "Reconstruct a decision from the trace while confirming that unnecessary personal or confidential content is absent."
+  },
+  "failureModes": [
+    {"mode": "Sensitive logs", "signal": "Raw customer or care content is copied into broadly accessible traces.", "response": "Redact and minimise logged content with retention and access controls."},
+    {"mode": "Incomplete traces", "signal": "The team cannot identify source version or fallback branch.", "response": "Correlate required metadata across the decision path."},
+    {"mode": "Silent fallback", "signal": "Degraded operation bypasses review or security controls.", "response": "Test fallback against essential service and accountability requirements."}
+  ],
+  "lab": {
+    "type": "trace-lab",
+    "title": "Reconstruct a degraded decision",
+    "description": "Inspect a correlated trace, identify failure causes, and design redacted alerts and recovery.",
+    "data": {
+      "traceId": "req-742",
+      "decisionTime": "2026-12-27T10:00:00Z",
+      "events": [
+        {"stage": "source", "eventId": "event-source-742", "traceId": "req-742", "spanId": "span-source-742", "parentSpanId": null, "timestamp": "2026-12-27T09:59:50Z", "policyVersion": "3.1", "indexVersion": "19", "effectiveDate": "2026-12-01", "status": "current"},
+        {"stage": "retrieval", "eventId": "event-retrieval-742", "traceId": "req-742", "spanId": "span-retrieval-742", "parentSpanId": "span-source-742", "timestamp": "2026-12-27T09:59:52Z", "retrievalId": "ret-100", "status": "success", "durationMs": 800},
+        {"stage": "assembly", "eventId": "event-assembly-742", "traceId": "req-742", "spanId": "span-assembly-742", "parentSpanId": "span-retrieval-742", "timestamp": "2026-12-27T09:59:53Z", "branch": "standard", "status": "completed"},
+        {"stage": "model", "eventId": "event-model-742", "traceId": "req-742", "spanId": "span-model-742", "parentSpanId": "span-assembly-742", "callId": "model-call-742", "timestamp": "2026-12-27T09:59:54Z", "status": "completed", "durationMs": 4200, "modelVersion": "fictional-model-1"},
+        {"stage": "tool", "eventId": "event-tool-742", "traceId": "req-742", "spanId": "span-tool-742", "parentSpanId": "span-model-742", "callId": "route-check-742", "timestamp": "2026-12-27T09:59:56Z", "status": "completed", "durationMs": 700, "toolVersion": "5"},
+        {"stage": "outcome", "eventId": "event-outcome-742", "traceId": "req-742", "spanId": "span-outcome-742", "parentSpanId": "span-tool-742", "timestamp": "2026-12-27T10:00:00Z", "status": "completed", "owner": "Operations controller"}
+      ],
+      "variation": {
+        "traceId": "req-743",
+        "decisionTime": "2026-12-27T10:05:00Z",
+        "events": [
+          {"stage": "source", "eventId": "event-source-743", "traceId": "req-743", "spanId": "span-source-743", "parentSpanId": null, "timestamp": "2026-12-27T10:04:50Z", "policyVersion": "3.0", "indexVersion": "18", "effectiveDate": "2026-01-01", "status": "stale"},
+          {"stage": "retrieval", "eventId": "event-retrieval-743", "traceId": "req-743", "spanId": "span-retrieval-743", "parentSpanId": "span-source-743", "timestamp": "2026-12-27T10:04:55Z", "retrievalId": "ret-101", "status": "timeout", "durationMs": 3000, "thresholdMs": 2000},
+          {"stage": "fallback", "eventId": "event-fallback-743", "traceId": "req-743", "spanId": "span-fallback-743", "parentSpanId": "span-retrieval-743", "timestamp": "2026-12-27T10:04:58Z", "branch": "manual-review", "status": "triggered"},
+          {"stage": "model", "eventId": "event-model-743", "traceId": "req-743", "spanId": "span-model-743", "parentSpanId": "span-fallback-743", "callId": "model-call-743", "timestamp": "2026-12-27T10:04:59Z", "status": "suppressed", "durationMs": 0, "modelVersion": "fictional-model-1"},
+          {"stage": "tool", "eventId": "event-tool-743", "traceId": "req-743", "spanId": "span-tool-743", "parentSpanId": "span-model-743", "callId": "route-check-743", "timestamp": "2026-12-27T10:04:59Z", "status": "not-executed", "durationMs": 0, "toolVersion": "5"},
+          {"stage": "outcome", "eventId": "event-outcome-743", "traceId": "req-743", "spanId": "span-outcome-743", "parentSpanId": "span-tool-743", "timestamp": "2026-12-27T10:05:00Z", "status": "escalated", "owner": "Operations incident owner"}
+        ]
+      },
+      "unsafeLog": {"fullCustomerDocument": true, "rawPatientMessage": true},
+      "safeLog": {"sourceId": "policy-3", "contentHash": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef", "fictional": true, "timestamp": "2026-12-27T10:00:00Z", "status": "completed"},
+      "alert": {"condition": "retrieval timeout or stale required source", "action": "Escalate and suppress unsupported drafting"}
+    }
+  },
+  "quiz": {
+    "passingScore": 80,
+    "sampleSize": 5,
+    "questions": [
+      {
+        "id": "CE-401-19-Q1", "type": "multi-select", "cognitiveLevel": "recall",
+        "question": "Which statements distinguish logs, traces, and metrics? Select all that apply.",
+        "options": [
+          {"id": "a", "text": "Logs record discrete events"},
+          {"id": "b", "text": "Traces correlate events across a request or decision path"},
+          {"id": "c", "text": "Metrics aggregate measurements over time"},
+          {"id": "d", "text": "A final-answer log alone explains every context decision"}
+        ],
+        "correctOptionIds": ["a", "b", "c"],
+        "explanation": "Each telemetry form has a different purpose. Correlated traces are needed to reconstruct context decisions.",
+        "difficulty": "expert", "concept": "telemetry types"
+      },
+      {
+        "id": "CE-401-19-Q2", "type": "multi-select", "cognitiveLevel": "recall",
+        "question": "Which signals belong in a reliability plan? Select all that apply.",
+        "options": [
+          {"id": "b", "text": "Fallback and escalation rates"},
+          {"id": "c", "text": "Unsupported-claim rate and recovery time"},
+          {"id": "d", "text": "No owner or threshold is needed"},
+          {"id": "a", "text": "Availability and latency"}
+        ],
+        "correctOptionIds": ["a", "b", "c"],
+        "explanation": "Reliability covers safe service behavior and recovery, with explicit measures, owners, and actions.",
+        "difficulty": "expert", "concept": "reliability signals"
+      },
+      {
+        "id": "CE-401-19-Q3", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "A trace shows an old policy version and a retrieval timeout before fallback. What are the causes to investigate?",
+        "options": [
+          {"id": "c", "text": "The reviewer’s display settings and answer template"},
+          {"id": "d", "text": "No cause can be inferred without copying the full customer document"},
+          {"id": "a", "text": "Versioning and retrieval reliability"},
+          {"id": "b", "text": "Only answer wording and prompt formatting"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Correlated source and timeout evidence points to version and reliability failures rather than only generation style.",
+        "difficulty": "expert", "concept": "trace diagnosis"
+      },
+      {
+        "id": "CE-401-19-Q4", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "Which timeout alert is actionable?",
+        "options": [
+          {"id": "d", "text": "An alert includes the request ID but suppresses escalation until the next release"},
+          {"id": "a", "text": "A threshold sends the event to a named owner with suppress/escalate and recovery steps"},
+          {"id": "b", "text": "Use a dashboard that changes colour when timeouts occur without an owner or response, because visual notification alone is sufficient to suppress, escalate, and recover the service."},
+          {"id": "c", "text": "A log records the timeout but routes no event to the service owner"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "An alert needs a threshold, owner, and defined action to improve reliability rather than create noise.",
+        "difficulty": "expert", "concept": "actionable alerts"
+      },
+      {
+        "id": "CE-401-19-Q5", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "Which trace field is safest for investigating a sensitive document failure?",
+        "options": [
+          {"id": "a", "text": "Source ID, version, content hash, timestamp, and status instead of the full document"},
+          {"id": "b", "text": "Retain the full customer record in the incident channel, because access restrictions make raw content safer and more useful than source IDs, versions, hashes, timestamps, and status metadata."},
+          {"id": "c", "text": "Raw patient messages with names removed but free text retained"},
+          {"id": "d", "text": "Session credentials so investigators can replay the user’s permissions"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Metadata can support diagnosis without copying unnecessary sensitive content into logs.",
+        "difficulty": "expert", "concept": "trace redaction"
+      },
+      {
+        "id": "CE-401-19-Q6", "type": "multiple-choice", "cognitiveLevel": "analysis",
+        "question": "How should diagnosability and privacy be balanced?",
+        "options": [
+          {"id": "b", "text": "Retain full source content whenever storage cost is low and use broad trace access, because diagnostic detail matters more than purpose limitation and sensitive-data exposure."},
+          {"id": "c", "text": "Retain only final answers so sensitive context never enters telemetry"},
+          {"id": "d", "text": "Use broad trace access to simplify cross-team diagnosis"},
+          {"id": "a", "text": "Retain the minimum correlated metadata needed to reconstruct and act on the event"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Purpose-limited metadata can preserve investigative capability while reducing privacy and security exposure.",
+        "difficulty": "expert", "concept": "diagnosability versus privacy"
+      },
+      {
+        "id": "CE-401-19-Q7", "type": "multiple-choice", "cognitiveLevel": "failure",
+        "question": "Which practice challenges ‘logs equal observability and more is better’?",
+        "options": [
+          {"id": "c", "text": "Keep only the final answer"},
+          {"id": "d", "text": "Ignore fallback branches"},
+          {"id": "a", "text": "Reconstruct a decision from correlated metadata while confirming sensitive content is absent"},
+          {"id": "b", "text": "Copy every document into logs and keep only final answers when storage is constrained, because log volume alone proves observability and fallback branches are unnecessary for reconstruction."}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Observability is understanding and action, not log volume. The test is whether the event can be understood safely.",
+        "difficulty": "expert", "concept": "observability misconception"
+      },
+      {
+        "id": "CE-401-19-Q8", "type": "multiple-choice", "cognitiveLevel": "artifact",
+        "question": "An observability plan stores only final answers with no source versions, branches, owners, or redaction rules. What is the best revision?",
+        "options": [
+          {"id": "d", "text": "Retain final-answer logging and treat branch metadata as optional"},
+          {"id": "a", "text": "Add correlated redacted traces, reliability measures, alert owners, fallback, and recovery tests"},
+          {"id": "b", "text": "Add full source documents and more dashboard panels without owners or response procedures, because diagnostic volume can substitute for correlated redacted traces, reliability measures, fallback, and recovery tests."},
+          {"id": "c", "text": "Add more dashboard panels without owners or response procedures"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "The plan needs decision-path visibility and operational response without creating a sensitive-data lake.",
+        "difficulty": "expert", "concept": "observability plan critique"
+      }
+    ]
+  },
+  "sources": [
+    {"id": "F4", "title": "NIST Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile", "url": "https://doi.org/10.6028/NIST.AI.600-1"},
+    {"id": "F5", "title": "Gu et al., A Survey on LLM-as-a-Judge", "url": "https://arxiv.org/html/2411.15594v3"},
+    {"id": "F6", "title": "Wu et al., From Human Memory to AI Memory: A Survey on Memory Mechanisms in the Era of LLMs", "url": "https://arxiv.org/abs/2504.15965"},
+    {"id": "T28", "title": "OpenTelemetry, Observability primer", "url": "https://opentelemetry.io/docs/concepts/observability-primer/", "reviewedAt": "2026-12-27"},
+    {"id": "T29", "title": "OpenTelemetry Specification, Traces Data Model", "url": "https://github.com/open-telemetry/opentelemetry-specification/blob/main/specification/trace/data-model.md", "reviewedAt": "2026-12-27"},
+    {"id": "T30", "title": "W3C, Trace Context Level 2", "url": "https://www.w3.org/TR/trace-context-2/", "reviewedAt": "2026-12-27"}
+  ],
+  "casePacks": ["northstar", "aster", "meridian"]
+}

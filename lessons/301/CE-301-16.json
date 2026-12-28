@@ -1,0 +1,268 @@
+{
+  "id": "CE-301-16",
+  "number": 16,
+  "level": "301",
+  "title": "Token’omics I: Context Budgets and Cost Amplification",
+  "subtitle": "Reconcile every token and retry to a trace",
+  "estimatedMinutes": 50,
+  "difficulty": "advanced",
+  "prerequisites": ["CE-301-15"],
+  "outcomes": [
+    "Decompose a trace into input, output, cached, and tool-related cost categories, marking which are implementation-specific.",
+    "Distinguish window capacity from usable relevant context.",
+    "Calculate consumption and amplification from instructions, retrieval, history, tool schemas/results, duplication, retries, and agent loops.",
+    "Build a trace-driven budget/cost calculator and recommend a control."
+  ],
+  "concepts": ["token’omics", "cost amplification", "cache accounting", "retry loops", "trace reconciliation"],
+  "openingExample": "Northstar’s agent makes three total attempts (one initial plus two retries) and retrieves the same contract each time. The trace shows rising input and latency while the answer remains unsupported.",
+  "businessLens": "Context volume multiplies cost-to-serve and can delay decisions; a cheap-looking attempt is not cheap if it must be repeated or reviewed. Cost controls must not remove required evidence.",
+  "technicalLens": "Every assembly branch and tool call can add tokens and latency, and provider charging categories must be verified rather than assumed. Cache treatment and tool billing are implementation-specific.",
+  "content": [
+    {
+      "heading": "Account for the whole trace",
+      "body": "<p>Separate instruction, retrieval, history, memory, tool-schema, tool-result, and output tokens. Record cached flags and tool calls without assuming that every provider charges or counts them identically. Current prices and caching semantics are deliberately excluded from this lesson and require implementation-time verification.</p><p>Avoid double-counting cached tokens: a cached portion may already be included in an input total depending on the trace representation.</p>"
+    },
+    {
+      "heading": "Amplification is a system property",
+      "body": "<p>Over-retrieval, duplication, retries, and agent loops multiply consumption. Three attempts do not merely triple a single visible prompt if each attempt also repeats retrieval and tool calls. Averages can hide a small number of expensive loops.</p><p>Reconcile totals to attempt IDs, retry parents, duplicate retrieval IDs, and outcomes. A cheap average is not evidence of cheap successful service.</p>"
+    },
+    {
+      "heading": "Measure latency and value together",
+      "body": "<p>Latency includes retrieval, queueing, model processing and generation, tool execution, orchestration, and retries. The 20,700 ms lab total sums those recorded components across entries; it is not elapsed wall-clock time because timestamp gaps and parallelism are excluded. Window capacity still says nothing about how much context is relevant or usable.</p><p>Measure relevant context on the same trace: the illustrative 27,000 relevant tokens / 44,000 input tokens = 61.36% (rounded), without treating that proportion as attention or task quality. Set budgets and stop conditions that protect required evidence and task quality. Report cost and latency alongside accepted outcomes, review effort, and harm rather than optimising tokens alone.</p>"
+    }
+  ],
+  "workedExample": {
+    "scenario": "One attempt uses 2,000 instruction + 6,000 retrieval + 1,000 history + 3,000 tool-schema/result tokens = 12,000 input tokens, plus 1,000 output tokens.",
+    "steps": [
+      "Calculate one attempt as 12,000 input and 1,000 output tokens.",
+      "Reconcile three nonidentical attempt records with different tool-token splits, cache flags, links, outcomes, and latency: 36,000 input and 3,000 output tokens in total.",
+      "Add two additional 4,000-token retrieval calls: 36,000 + 8,000 = 44,000 input tokens; output remains 3,000 before tool-related charges.",
+      "Note that a 20,000-token window holding 16,000 tokens still provides no relevance measure, then reconcile every entry to the trace."
+    ],
+    "result": "The trace totals 44,000 input and 3,000 output tokens before any tool-related charges. These are illustrative counts, not a price quote."
+  },
+  "exercise": {
+    "guided": ["Calculate one attempt and label input, output, cached, and tool-related categories."],
+    "variation": ["Add duplication, a retry, and an agent loop; recompute totals and latency without double-counting cache flags.", "Extension: run the retrieval-size and retry sensitivity variants, recomputing input, relevant context, component latency, cost, and outcomes rather than assuming less context is better."],
+    "transfer": ["Instrument your selected case and set a budget/abstention trigger with quality guardrails."]
+  },
+  "misconception": {
+    "claim": "Token cost is just input price times the window size.",
+    "selfCheck": "Reconcile the calculator to a trace, including output, duplicates, tool calls, cache treatment, and the business outcome."
+  },
+  "failureModes": [
+    {"mode": "Cache double-counting", "signal": "Cached tokens are added again after already appearing in an input total.", "response": "Define trace semantics and reconcile cached and uncached portions once."},
+    {"mode": "Retry amplification", "signal": "Loops multiply input, tool calls, and latency without better outcomes.", "response": "Set retry/loop budgets and stop conditions."},
+    {"mode": "Unsafe cost cutting", "signal": "A budget removes required safety or permission context.", "response": "Protect required evidence and optimise lower-value duplication instead."}
+  ],
+  "lab": {
+    "type": "tokenomics-calculator",
+    "title": "Reconcile a retry-heavy trace",
+    "description": "Select actual trace entries and reconcile input/output/cache/tool categories, amplification, linkage, outcomes, and latency without cloning an aggregate template.",
+    "data": {
+      "attempts": [
+        {
+          "id": "attempt-1",
+          "timestamp": "2026-12-27T10:00:00Z",
+          "instructionTokens": 2000,
+          "retrievalTokens": 6000,
+          "historyTokens": 1000,
+          "toolSchemaTokens": 1200,
+          "toolResultTokens": 1800,
+          "outputTokens": 1000,
+          "relevantContextTokens": 9000,
+          "relevantContextBasis": "2,000 required instruction + 5,000 current contract/safety retrieval + 2,000 required tool schema/result; excludes 1,000 history, 1,000 duplicate retrieval, and 1,000 unrelated tool tokens.",
+          "cachedTokensIncludedInInput": 0,
+          "cacheFlags": {"instruction": false, "retrieval": false, "history": false, "toolSchema": false, "toolResult": false},
+          "toolCalls": [
+            {"id": "tool-1a", "timestamp": "2026-12-27T10:00:01Z", "kind": "tool", "callKind": "contract.validate", "outcome": "success"},
+            {"id": "tool-1b", "timestamp": "2026-12-27T10:00:02Z", "kind": "tool", "callKind": "safety.check", "outcome": "success"}
+          ],
+          "duplicateRetrievalIds": [],
+          "retryOf": null,
+          "loopId": "loop-contract-1",
+          "outcome": "unsupported",
+          "latencyMs": {"retrieval": 900, "queue": 200, "generation": 4200, "tools": 700, "orchestration": 300, "retries": 0}
+        },
+        {
+          "id": "attempt-2",
+          "timestamp": "2026-12-27T10:01:00Z",
+          "instructionTokens": 2000,
+          "retrievalTokens": 6000,
+          "historyTokens": 1000,
+          "toolSchemaTokens": 1500,
+          "toolResultTokens": 1500,
+          "outputTokens": 1000,
+          "relevantContextTokens": 9000,
+          "relevantContextBasis": "2,000 required instruction + 5,000 current contract/safety retrieval + 2,000 required tool schema/result; excludes 1,000 history, 1,000 duplicate retrieval, and 1,000 unrelated tool tokens.",
+          "cachedTokensIncludedInInput": 2000,
+          "cacheFlags": {"instruction": false, "retrieval": true, "history": true, "toolSchema": false, "toolResult": false},
+          "toolCalls": [
+            {"id": "tool-2a", "timestamp": "2026-12-27T10:01:01Z", "kind": "tool", "callKind": "contract.validate", "retryOf": "tool-1a", "loopId": "loop-contract-1", "outcome": "retry"},
+            {"id": "tool-2b", "timestamp": "2026-12-27T10:01:02Z", "kind": "tool", "callKind": "safety.check", "duplicateOf": "tool-1b", "outcome": "success"}
+          ],
+          "duplicateRetrievalIds": ["retrieval-1"],
+          "retryOf": "attempt-1",
+          "loopId": "loop-contract-1",
+          "outcome": "retry",
+          "latencyMs": {"retrieval": 900, "queue": 200, "generation": 4200, "tools": 700, "orchestration": 300, "retries": 600}
+        },
+        {
+          "id": "attempt-3",
+          "timestamp": "2026-12-27T10:02:00Z",
+          "instructionTokens": 2000,
+          "retrievalTokens": 6000,
+          "historyTokens": 1000,
+          "toolSchemaTokens": 1800,
+          "toolResultTokens": 1200,
+          "outputTokens": 1000,
+          "relevantContextTokens": 9000,
+          "relevantContextBasis": "2,000 required instruction + 5,000 current contract/safety retrieval + 2,000 required tool schema/result; excludes 1,000 history, 1,000 duplicate retrieval, and 1,000 unrelated tool tokens.",
+          "cachedTokensIncludedInInput": 1000,
+          "cacheFlags": {"instruction": false, "retrieval": false, "history": true, "toolSchema": true, "toolResult": false},
+          "toolCalls": [
+            {"id": "tool-3a", "timestamp": "2026-12-27T10:02:01Z", "kind": "tool", "callKind": "contract.validate", "retryOf": "tool-2a", "loopId": "loop-contract-1", "outcome": "success"},
+            {"id": "tool-3b", "timestamp": "2026-12-27T10:02:02Z", "kind": "tool", "callKind": "safety.check", "duplicateOf": "tool-1b", "outcome": "success"}
+          ],
+          "duplicateRetrievalIds": ["retrieval-1", "retrieval-2"],
+          "retryOf": "attempt-2",
+          "loopId": "loop-contract-1",
+          "outcome": "unsupported",
+          "latencyMs": {"retrieval": 900, "queue": 200, "generation": 4200, "tools": 700, "orchestration": 300, "retries": 600}
+        }
+      ],
+      "additionalRetrievalCalls": [
+        {"id": "retrieval-1", "timestamp": "2026-12-27T09:59:59Z", "kind": "retrieval", "callKind": "contract.search", "tokens": 6000, "outputTokens": 0, "cachedTokensIncludedInInput": 0, "includedInAttemptId": "attempt-1", "accounting": "cross-reference-only-already-counted-in-attempt-1; exclude by includedInAttemptId rather than by a zero amount", "duplicateOf": null, "retryOf": null, "loopId": "loop-contract-1", "outcome": "original", "latencyMs": {"retrieval": 0}},
+        {"id": "retrieval-2", "timestamp": "2026-12-27T10:01:03Z", "kind": "retrieval", "callKind": "contract.search", "tokens": 4000, "outputTokens": 0, "cachedTokensIncludedInInput": 0, "duplicateOf": "retrieval-1", "retryOf": null, "loopId": "loop-contract-1", "outcome": "duplicate", "latencyMs": {"retrieval": 300}},
+        {"id": "retrieval-3", "timestamp": "2026-12-27T10:02:03Z", "kind": "retrieval", "callKind": "contract.search", "tokens": 4000, "outputTokens": 0, "cachedTokensIncludedInInput": 0, "duplicateOf": "retrieval-1", "retryOf": "retrieval-2", "loopId": "loop-contract-1", "outcome": "retry-duplicate", "latencyMs": {"retrieval": 300}}
+      ],
+      "pricing": {"inputPerMillion": null, "outputPerMillion": null, "cachedPerMillion": null, "toolCharges": null, "note": "Placeholders only; verify current provider semantics and prices at implementation time"},
+      "requiredEvidence": "Current authorised contract and safety constraint",
+      "attemptSemantics": {"totalAttempts": 3, "initialAttempts": 1, "retryAttempts": 2},
+      "latencySemantics": {"componentSumMs": 20700, "wallClockNote": "The 20,700 ms total is a sum of recorded components across attempts and calls, not elapsed wall-clock time; timestamp gaps and parallelism are excluded."},
+      "relevantContextMeasure": {"totalRelevantTokens": 27000, "totalInputTokens": 44000, "additionalRetrievalRelevantTokens": 0, "formula": "27,000 / 44,000 = 61.36% (rounded), counting each attempt's 9,000 relevant tokens once and excluding the retrieval-1 cross-reference plus duplicate additional calls", "caution": "This relevant-token proportion is not attention or task quality and does not prove that required evidence was used."},
+      "budgetRecommendation": {"action": "Deduplicate retrieval and cap the loop at three total attempts, stopping earlier when a retry adds no new authorised evidence or verified outcome.", "trigger": "Stop and escalate when required evidence is missing; otherwise stop a retry that repeats the same evidence without improving the measured outcome.", "protectedEvidence": ["Current authorised carrier contract", "Current route safety constraint"], "reviewMeasure": "Review relevant-context proportion, verified task outcome, input/output, component latency, and cost together; never use window occupancy as relevance."},
+      "sensitivityExtension": {"name": "Retrieval-size and retry sensitivity extension", "instruction": "Recompute input, relevant context, component latency, cost, and outcomes for each variant; less context is not better if required evidence is lost.", "variants": [
+        {"id": "smaller-retrieval", "attempts": 3, "additionalRetrievalCalls": 2, "retrievalTokensPerAdditionalCall": 2000, "expectedInputTokens": 40000},
+        {"id": "one-fewer-retry", "attempts": 2, "additionalRetrievalCalls": 1, "retrievalTokensPerAdditionalCall": 4000, "expectedInputTokens": 28000}
+      ]},
+      "expectedTotals": {"inputTokens": 44000, "outputTokens": 3000, "cachedTokens": 3000, "toolCalls": 6, "totalLatencyMs": 20700}
+    }
+  },
+  "quiz": {
+    "passingScore": 75,
+    "sampleSize": 5,
+    "questions": [
+      {
+        "id": "CE-301-16-Q1", "type": "multi-select", "cognitiveLevel": "recall",
+        "question": "Which cost categories should be separated in a trace, while noting that charging rules are implementation-specific? Select all that apply.",
+        "options": [
+          {"id": "a", "text": "Input and output tokens"},
+          {"id": "b", "text": "Cached-token treatment"},
+          {"id": "c", "text": "Tool-related calls or charges"},
+          {"id": "d", "text": "One universal billing rule for every provider"}
+        ],
+        "correctOptionIds": ["a", "b", "c"],
+        "explanation": "Traces should separate these categories, but current charging and caching semantics must be verified rather than universalised.",
+        "difficulty": "advanced", "concept": "cost categories"
+      },
+      {
+        "id": "CE-301-16-Q2", "type": "multiple-choice", "cognitiveLevel": "recall",
+        "question": "What does a 20,000-token window holding 16,000 tokens tell us about relevance?",
+        "options": [
+          {"id": "b", "text": "That all 16,000 tokens are relevant, fully attended, and correctly used in the final answer"},
+          {"id": "c", "text": "That the model’s context window has no remaining capacity for retrieval or tool results"},
+          {"id": "a", "text": "Only occupancy/capacity information, not how much context is relevant or usable"},
+          {"id": "d", "text": "That token cost is zero because unused window capacity is not billed"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Window occupancy is not a relevance or attention measure. Source presence and task outcomes must be evaluated separately.",
+        "difficulty": "advanced", "concept": "capacity versus relevance"
+      },
+      {
+        "id": "CE-301-16-Q3", "type": "numeric", "cognitiveLevel": "application",
+        "question": "One attempt uses 2,000 instruction + 6,000 retrieval + 1,000 history + 3,000 tool tokens. What is its input total in tokens?",
+        "answer": 12000,
+        "tolerance": 0,
+        "unit": "tokens",
+        "explanation": "2,000 + 6,000 + 1,000 + 3,000 = 12,000 input tokens, excluding the separate 1,000 output tokens.",
+        "difficulty": "advanced", "concept": "attempt arithmetic"
+      },
+      {
+        "id": "CE-301-16-Q4", "type": "numeric", "cognitiveLevel": "application",
+        "question": "Three attempts each use 12,000 input tokens, and two additional retrieval calls use 4,000 tokens each. What is the total input in tokens?",
+        "answer": 44000,
+        "tolerance": 0,
+        "unit": "tokens",
+        "explanation": "3 × 12,000 + 2 × 4,000 = 36,000 + 8,000 = 44,000 input tokens.",
+        "difficulty": "advanced", "concept": "amplification arithmetic"
+      },
+      {
+        "id": "CE-301-16-Q5", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "A3 loop diagnosis: three total attempts retrieve the same contract with two retry links and no improvement in support. What is the primary diagnosis?",
+        "options": [
+          {"id": "b", "text": "Treat component latency as proof that repeated retrieval improves grounding, even when required evidence and verified outcomes do not change"},
+          {"id": "c", "text": "Use window occupancy as proof of relevance and continue retrying whenever the component sum increases"},
+          {"id": "d", "text": "Exclude tool calls and output tokens so the loop disappears from cost analysis"},
+          {"id": "a", "text": "Retry and duplication are amplifying cost and latency without improving the outcome"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Repeated retrieval without better support is amplification, not improvement. Outcomes must accompany token totals.",
+        "difficulty": "advanced", "concept": "A3 loop diagnosis"
+      },
+      {
+        "id": "CE-301-16-Q6", "type": "multiple-choice", "cognitiveLevel": "artifact",
+        "question": "X2 latency/cost-trace critique: three total attempts have component sums of 6,300, 6,900, and 6,900 ms, additional calls add 600 ms, input totals 44,000 tokens with 27,000 relevant tokens, and support does not improve. Which critique and budget response fits?",
+        "options": [
+          {"id": "a", "text": "Treat 20,700 ms as a component sum rather than wall-clock, recognise that 27,000/44,000 relevant tokens does not prove attention, deduplicate and stop unproductive retries while protecting contract/safety evidence, and escalate if required evidence is missing"},
+          {"id": "b", "text": "Treat 20,700 ms as elapsed wall-clock and respond by removing the safety constraint and all duplicate checks, because a smaller input total necessarily improves verified outcomes even when the current contract is absent, required evidence is lost, and review is bypassed"},
+          {"id": "c", "text": "Use the 20,000-token window as the relevance numerator and allow another retry whenever the component sum rises, since additional calls prove that the model is using the contract"},
+          {"id": "d", "text": "Exclude tool calls and output tokens from the trace, then average only the successful attempts so the retry loop and its cost disappear from the budget recommendation"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "The 20,700 ms value sums components rather than measuring elapsed wall-clock. Relevant-token proportion is not attention or task quality; the response targets duplication and unproductive retries while preserving required evidence and outcomes.",
+        "difficulty": "advanced", "concept": "X2 latency/cost trace critique"
+      },
+      {
+        "id": "CE-301-16-Q7", "type": "multiple-choice", "cognitiveLevel": "analysis",
+        "question": "Which budget control preserves safety while reducing amplification?",
+        "options": [
+          {"id": "b", "text": "Remove all safety context to meet the token target"},
+          {"id": "c", "text": "Allow unlimited loops and duplicate retrievals because more context always improves grounding regardless of budget"},
+          {"id": "a", "text": "Deduplicate retrieval and cap retries while protecting required evidence and measuring outcomes"},
+          {"id": "d", "text": "Optimise price without evaluating task success"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Effective controls target waste and unproductive loops while preserving required evidence and quality guardrails.",
+        "difficulty": "advanced", "concept": "safe budget control"
+      },
+      {
+        "id": "CE-301-16-Q8", "type": "multiple-choice", "cognitiveLevel": "failure",
+        "question": "Which calculator defect can inflate cost or hide relevance?",
+        "options": [
+          {"id": "b", "text": "Reconciling each cached portion once and recording outcomes alongside token totals for every attempt"},
+          {"id": "a", "text": "Adding cached tokens twice and treating window occupancy as proof of relevance"},
+          {"id": "c", "text": "Including output tokens and tool calls in the trace while treating cached content as free"},
+          {"id": "d", "text": "Recording task outcome alongside tokens"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Double-counting inflates totals, while window occupancy says nothing about relevant use. Trace semantics must be explicit.",
+        "difficulty": "advanced", "concept": "calculator defects"
+      },
+      {
+        "id": "CE-301-16-Q9", "type": "numeric", "cognitiveLevel": "numeric",
+        "question": "Three attempts each produce 1,000 output tokens, and two additional retrieval calls produce no output tokens. Reconcile the trace and enter the total output in tokens.",
+        "answer": 3000,
+        "tolerance": 0,
+        "unit": "tokens",
+        "explanation": "Output reconciles to 3 × 1,000 + 2 × 0 = 3,000 output tokens. Input separately reconciles to 3 × 12,000 + 2 × 4,000 = 44,000 tokens; cached and tool charges require separate verification.",
+        "difficulty": "advanced", "concept": "X1 independent numeric calculator validation"
+      }
+    ]
+  },
+  "sources": [
+    {"id": "F2", "title": "Li et al., Retrieval Augmented Generation or Long-Context LLMs? A Comprehensive Study and Hybrid Approach", "url": "https://arxiv.org/abs/2407.16833"},
+    {"id": "F5", "title": "Gu et al., A Survey on LLM-as-a-Judge", "url": "https://arxiv.org/html/2411.15594v3"}
+  ],
+  "casePacks": ["northstar", "aster", "meridian"]
+}

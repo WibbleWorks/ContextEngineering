@@ -1,0 +1,193 @@
+{
+  "id": "CE-101-02",
+  "number": 2,
+  "level": "101",
+  "title": "What Counts as Context?",
+  "subtitle": "Instructions, evidence, memory, tools, state, and constraints",
+  "estimatedMinutes": 30,
+  "difficulty": "foundation",
+  "prerequisites": ["CE-101-01"],
+  "outcomes": [
+    "Classify instructions, requests, retrieved information, history, memory, tool schemas/results, state, and constraints.",
+    "Distinguish context from model weights and the tool implementation itself.",
+    "Identify context that is absent but necessary for a task."
+  ],
+  "concepts": ["context inventory", "tool schema", "memory", "operational state", "model weights"],
+  "openingExample": "Aster’s assistant receives a patient message, but the decision also depends on the latest approved care plan, appointment capacity, organisational policy, prior conversation, and the coordinator’s permission to act.",
+  "businessLens": "Staff need to know which information may influence a recommendation and who is responsible for it. An inventory makes hidden inputs and missing evidence visible.",
+  "technicalLens": "Each item can enter the model input, alter retrieved state, or expose a tool capability. Training weights and the tool’s implementation are related system components but are not the same thing as decision-time context.",
+  "content": [
+    {
+      "heading": "Context is more than documents",
+      "body": "<p>Instructions and the user request shape the task. Retrieved records supply evidence. Conversation history and persistent memory supply prior interactions. Tool schemas describe available actions, while tool results report outcomes. Operational state can come from an external system of record. Constraints limit what is permitted or safe.</p><p>These categories overlap in practice, but naming them helps teams find omissions and assign owners.</p>"
+    },
+    {
+      "heading": "Context is not the whole system",
+      "body": "<p>Model weights are learned parameters, not a document inserted into the current context. A tool implementation executes an action; its schema and result can become context. Fine-tuning may change model behaviour, but it does not automatically provide current records, permissions, or provenance.</p><p>Ask whether an item can change the model input, available action, or stored state at decision time. Then ask whether it is instead a weight, executable component, or external system.</p>"
+    },
+    {
+      "heading": "Inventory the absent as well as the present",
+      "body": "<p>A context inventory records source, owner, format, freshness, permission, provenance, and decision-time role. It also records required items that are absent. Aster may have a patient message but lack the approved care plan needed to interpret it safely.</p><p>The inventory is a design artifact, not a claim that every item should be inserted into every prompt. Selection and minimisation happen later.</p>"
+    }
+  ],
+  "workedExample": {
+    "scenario": "A tool returns ‘route available’ for Northstar, and the team treats only the returned sentence as context.",
+    "steps": [
+      "Record the tool schema that exposed the route action and its permission scope.",
+      "Record the tool result, observation timestamp, and execution status separately.",
+      "Add the external route-state owner and the safety constraint needed to interpret availability.",
+      "Mark any missing item as an explicit gap rather than silently ignoring it."
+    ],
+    "result": "The inventory now distinguishes action capability, reported outcome, operational state, and constraints. Treating only documents as context would omit all four."
+  },
+  "exercise": {
+    "guided": ["Sort twelve Aster cards into context categories and non-context items."],
+    "variation": ["Classify an ambiguous tool result and a remembered preference, then mark their trust and freshness."],
+    "transfer": ["Produce a context inventory with source, owner, format, permission, and decision-time role for your case."]
+  },
+  "misconception": {
+    "claim": "Context is only text placed in the prompt.",
+    "selfCheck": "Ask whether an item can change model input, available actions, or stored state at decision time; separately identify weights and executable systems."
+  },
+  "failureModes": [
+    {"mode": "Omitted constraint", "signal": "A recommendation ignores a required safety or policy rule.", "response": "Add the constraint to the inventory and require it before action."},
+    {"mode": "Untrusted tool output", "signal": "A tool result is treated as instruction or unquestionable fact.", "response": "Label trust, validate structure and provenance, and constrain downstream action."},
+    {"mode": "Hidden state", "signal": "Behaviour changes without an explainable input or owner.", "response": "Expose state transitions, ownership, and audit records."}
+  ],
+  "lab": {
+    "type": "context-map",
+    "title": "Build a context inventory",
+    "description": "Classify items, distinguish context from system components, and mark required gaps.",
+    "data": {
+      "items": [
+        {"id": "message", "label": "Patient message", "category": "request", "present": true},
+        {"id": "plan", "label": "Latest approved care plan", "category": "retrieved information", "present": false, "required": true},
+        {"id": "capacity", "label": "Appointment capacity", "category": "operational state", "present": true},
+        {"id": "policy", "label": "Coordination policy", "category": "constraint", "present": true},
+        {"id": "history", "label": "Prior conversation", "category": "history", "present": true},
+        {"id": "preference", "label": "Remembered preference", "category": "memory", "present": true},
+        {"id": "schema", "label": "Scheduling tool schema", "category": "tool schema", "present": true},
+        {"id": "weights", "label": "Model training weights", "category": "model component", "present": true, "context": false},
+        {"id": "ambiguous-result", "label": "Scheduling tool result: status unknown, with no timestamp", "category": "ambiguous tool result", "present": true, "required": true},
+        {"id": "tool-code", "label": "Executable retry code inside the scheduling service", "category": "tool implementation", "present": true, "context": false},
+        {"id": "training-record", "label": "A document used only for training and not supplied at decision time", "category": "training record", "present": true, "context": false},
+        {"id": "instruction", "label": "Coordinator instruction: recommend only, do not book", "category": "instructions", "present": true}
+      ]
+    }
+  },
+  "quiz": {
+    "passingScore": 60,
+    "sampleSize": 5,
+    "questions": [
+      {
+        "id": "CE-101-02-Q1", "type": "multi-select", "cognitiveLevel": "recall",
+        "question": "Which are recognised context categories in this lesson? Select all that apply.",
+        "options": [
+          {"id": "d", "text": "Model weights and the executable tool implementation"},
+          {"id": "a", "text": "Instructions, requests, and retrieved information"},
+          {"id": "b", "text": "Conversation history and persistent memory"},
+          {"id": "c", "text": "Tool schemas/results, operational state, and constraints"}
+        ],
+        "correctOptionIds": ["a", "b", "c"],
+        "explanation": "These options cover every recognised context category. Model weights and executable tool code are system components, not decision-time context, although tool schemas and results are context.",
+        "difficulty": "foundation", "concept": "context categories"
+      },
+      {
+        "id": "CE-101-02-Q2", "type": "multiple-choice", "cognitiveLevel": "recall",
+        "question": "How does a tool schema differ from a tool result?",
+        "options": [
+          {"id": "a", "text": "A schema describes an available action; a result reports an outcome"},
+          {"id": "b", "text": "A schema reports execution status; a result defines the action’s input fields"},
+          {"id": "c", "text": "A schema is needed only after execution; a result is needed only before execution"},
+          {"id": "d", "text": "A schema stores persistent memory; a result stores model weights"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "The schema describes capability and input shape; the result reports what happened, with its own trust and freshness properties.",
+        "difficulty": "foundation", "concept": "tool context"
+      },
+      {
+        "id": "CE-101-02-Q3", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "Aster has a patient message but no approved care plan. How should the inventory record the plan?",
+        "options": [
+          {"id": "b", "text": "As irrelevant because a message exists"},
+          {"id": "c", "text": "As a model weight"},
+          {"id": "d", "text": "As a tool implementation"},
+          {"id": "a", "text": "As a required context gap"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Required but absent evidence must be visible as a gap so the system can abstain or escalate rather than guess.",
+        "difficulty": "foundation", "concept": "context gaps"
+      },
+      {
+        "id": "CE-101-02-Q4", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "Which item is least appropriately classified as decision-time context?",
+        "options": [
+          {"id": "c", "text": "The model’s trained parameter values"},
+          {"id": "d", "text": "An external inventory state"},
+          {"id": "a", "text": "A remembered user preference"},
+          {"id": "b", "text": "A tool result timestamp"}
+        ],
+        "correctOptionIds": ["c"],
+        "explanation": "Trained parameters are model weights, not an item supplied as context for this decision, although they influence behaviour.",
+        "difficulty": "foundation", "concept": "context versus weights"
+      },
+      {
+        "id": "CE-101-02-Q5", "type": "ordering", "cognitiveLevel": "application",
+        "question": "Order the steps for building a useful context inventory.",
+        "options": [
+          {"id": "d", "text": "Mark required gaps and escalation behavior"},
+          {"id": "a", "text": "Identify the decision and required evidence"},
+          {"id": "b", "text": "Classify present items and their decision-time roles"},
+          {"id": "c", "text": "Record owners, permissions, freshness, and provenance"}
+        ],
+        "correctOrder": ["a", "b", "c", "d"],
+        "explanation": "Start with the decision, classify what exists, govern its properties, then make gaps and absence behavior explicit.",
+        "difficulty": "foundation", "concept": "inventory method"
+      },
+      {
+        "id": "CE-101-02-Q6", "type": "multiple-choice", "cognitiveLevel": "analysis",
+        "question": "Why should state be included in context analysis even when it is not pasted into the prompt?",
+        "options": [
+          {"id": "a", "text": "Because external state can determine which action or answer is valid"},
+          {"id": "b", "text": "Because every external field must be copied into the prompt to be governed"},
+          {"id": "c", "text": "Because operational state is updated only through model fine-tuning"},
+          {"id": "d", "text": "Because external state inherits permission from the user’s prompt"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "State can alter the valid decision and may be read through tools or retrieval. Inclusion in analysis does not mean indiscriminate insertion.",
+        "difficulty": "foundation", "concept": "operational state"
+      },
+      {
+        "id": "CE-101-02-Q7", "type": "multiple-choice", "cognitiveLevel": "failure",
+        "question": "Which is a hidden-state failure?",
+        "options": [
+          {"id": "b", "text": "A memory correction appears in the audit log"},
+          {"id": "c", "text": "A required source gap triggers escalation"},
+          {"id": "d", "text": "A tool schema is versioned"},
+          {"id": "a", "text": "Behaviour changes after an unlogged memory write with no owner or audit record"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Unlogged state changes make behaviour difficult to explain and audit. State transitions need ownership and records.",
+        "difficulty": "foundation", "concept": "hidden state"
+      },
+      {
+        "id": "CE-101-02-Q8", "type": "multiple-choice", "cognitiveLevel": "artifact",
+        "question": "An inventory lists only documents and omits tool schemas, memory, permissions, and required gaps. What is the best revision?",
+        "options": [
+          {"id": "c", "text": "Convert every category into a prompt instruction so no inventory fields are needed"},
+          {"id": "d", "text": "Remove tool and memory entries because they are not documents"},
+          {"id": "a", "text": "Add those categories and mark each item’s owner and decision-time role"},
+          {"id": "b", "text": "Add more document text while leaving categories and ownership unchanged"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "A complete inventory covers relevant categories, ownership, permissions, and gaps without requiring every item to be inserted.",
+        "difficulty": "foundation", "concept": "inventory critique"
+      }
+    ]
+  },
+  "sources": [
+    {"id": "F1", "title": "Lewis et al., Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks", "url": "https://arxiv.org/abs/2005.11401"},
+    {"id": "F6", "title": "Wu et al., From Human Memory to AI Memory: A Survey on Memory Mechanisms in the Era of LLMs", "url": "https://arxiv.org/abs/2504.15965"}
+  ],
+  "casePacks": ["northstar", "aster", "meridian"]
+}

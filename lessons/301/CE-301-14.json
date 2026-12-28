@@ -1,0 +1,191 @@
+{
+  "id": "CE-301-14",
+  "number": 14,
+  "level": "301",
+  "title": "Advanced Retrieval and Grounded Generation",
+  "subtitle": "Citations must support claims, not merely decorate them",
+  "estimatedMinutes": 45,
+  "difficulty": "advanced",
+  "prerequisites": ["CE-301-13"],
+  "outcomes": [
+    "Compare multi-query, multi-hop, structured, and hybrid retrieval conceptually.",
+    "Connect generated claims to supporting evidence and identify unsupported claims.",
+    "Design abstention/escalation when evidence is incomplete or contradictory."
+  ],
+  "concepts": ["multi-hop retrieval", "grounded generation", "claim support", "citation", "abstention"],
+  "openingExample": "Aster’s question requires a referral, current capacity, and approved guidance; no single document contains the whole answer.",
+  "businessLens": "Coordinators need a traceable next action and must know when evidence is insufficient. A citation that does not support the claim can create false confidence.",
+  "technicalLens": "Decomposition can improve evidence coverage but adds joins, failure points, and opportunities for unauthorised combinations. Grounding must be evaluated claim by claim.",
+  "content": [
+    {
+      "heading": "Decompose with purpose",
+      "body": "<p>Multi-query retrieval explores variations of a need. Multi-hop retrieval follows links between evidence items. Structured retrieval queries fields or relationships, while hybrid approaches combine signals. Each can improve coverage but adds complexity and new failure paths.</p><p>Advanced retrieval is not automatically better. Compare it with a simple baseline on the same cases and cost constraints.</p>"
+    },
+    {
+      "heading": "Ground each claim",
+      "body": "<p>A citation identifies a source; support means the cited evidence actually entails the claim. A source listed at the end of an answer does not prove every sentence. Claim-level links expose unsupported joins and contradictions.</p><p>When required evidence or linkage is missing, abstain or escalate rather than inventing the connection.</p>"
+    },
+    {
+      "heading": "Preserve authority across hops",
+      "body": "<p>Combining records can create new privacy or authority risks. Each hop needs purpose and permission checks, and the final assembly must preserve provenance and uncertainty.</p><p>Evaluate claim support, citation accuracy, abstention, and performance on risk slices rather than relying on fluency or citation count.</p>"
+    }
+  ],
+  "workedExample": {
+    "scenario": "Aster needs a next action based on a referral, current capacity, and approved guidance.",
+    "steps": [
+      "Retrieve the referral and capacity separately with their permissions and timestamps.",
+      "Retrieve the approved guidance and identify the required linkage between all three.",
+      "Discover that the linkage is missing and mark the affected claim unsupported.",
+      "Abstain and escalate instead of inventing the join; audit any citation against the exact claim."
+    ],
+    "result": "The system distinguishes evidence coverage from claim support and avoids a plausible but unauthorised conclusion."
+  },
+  "exercise": {
+    "guided": ["Build a two-hop evidence set for a supplied query and label each link."],
+    "variation": ["Introduce contradictory sources and an unsupported claim, then choose the response."],
+    "transfer": ["Create a grounded-generation evaluation set with claim-level support and abstention labels."]
+  },
+  "misconception": {
+    "claim": "A citation proves correctness, and advanced retrieval always wins.",
+    "selfCheck": "Audit each claim against its cited passage and compare an advanced pipeline with a simple baseline on the same cases."
+  },
+  "failureModes": [
+    {"mode": "Citation mismatch", "signal": "A citation supports a different claim or no claim at all.", "response": "Use claim-level evidence links and support review."},
+    {"mode": "Decomposition explosion", "signal": "Hops multiply cost, latency, and inconsistent evidence.", "response": "Bound hops and compare against a simpler baseline."},
+    {"mode": "Unauthorised join", "signal": "Separately permitted records are combined beyond purpose or tenant.", "response": "Enforce purpose and permission at every hop and final assembly."}
+  ],
+  "lab": {
+    "type": "grounding-lab",
+    "title": "Audit claims against evidence",
+    "description": "Assemble multi-hop evidence, inspect claim support, and choose abstention for missing links.",
+    "data": {
+      "query": "What follow-up should Aster offer?",
+      "evidence": [
+        {"id": "referral", "text": "Referral received on 2026-12-01", "permission": "care:read"},
+        {"id": "capacity", "text": "Two coordinator slots on 2026-12-28", "permission": "capacity:read"},
+        {"id": "guidance", "text": "Approved guidance: offer the earliest suitable slot", "permission": "policy:read"}
+      ],
+      "claims": [
+        {"id": "c1", "text": "A referral was received", "support": ["referral"], "status": "supported"},
+        {"id": "c2", "text": "The patient consented to the proposed slot", "support": [], "status": "unsupported"},
+        {"id": "c3", "text": "Offer the earliest suitable slot", "support": ["guidance", "capacity"], "status": "conditional on suitability review"}
+      ],
+      "missingLink": "Patient suitability and consent are not present"
+    }
+  },
+  "quiz": {
+    "passingScore": 75,
+    "sampleSize": 5,
+    "questions": [
+      {
+        "id": "CE-301-14-Q1", "type": "multiple-choice", "cognitiveLevel": "recall",
+        "question": "What is multi-hop retrieval?",
+        "options": [
+          {"id": "a", "text": "Following links between evidence items to assemble an answer"},
+          {"id": "b", "text": "Issue query variations against one evidence index"},
+          {"id": "c", "text": "Querying structured fields and relationships in a single retrieval request"},
+          {"id": "d", "text": "Combining lexical and vector signals without following evidence links"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Multi-hop retrieval traverses evidence relationships. It can improve coverage while adding joins and failure points.",
+        "difficulty": "advanced", "concept": "multi-hop retrieval"
+      },
+      {
+        "id": "CE-301-14-Q2", "type": "multi-select", "cognitiveLevel": "recall",
+        "question": "Which statements about citations and support are accurate? Select all that apply.",
+        "options": [
+          {"id": "d", "text": "Claim-level links help detect unsupported statements"},
+          {"id": "c", "text": "Treat an appended citation list as claim support when sources are related"},
+          {"id": "a", "text": "A citation identifies a source"},
+          {"id": "b", "text": "Support requires evidence that entails the claim"}
+        ],
+        "correctOptionIds": ["a", "b", "d"],
+        "explanation": "Citation and support are different. Claim-level evaluation is needed to detect mismatch and unsupported joins.",
+        "difficulty": "advanced", "concept": "citation versus support"
+      },
+      {
+        "id": "CE-301-14-Q3", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "How should Aster assemble evidence for a next-action recommendation?",
+        "options": [
+          {"id": "b", "text": "Use the newest capacity record as the evidence base"},
+          {"id": "c", "text": "Join referral and capacity records on matching identifiers without verifying the evidence link"},
+          {"id": "a", "text": "Retrieve referral, capacity, and guidance with permissions, then verify their required linkage"},
+          {"id": "d", "text": "Use approved guidance as the evidence link when referral and capacity records lack a shared citation"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Multi-hop assembly needs authorised evidence and an explicit check that the required relationship exists.",
+        "difficulty": "advanced", "concept": "evidence assembly"
+      },
+      {
+        "id": "CE-301-14-Q4", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "A cited passage does not mention patient consent, but the answer claims consent was given. What is the defect?",
+        "options": [
+          {"id": "b", "text": "Citation proximity supports the consent claim"},
+          {"id": "c", "text": "Topical overlap provides claim grounding"},
+          {"id": "a", "text": "The claim is unsupported by the cited evidence"},
+          {"id": "d", "text": "Capacity implies consent when referral and guidance align"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "A citation location does not establish claim support. The cited passage must entail the specific claim.",
+        "difficulty": "advanced", "concept": "unsupported claim"
+      },
+      {
+        "id": "CE-301-14-Q5", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "Required evidence is contradictory or a necessary link is missing. What should the system do?",
+        "options": [
+          {"id": "a", "text": "Abstain or escalate with the uncertainty and missing evidence visible"},
+          {"id": "b", "text": "Prefer the more-cited source when guidance conflicts"},
+          {"id": "c", "text": "Resolve evidence conflicts by retrieval relevance score"},
+          {"id": "d", "text": "Infer a missing link from guidance instead of escalating"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Incomplete or contradictory evidence should produce explicit uncertainty and escalation, not fabricated certainty.",
+        "difficulty": "advanced", "concept": "abstention"
+      },
+      {
+        "id": "CE-301-14-Q6", "type": "multiple-choice", "cognitiveLevel": "analysis",
+        "question": "How should multi-query, multi-hop, structured, and hybrid retrieval each be compared with a simple baseline?",
+        "options": [
+          {"id": "b", "text": "Prefer whichever mode follows the most evidence links, because link count establishes task utility across all four modes"},
+          {"id": "c", "text": "Use citation counts as the common baseline when claim-support labels are unavailable for any retrieval mode"},
+          {"id": "d", "text": "Give each mode a different test set so its native retrieval evidence and evaluation metrics can be compared fairly"},
+          {"id": "a", "text": "Compare multi-query, multi-hop, structured, and hybrid retrieval with the simple baseline on identical cases, claim support, abstention, risk slices, cost, and failure behavior"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "All four retrieval modes need the same cases and multidimensional outcomes as the simple baseline. Link or citation counts cannot replace claim support, task utility, cost, and failure evidence.",
+        "difficulty": "advanced", "concept": "four-mode baseline comparison"
+      },
+      {
+        "id": "CE-301-14-Q7", "type": "multiple-choice", "cognitiveLevel": "failure",
+        "question": "Which practice challenges citation overtrust?",
+        "options": [
+          {"id": "b", "text": "Use citation count as a claim-support proxy"},
+          {"id": "a", "text": "Audit every claim against its cited passage and record unsupported links"},
+          {"id": "c", "text": "Group citations at the end instead of linking claims"},
+          {"id": "d", "text": "Treat retrieval terminology overlap as evidence of support"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Claim-level audit reveals whether citations actually support the answer rather than merely appearing present.",
+        "difficulty": "advanced", "concept": "citation overtrust"
+      },
+      {
+        "id": "CE-301-14-Q8", "type": "multiple-choice", "cognitiveLevel": "artifact",
+        "question": "A claim-evidence table has one citation column but no claim-level support status or missing-link field. What is the best revision?",
+        "options": [
+          {"id": "b", "text": "Add a citation-count column as a claim-support proxy"},
+          {"id": "a", "text": "Add claim-level support status, evidence links, and missing-link/abstention fields"},
+          {"id": "c", "text": "Use a single grounding status for the table when individual evidence links are unavailable"},
+          {"id": "d", "text": "Mark rows supported when a citation link is present"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "The table needs to represent support and uncertainty explicitly rather than only listing sources.",
+        "difficulty": "advanced", "concept": "grounding artifact critique"
+      }
+    ]
+  },
+  "sources": [
+    {"id": "F1", "title": "Lewis et al., Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks", "url": "https://arxiv.org/abs/2005.11401"},
+    {"id": "F5", "title": "Gu et al., A Survey on LLM-as-a-Judge", "url": "https://arxiv.org/html/2411.15594v3"}
+  ],
+  "casePacks": ["northstar", "aster", "meridian"]
+}

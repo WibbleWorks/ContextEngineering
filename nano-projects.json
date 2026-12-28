@@ -1,0 +1,201 @@
+[
+  {
+    "id": "101",
+    "level": "101",
+    "anchorLesson": "CE-101-06",
+    "title": "Context contract and failure map",
+    "input": "Selected pack and one decision.",
+    "artifact": "One task/context contract plus a five-row failure map.",
+    "checklist": [
+      { "id": "beneficiary", "label": "Beneficiary is named." },
+      { "id": "permittedAction", "label": "Permitted action is explicit." },
+      { "id": "humanOwner", "label": "A human owner is named." },
+      { "id": "requiredSources", "label": "Required sources are identified." },
+      { "id": "qualityPermissionRules", "label": "Quality and permission rules are explicit." },
+      { "id": "absenceBehaviour", "label": "Missing-source and absence behaviour is defined." },
+      { "id": "failureSignal", "label": "Each failure has an observable signal." },
+      { "id": "control", "label": "Each failure has a control and owner." }
+    ],
+    "failureSignatures": [
+      "Vague ‘AI will be careful’ language.",
+      "No accountable owner.",
+      "No missing-source behaviour."
+    ],
+    "extension": "Run one conflict scenario.",
+    "businessEvidenceOptions": [
+      "Service canvas.",
+      "Stakeholder/accountability note.",
+      "Risk register."
+    ],
+    "technicalEvidenceOptions": [
+      "Context inventory/data contract.",
+      "Traced failure test."
+    ],
+    "requiredArtifactFields": [
+      { "id": "taskContextContract", "label": "Task/context contract" },
+      { "id": "fiveRowFailureMap", "label": "Five-row failure map" }
+    ]
+  },
+  {
+    "id": "201",
+    "level": "201",
+    "anchorLesson": "CE-201-12",
+    "title": "Retrieval, memory, and tool context prototype",
+    "input": "A small fictional document set, three queries, one memory event, and one tool result.",
+    "artifact": "Chunk/metadata specification, ranked selection, memory rule, tool contract, and short evaluation table.",
+    "checklist": [
+      { "id": "recallAndNoAnswer", "label": "Recall and no-answer cases are evaluated." },
+      { "id": "provenancePermissions", "label": "Provenance and permissions are traced." },
+      { "id": "correctionExpiry", "label": "Memory correction and expiry are tested." },
+      { "id": "staleMaliciousToolHandling", "label": "Stale and malicious tool results are handled." },
+      { "id": "humanApproval", "label": "Consequential actions require human approval." }
+    ],
+    "failureSignatures": [
+      "Fixed chunks without boundary tests.",
+      "No abstention case.",
+      "Unrestricted tool scope."
+    ],
+    "extension": "Add a duplicate and a retry.",
+    "businessEvidenceOptions": [
+      "Service blueprint.",
+      "Acceptance criteria.",
+      "Risk/cost summary."
+    ],
+    "technicalEvidenceOptions": [
+      "Index/selection specification.",
+      "Evaluation results.",
+      "State tests.",
+      "Tool-permission trace."
+    ],
+    "requiredArtifactFields": [
+      { "id": "chunkMetadataSpecification", "label": "Chunk/metadata specification" },
+      { "id": "rankedSelection", "label": "Ranked selection for the three queries" },
+      { "id": "memoryRule", "label": "Memory correction/expiry rule" },
+      { "id": "toolContract", "label": "Tool contract and permission scope" },
+      { "id": "evaluationTable", "label": "Short evaluation table" }
+    ]
+  },
+  {
+    "id": "301",
+    "level": "301",
+    "anchorLesson": "CE-301-18",
+    "title": "Architecture, economics, evaluation, and threat decision pack",
+    "input": "Selected case, common scenarios from Lesson 15, a synthetic trace, and an evaluation slice.",
+    "artifact": "Three-option architecture matrix, trace-driven budget calculator, evaluation plan, and threat model.",
+    "checklist": [
+      { "id": "identicalComparisonCriteria", "label": "Options use identical comparison criteria." },
+      { "id": "relevantContextMeasure", "label": "Relevant context is measured." },
+      { "id": "costAmplification", "label": "Cost amplification is calculated from the trace." },
+      { "id": "riskSlices", "label": "Negative and risk slices are included." },
+      { "id": "trustBoundaries", "label": "Trust boundaries are explicit." },
+      { "id": "humanApproval", "label": "Human approval and control ownership are named." },
+      { "id": "decisionChangingResult", "label": "A result changes the decision." }
+    ],
+    "failureSignatures": [
+      "Incomparable options.",
+      "Prices without sources.",
+      "No negative slice.",
+      "No control owner."
+    ],
+    "extension": "Add a failed tool and a retry loop.",
+    "businessEvidenceOptions": [
+      "Options/investment memo.",
+      "Risk acceptance.",
+      "Service acceptance criteria."
+    ],
+    "technicalEvidenceOptions": [
+      "Architecture/assembly diagram.",
+      "Trace-driven calculator.",
+      "Evaluation report.",
+      "Adversarial tests."
+    ],
+    "requiredArtifactFields": [
+      { "id": "threeOptionArchitectureMatrix", "label": "Three-option architecture matrix" },
+      { "id": "traceDrivenBudgetCalculator", "label": "Trace-driven budget calculator with sources" },
+      { "id": "evaluationPlan", "label": "Evaluation plan with risk slices" },
+      { "id": "threatModel", "label": "Threat model with owners and trust boundaries" }
+    ]
+  },
+  {
+    "id": "401",
+    "level": "401",
+    "anchorLesson": "CE-401-24",
+    "title": "Production investment and control pack",
+    "input": "Selected case plus trace, evaluation, threat, and pre-mortem artifacts from earlier levels.",
+    "artifact": "Observability/reliability plan, unit-economics model, governance/operating model, pre-mortem register, and market/commodity roadmap.",
+    "checklist": [
+      { "id": "correlatedRedactedTraces", "label": "Traces are correlated and redacted." },
+      { "id": "verifiedOutcomeEconomics", "label": "Economics use verified outcomes, not only model bills." },
+      { "id": "sensitivity", "label": "Sensitivity and demand/cost shocks are analysed." },
+      { "id": "ownersTriggersDecisionChanges", "label": "Owners, triggers, and decision changes are named." },
+      { "id": "versionAuditCoverage", "label": "Version and audit coverage are specified." },
+      { "id": "strategicAlternatives", "label": "Strategic alternatives and falsification evidence are included." }
+    ],
+    "failureSignatures": [
+      "Model-bill-only economics.",
+      "Unowned alerts.",
+      "A roadmap with no falsification evidence."
+    ],
+    "extension": "Run a demand/cost shock.",
+    "businessEvidenceOptions": [
+      "Investment memo.",
+      "Showback/chargeback proposal.",
+      "RACI.",
+      "Risk register.",
+      "Roadmap."
+    ],
+    "technicalEvidenceOptions": [
+      "Trace/dashboard specification.",
+      "Reliability tests.",
+      "Cost model.",
+      "Versioned audit artifacts."
+    ],
+    "requiredArtifactFields": [
+      { "id": "observabilityReliabilityPlan", "label": "Observability/reliability plan" },
+      { "id": "unitEconomicsModel", "label": "Verified-outcome unit-economics model" },
+      { "id": "governanceOperatingModel", "label": "Governance/operating model" },
+      { "id": "preMortemRegister", "label": "Pre-mortem register" },
+      { "id": "marketCommodityRoadmap", "label": "Market/commodity roadmap with falsification evidence" }
+    ]
+  },
+  {
+    "id": "PhD",
+    "level": "PhD",
+    "anchorLesson": "CE-PHD-28",
+    "title": "Reproducible context evidence studio",
+    "input": "Selected case and one claim about architecture, adaptation, frontier context, or portability.",
+    "artifact": "Mini-study protocol, baseline comparison, one adaptation/portability test, and evidence critique, with reproducibility, limitations, risk review, and a decision-changing result.",
+    "checklist": [
+      { "id": "researchQuestionAndBaseline", "label": "Research question and comparable baseline" },
+      { "id": "holdoutMetricsAndRiskSlices", "label": "Holdout, metrics, and risk slices" },
+      { "id": "limitationsAndReproducibility", "label": "Limitations and reproducibility materials" },
+      { "id": "riskReviewAndDecisionChange", "label": "Risk review and a decision-changing result" }
+    ],
+    "failureSignatures": [
+      "No baseline.",
+      "Unlabelled vendor claim.",
+      "Leaked test data.",
+      "No uncertainty/limitations section."
+    ],
+    "extension": "Replicate with a changed slice or source version.",
+    "businessEvidenceOptions": [
+      "Structured research brief covering stakeholder impact.",
+      "Decision memo covering investment implications."
+    ],
+    "technicalEvidenceOptions": [
+      "Versioned dataset/protocol.",
+      "Evaluation notebook or test harness.",
+      "Traces.",
+      "Limitations."
+    ],
+    "requiredArtifactFields": [
+      { "id": "miniStudyProtocol", "label": "Mini-study protocol with research question, holdout, metrics, and slices" },
+      { "id": "baselineComparison", "label": "Comparable baseline comparison" },
+      { "id": "adaptationPortabilityTest", "label": "Adaptation or portability test" },
+      { "id": "evidenceCritique", "label": "Evidence critique with uncertainty and vendor-claim labels" },
+      { "id": "reproducibilityLimitations", "label": "Reproducibility materials and limitations" },
+      { "id": "riskReview", "label": "Risk review" },
+      { "id": "decisionChangingResult", "label": "Decision-changing result" }
+    ]
+  }
+]

@@ -1,0 +1,203 @@
+{
+  "id": "CE-PHD-28",
+  "number": 28,
+  "level": "PhD",
+  "title": "Interoperability, Standards, and Portable Context",
+  "subtitle": "Readable files are not necessarily portable meaning or controls",
+  "estimatedMinutes": 40,
+  "difficulty": "research",
+  "prerequisites": ["CE-PHD-27"],
+  "outcomes": [
+    "Distinguish portability of data, model behaviour, tools, memory, and context semantics.",
+    "Map dependencies and candidate standards without claiming universal adoption.",
+    "Design and test export/import with provenance, permissions, versions, and verification."
+  ],
+  "concepts": ["interoperability", "portability", "context semantics", "round-trip testing", "lock-in"],
+  "openingExample": "Meridian moves its copilot to a partner platform; documents export successfully, but policy versions, memory provenance, and permission rules do not.",
+  "businessLens": "Portability affects lock-in, partner strategy, continuity, and accountability. A migration that appears successful can silently weaken controls.",
+  "technicalLens": "A file can be syntactically readable while losing the meaning and controls that made the context safe. Round-trip tests must verify semantics and enforcement.",
+  "content": [
+    {
+      "heading": "Portability has layers",
+      "body": "<p>Data can move while model behaviour, tool interfaces, memory, identity, and context semantics remain behind. Documents, policy versions, memory provenance, permissions, and assembly logic each have different dependencies.</p><p>Recorded W3C evidence supports only layer-scoped candidates: PROV-O (T34) addresses provenance representation/interchange, while Verifiable Credentials Data Model 2.0 (T36) addresses a specific credential ecosystem. Historical PROV implementations (T35) and dated mixed VC interoperability results (T37) do not prove current or universal adoption. Status, scope, version, and receiving enforcement must be verified rather than assumed.</p>"
+    },
+    {
+      "heading": "Preserve meaning and controls",
+      "body": "<p>Exporting documents without effective dates, source authority, tenant scope, or memory consent creates an unsafe import. Identity and permission models may not map directly between platforms.</p><p>Portability therefore includes semantic metadata and enforcement behavior, not just file formats or APIs.</p>"
+    },
+    {
+      "heading": "Test the round trip",
+      "body": "<p>Export and re-import a permissioned, versioned example. Verify source authority, effective dates, memory provenance, tenant scope, tool scopes, and receiving-system enforcement.</p><p>Portability can reduce lock-in while introducing mapping, verification, and security costs. A common format or standard does not guarantee safety or universal support.</p>"
+    }
+  ],
+  "workedExample": {
+    "scenario": "Meridian exports documents to a partner but loses policy versions, memory provenance, and permission rules.",
+    "steps": [
+      "Inventory portability dependencies across data, behaviour, tools, memory, identity, and semantics.",
+      "Export the required metadata and map identity and permission models explicitly.",
+      "Re-import and test source authority, effective dates, tenant scope, memory consent, and tool enforcement.",
+      "Reject or quarantine the import when semantic or permission mismatches remain."
+    ],
+    "result": "The migration is judged by safe semantic and enforcement preservation, not by whether files can be opened."
+  },
+  "exercise": {
+    "guided": ["Inventory portability dependencies for the Meridian example."],
+    "variation": ["Change format, identity provider, or partner and identify semantic and control losses."],
+    "transfer": ["Write an interoperability plan with candidate standards, export/import controls, and round-trip tests."]
+  },
+  "misconception": {
+    "claim": "A common file format makes context portable, and a standard guarantees safety.",
+    "selfCheck": "Round-trip a permissioned, versioned memory/document example and test the receiving system’s enforcement."
+  },
+  "failureModes": [
+    {"mode": "Semantic loss", "signal": "Imported content loses effective dates, authority, or provenance.", "response": "Preserve and verify semantic metadata through round trips."},
+    {"mode": "Permission mismatch", "signal": "Receiving-system roles expose more than the source allowed.", "response": "Map identities explicitly and deny unverified imports."},
+    {"mode": "False standards claim", "signal": "A standard is assumed current, adopted, or sufficient without review.", "response": "Verify status, scope, version, adoption, and limitations at implementation."}
+  ],
+  "lab": {
+    "type": "portability-lab",
+    "title": "Test a context round trip",
+    "description": "Export and re-import context, then verify semantics, permissions, versions, and receiving enforcement.",
+    "data": {
+      "package": {
+        "documents": ["policy-7.txt"],
+        "policyVersions": ["7.3"],
+        "effectiveDate": "2026-12-01",
+        "sourceAuthority": "Meridian Compliance Policy Office",
+        "memoryProvenance": {"source": "user-17", "consent": "care-coordination", "expiresAt": "2027-01-01"},
+        "permissions": {"tenant": "meridian", "role": "service-agent", "scopes": ["policy:read"]},
+        "identityProvider": "source-idp"
+      },
+      "receivingSystem": {"identityProvider": "partner-idp", "roleMapping": null, "enforcementVerified": false},
+      "roundTripTests": ["semantic preservation", "permission mapping", "version verification", "effective-date preservation", "source-authority verification", "memory consent", "tool scope enforcement"],
+      "candidateStandards": [
+        {"name": "W3C PROV-O", "layer": "Provenance representation and interchange only", "status": "W3C Recommendation", "version": "30 April 2013", "sourceId": "T34", "url": "https://www.w3.org/TR/prov-o/", "limitations": "Does not enforce permissions, memory consent, or safe import and does not prove current adoption."},
+        {"name": "W3C Verifiable Credentials Data Model 2.0", "layer": "Verifiable-credential provenance and issuer/holder/verifier ecosystems only", "status": "W3C Recommendation", "version": "15 May 2025", "sourceId": "T36", "url": "https://www.w3.org/TR/vc-data-model-2.0/", "limitations": "Verifiability does not establish claim truth, memory consent, tool permission, assembly semantics, safety, or universal support."}
+      ],
+      "implementationEvidence": [
+        {"sourceId": "T35", "url": "https://www.w3.org/TR/2013/NOTE-prov-implementations-20130430/", "limitations": "Historical self-reported PROV implementation evidence, not current adoption."},
+        {"sourceId": "T37", "url": "https://w3c.github.io/vc-data-model-2.0-test-suite/", "limitations": "Dated mixed interoperability results, not universal conformance or market adoption."}
+      ]
+    }
+  },
+  "quiz": {
+    "passingScore": 80,
+    "sampleSize": 5,
+    "questions": [
+      {
+        "id": "CE-PHD-28-Q1", "type": "multi-select", "cognitiveLevel": "recall",
+        "question": "Which layers can affect context portability? Select all that apply.",
+        "options": [
+          {"id": "b", "text": "Tools and memory"},
+          {"id": "c", "text": "Context semantics and identity"},
+          {"id": "d", "text": "Only file extensions"},
+          {"id": "a", "text": "Data and model behaviour"}
+        ],
+        "correctOptionIds": ["a", "b", "c"],
+        "explanation": "Portability spans technical and semantic layers. A file extension alone cannot preserve them.",
+        "difficulty": "research", "concept": "portability layers"
+      },
+      {
+        "id": "CE-PHD-28-Q2", "type": "multi-select", "cognitiveLevel": "recall",
+        "question": "Which metadata supports safe context portability? Select all that apply.",
+        "options": [
+          {"id": "c", "text": "Versions and provenance"},
+          {"id": "d", "text": "No metadata is needed if the file opens"},
+          {"id": "a", "text": "Effective dates and source authority"},
+          {"id": "b", "text": "Tenant scope and memory consent"}
+        ],
+        "correctOptionIds": ["a", "b", "c"],
+        "explanation": "Safe portability requires semantic and control metadata, not merely readable content.",
+        "difficulty": "research", "concept": "portable metadata"
+      },
+      {
+        "id": "CE-PHD-28-Q3", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "Meridian’s documents export but policy versions, memory provenance, and permissions do not. What is the diagnosis?",
+        "options": [
+          {"id": "d", "text": "Only file format conversion remains because memory provenance is optional"},
+          {"id": "a", "text": "The migration is not safely portable because semantic and control dependencies were lost"},
+          {"id": "b", "text": "The migration is complete if all document text remains readable, because semantic metadata, memory provenance, and permission rules can be recreated later without changing the decision."},
+          {"id": "c", "text": "The migration is safe when permissions are recreated after import"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Readable documents do not preserve the meaning and controls required for safe operation.",
+        "difficulty": "research", "concept": "migration diagnosis"
+      },
+      {
+        "id": "CE-PHD-28-Q4", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "What should a round-trip portability test verify?",
+        "options": [
+          {"id": "a", "text": "Semantics, provenance, versions, permissions, and receiving-system enforcement"},
+          {"id": "b", "text": "Only verify that the exported file opens and retains its original size, because readable syntax is sufficient to prove that semantics, provenance, versions, permissions, and receiving enforcement survived."},
+          {"id": "c", "text": "Only document text and file format after import"},
+          {"id": "d", "text": "Only identity mapping, because semantic metadata is optional"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Round-trip testing must prove that meaning and controls survive, not just syntax.",
+        "difficulty": "research", "concept": "round-trip testing"
+      },
+      {
+        "id": "CE-PHD-28-Q5", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "The receiving platform cannot map a source permission correctly. What should happen?",
+        "options": [
+          {"id": "b", "text": "Grant a broader role temporarily so the import can complete, then remove the excess access after the partner finishes identity mapping and the receiving system reports success."},
+          {"id": "c", "text": "Import with a warning while leaving the original permissions unchanged"},
+          {"id": "d", "text": "Remove tenant scope until the partner completes identity mapping"},
+          {"id": "a", "text": "Deny or quarantine the import until identity and permission mappings are explicit and verified"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Unverified permission mappings can create exposure. Import must fail safely until controls are explicit.",
+        "difficulty": "research", "concept": "permission mismatch"
+      },
+      {
+        "id": "CE-PHD-28-Q6", "type": "multiple-choice", "cognitiveLevel": "analysis",
+        "question": "How should portability and lock-in trade-offs be evaluated?",
+        "options": [
+          {"id": "c", "text": "By migration speed alone, with verification planned after cutover"},
+          {"id": "d", "text": "By partner feature parity and migration speed alone, without assessing semantic mapping, verification, operational, or security costs before cutover."},
+          {"id": "a", "text": "By migration value versus semantic mapping, verification, operational, and security costs"},
+          {"id": "b", "text": "By file-format compatibility and the number of supported export types"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Portability can reduce lock-in but requires real mapping and verification work with its own risks and costs.",
+        "difficulty": "research", "concept": "portability trade-offs"
+      },
+      {
+        "id": "CE-PHD-28-Q7", "type": "multiple-choice", "cognitiveLevel": "failure",
+        "question": "Which practice challenges format-equals-portability and standard-guarantees-safety thinking?",
+        "options": [
+          {"id": "d", "text": "Skip identity mapping"},
+          {"id": "a", "text": "Round-trip a permissioned, versioned example and test receiving enforcement"},
+          {"id": "b", "text": "Assume a common format preserves every control and that a standard is universally adopted and safe, so identity mapping and receiving-enforcement tests are unnecessary."},
+          {"id": "c", "text": "Assume a standard is universally adopted and safe"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Only semantic and enforcement tests can reveal whether portability claims hold in the receiving system.",
+        "difficulty": "research", "concept": "portability misconceptions"
+      },
+      {
+        "id": "CE-PHD-28-Q8", "type": "multiple-choice", "cognitiveLevel": "artifact",
+        "question": "An interoperability plan uses PROV-O and Verifiable Credentials Data Model 2.0 as proof that every context layer is portable. What is the best revision?",
+        "options": [
+          {"id": "a", "text": "Map PROV-O only to provenance representation and VC Data Model 2.0 only to credential ecosystems, then test each other layer and receiving enforcement rather than claim whole-context portability"},
+          {"id": "b", "text": "Accept both standards as proof of whole-context portability when the receiving system opens every document, because W3C status establishes memory consent, tool permission, model behaviour, assembly semantics, and universal adoption without round-trip tests."},
+          {"id": "c", "text": "Use PROV-O for tool permissions and VC Data Model 2.0 for model weights while omitting round-trip tests"},
+          {"id": "d", "text": "List both standards without recording status, version, scope, implementation evidence, or limitations"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "PROV-O addresses provenance representation/interchange and VC Data Model 2.0 addresses a specific credential ecosystem. Neither proves whole-context portability, safety, or universal adoption; other layers need explicit mapping and round-trip enforcement tests.",
+        "difficulty": "research", "concept": "interoperability plan critique"
+      }
+    ]
+  },
+  "sources": [
+    {"id": "F3", "title": "OWASP GenAI Security Project — LLM01:2026 Prompt Injection", "url": "https://genai.owasp.org/llm2026/llm012026-prompt-injection/"},
+    {"id": "F4", "title": "NIST Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile", "url": "https://doi.org/10.6028/NIST.AI.600-1"},
+    {"id": "F6", "title": "Wu et al., From Human Memory to AI Memory: A Survey on Memory Mechanisms in the Era of LLMs", "url": "https://arxiv.org/abs/2504.15965"},
+    {"id": "T34", "title": "W3C PROV-O: The PROV Ontology", "url": "https://www.w3.org/TR/prov-o/", "reviewedAt": "2026-12-27"},
+    {"id": "T35", "title": "W3C PROV Implementation Report", "url": "https://www.w3.org/TR/2013/NOTE-prov-implementations-20130430/", "reviewedAt": "2026-12-27"},
+    {"id": "T36", "title": "W3C Verifiable Credentials Data Model v2.0", "url": "https://www.w3.org/TR/vc-data-model-2.0/", "reviewedAt": "2026-12-27"},
+    {"id": "T37", "title": "VC v2.0 Interoperability Report — Conformance Testing Results", "url": "https://w3c.github.io/vc-data-model-2.0-test-suite/", "reviewedAt": "2026-12-27"}
+  ],
+  "casePacks": ["northstar", "aster", "meridian"]
+}

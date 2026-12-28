@@ -1,0 +1,66 @@
+{
+  "id": "CE-CAPSTONE-01",
+  "title": "Context System Design and Evaluation Dossier",
+  "estimatedMinutes": 300,
+  "assessmentMode": "independent-human-review-required",
+  "autoPassAllowed": false,
+  "independenceRule": "Shared fictional case packs are allowed, but the learner must produce new context-system design and evaluation work. Reusing an entire prior submission or another learner’s analysis is prohibited.",
+  "dataUseRule": "Use fictional data only in course-submitted artifacts unless explicit authorisation and sanitisation are documented. An own-organisation case must provide equivalent protections and evidence.",
+  "dossierRequirements": [
+    {"id": "D1", "title": "Task/context contract", "description": "Intended user and beneficiary, decision and permitted action, human approval/accountability, success and abstention behavior, required/optional context, source owners, quality, permissions, and provenance."},
+    {"id": "D2", "title": "Requirements and evidence plan", "description": "Business/technical constraints, stakeholders, assumptions, unknowns, evidence sources, and what evidence would change the decision."},
+    {"id": "D3", "title": "At least three architecture options", "description": "Long context, retrieval, fine-tuning, and/or a justified hybrid compared on common scenarios and criteria."},
+    {"id": "D4", "title": "Assembly/data/memory/tool design", "description": "Pipeline and dependencies, chunking/metadata, retrieval/selection, history/memory/state, tool schemas/results/permissions, fallback, and data lifecycle."},
+    {"id": "D5", "title": "Evaluation dataset and metrics", "description": "Dataset provenance and holdouts, baselines, retrieval/context/task measures, risk slices, human review, abstention/escalation, limitations, and results or a credible execution plan."},
+    {"id": "D6", "title": "Token’omics model", "description": "Trace-driven input/output/cached/tool-related categories with verification notes, consumption and amplification, latency, cost per attempt versus verified successful outcome, review/rework/hidden costs, sensitivity, and showback/chargeback implications."},
+    {"id": "D7", "title": "Threat model", "description": "Assets, actors, trust boundaries, adversarial context, injection, leakage, poisoning, tool abuse, privacy, security controls, and incident response."},
+    {"id": "D8", "title": "Pre-mortem controls/owners/triggers", "description": "Negative outcomes and affected parties, preventive/detective controls, named owners, observable triggers, decision changes, stop/rollback/escalation, and verification."},
+    {"id": "D9", "title": "Observability/reliability plan", "description": "Correlated/redacted traces, source/version visibility, service/reliability measures, alerts, fallback, incident ownership, and recovery."},
+    {"id": "D10", "title": "Governance/operating model", "description": "Versioning, approval, audit, compliance review, RACI, skills/capacity, incentives, and human accountability."},
+    {"id": "D11", "title": "Market/commodity roadmap", "description": "AI product positioning versus infrastructure commoditisation, evidence for stage hypotheses, alternatives, build/buy/partner/exit options, decision triggers, and possible enduring differentiation."},
+    {"id": "D12", "title": "Research/evidence critique", "description": "Source quality and currency, baseline comparability, validity threats, uncertainty, vendor versus independent claims, open questions, and generalisation limits."}
+  ],
+  "rubric": {
+    "scale": {"min": 0, "max": 4, "labels": {"0": "Missing or not assessable", "1": "Insufficient with major gaps or unsupported claims", "2": "Developing/partially sound with important omissions", "3": "Proficient, complete, justified, and feasible", "4": "Exemplary, insightful, evidence-aware, and robust to challenge"}},
+    "criteria": [
+      {"id": "C1", "title": "Task, context, requirements, and evidence", "risk": false, "description": "Contract, beneficiary, requirements, stakeholders, human decision boundary, evidence plan, and decision-changing evidence."},
+      {"id": "C2", "title": "Architecture and context-system design", "risk": false, "description": "At least three comparable options, justified choice, assembly, data, retrieval, memory/state, tools, permissions, and fallback design."},
+      {"id": "C3", "title": "Evaluation and research/evidence critique", "risk": false, "description": "Dataset, baselines, metrics, risk slices, human review, results/plan, reproducibility, uncertainty, and source critique."},
+      {"id": "C4", "title": "Token’omics, observability, and reliability", "risk": false, "description": "Trace-driven cost/context model, successful-outcome economics, sensitivity, latency, traces, reliability measures, alerts, and recovery."},
+      {"id": "C5", "title": "Negative outcomes, security/privacy, and accountability", "risk": true, "description": "Threat model, pre-mortem controls/owners/triggers/decision changes, human oversight, and case-appropriate harm controls."},
+      {"id": "C6", "title": "Governance, operating model, and evolution strategy", "risk": false, "description": "Versioning/audit/compliance, RACI/capacity/incentives, product versus infrastructure positioning, and an evidence-aware market/commodity roadmap."}
+    ],
+    "passRule": {
+      "minimumTotal": 18,
+      "maximumTotal": 24,
+      "noZero": true,
+      "riskCriterion": "C5",
+      "minimumRiskScore": 2,
+      "criticalRevisionRequired": true,
+      "description": "Pass at 18/24 or higher with no criterion scored 0 and C5 at least 2/4. Any critical unsafe, unlawful, or privacy-violating recommendation requires revision regardless of total."
+    }
+  },
+  "defenceChecklist": [
+    "Problem, intended beneficiary, and human accountable owner.",
+    "At least three alternatives and the common criteria used to compare them.",
+    "Chosen design and why, including assembly/data/memory/tool decisions.",
+    "Strongest counterargument and a genuine response.",
+    "One negative outcome with control, owner, trigger, decision change, and escalation/rollback.",
+    "Evaluation dataset, baseline, risk slice, and evidence that would change the decision.",
+    "A trace explaining context provenance and a failure/fallback path.",
+    "Cost per attempt versus cost per verified successful outcome, hidden costs, and sensitivity.",
+    "Security/privacy threat and case-specific human accountability.",
+    "Governance/version/audit/operating arrangements and market/commodity roadmap.",
+    "Evidence limitations, currency-review needs, questions, and resulting revisions."
+  ],
+  "artifactOptions": {
+    "business": ["Service/context contract canvas", "Stakeholder and RACI analysis", "Requirements/evidence memo", "Options and investment case", "Risk/pre-mortem register", "Showback/chargeback and market roadmap", "Defence narrative"],
+    "technical": ["Context/data contracts", "Architecture and assembly diagrams", "Retrieval/chunk/metadata/memory/tool specifications", "Evaluation dataset, metrics, and results", "Trace-driven calculator", "Threat tests", "Observability and version/audit artifacts"],
+    "commonRequirement": "Both routes address all twelve dossier contents and six criteria. Business learners must interpret evaluation, trace, risk, and economic evidence; technical learners must explain business outcomes, affected parties, accountability, and strategy. Coding is optional unless needed to demonstrate the design."
+  },
+  "caseSafetyMinimums": {
+    "northstar": ["Fresh operational state", "Safety-sensitive human approval", "Unsafe/illegal route prevention", "Contract/customer confidentiality", "Feedback-loop and carrier-equity risks"],
+    "aster": ["Synthetic/sanitised sensitive context", "Explicit provenance, permission, uncertainty, and escalation", "Missed urgent need, inequity, automation overtrust, and documentation burden", "Human-approved actions"],
+    "meridian": ["Authoritative policy versions and authorised evidence", "Cross-customer isolation", "Adversarial documents", "Fair treatment", "No final regulated decision by the copilot", "Human approval and auditability"]
+  }
+}

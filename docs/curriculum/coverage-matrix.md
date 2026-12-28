@@ -47,4 +47,5 @@ A passing learner separates AI product positioning from infrastructure commoditi
 - [x] Capstone and shared assessment rules checked.
 - [ ] Exact foundational bibliographic review.
 - [ ] Fresh vendor, context-limit, pricing, API, standards, legal, and regulatory source review.
-- [ ] Full quiz authoring, numeric answer review, security/accessibility pilot, and mixed-audience learner pilot.
+- [x] Full quiz authoring and automated numeric answer review (see `docs/VALIDATION.md` and the content/assessment suites).
+- [ ] Security/accessibility pilot and mixed-audience learner pilot.

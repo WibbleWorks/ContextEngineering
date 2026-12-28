@@ -1,0 +1,189 @@
+{
+  "id": "CE-401-23",
+  "number": 23,
+  "level": "401",
+  "title": "Organisational Operating Models and Roles",
+  "subtitle": "Accountability needs authority, capacity, and information",
+  "estimatedMinutes": 40,
+  "difficulty": "expert",
+  "prerequisites": ["CE-401-22"],
+  "outcomes": [
+    "Map roles and accountabilities across context sourcing, assembly, evaluation, operation, and incident response.",
+    "Compare central, federated, and embedded operating models.",
+    "Design escalation, capacity, and incentives that support human accountability."
+  ],
+  "concepts": ["operating model", "RACI", "decision rights", "reviewer capacity", "escalation"],
+  "openingExample": "Meridian’s central AI team owns the copilot, but policy owners and service agents were not involved; outdated policy and unsafe workarounds follow.",
+  "businessLens": "Operating models allocate decision rights, workload, skills, and accountability. A central team cannot authoritatively approve every domain’s policy meaning.",
+  "technicalLens": "Ownership must cover data contracts, indexes, prompts, tools, evaluations, and production changes. ‘Human in the loop’ is incomplete without capacity and authority.",
+  "content": [
+    {
+      "heading": "Map the whole lifecycle",
+      "body": "<p>Assign responsibility and accountability for source ownership, data contracts, retrieval, assembly, evaluation, production operation, and incident response. Domain experts must approve domain meaning; engineers cannot infer it from a document alone.</p><p>RACI clarifies who is Responsible, Accountable, Consulted, and Informed, but actual decision rights matter more than the acronym.</p>"
+    },
+    {
+      "heading": "Compare operating models",
+      "body": "<p>Central models can standardise platforms and controls but may bottleneck domain decisions. Federated models can move authority closer to domain owners but require shared standards and escalation. Embedded models place specialists in product teams but can duplicate capability or isolate learning.</p><p>Choose based on risk, scale, domain authority, and operational effectiveness rather than fashion.</p>"
+    },
+    {
+      "heading": "Design oversight that can act",
+      "body": "<p>Reviewers need time, information, authority, and escalation routes. Incentives must not reward unsafe speed or hidden review burdens. Incident ownership must remain clear across organisational boundaries.</p><p>A named human without capacity or authority is not meaningful oversight.</p>"
+    }
+  ],
+  "workedExample": {
+    "scenario": "Meridian’s central AI team maintains the index but cannot approve policy meaning, and service agents lack review time.",
+    "steps": [
+      "Assign the policy owner approval of policy meaning and the retrieval engineer ownership of index operation.",
+      "Assign the service owner outcome accountability and a named incident owner for cross-team response.",
+      "Provide reviewers with source access, time, authority, and an escalation route.",
+      "Balance speed measures with verified quality, rework, and harm indicators."
+    ],
+    "result": "Domain authority and operational ownership are separated appropriately, and human review becomes capable of action."
+  },
+  "exercise": {
+    "guided": ["Complete a RACI for Meridian’s context lifecycle."],
+    "variation": ["Run a cross-organisation incident and identify decision rights and handoffs."],
+    "transfer": ["Choose and justify an operating model, escalation path, staffing/capacity assumptions, and incentive safeguards for your case."]
+  },
+  "misconception": {
+    "claim": "One AI team owns everything, or a human in the loop automatically means accountable oversight.",
+    "selfCheck": "Name the accountable person, their authority, time, information, and escalation route for each critical decision."
+  },
+  "failureModes": [
+    {"mode": "Diffused responsibility", "signal": "Every team assumes another team owns the decision.", "response": "Assign one accountable owner and explicit handoffs."},
+    {"mode": "Alert fatigue", "signal": "Reviewers cannot act on the volume of alerts.", "response": "Prioritise signals and staff review capacity appropriately."},
+    {"mode": "Incentive conflict", "signal": "Speed rewards undermine verification and increase hidden rework.", "response": "Balance outcome, quality, rework, and harm measures."}
+  ],
+  "lab": {
+    "type": "operating-model",
+    "title": "Assign lifecycle accountability",
+    "description": "Compare operating models and assign decision rights, capacity, and incident escalation across the context lifecycle.",
+    "data": {
+      "lifecycle": [
+        {"stage": "Context sourcing and policy meaning", "responsible": "Policy owner", "accountable": "Compliance lead", "consulted": ["Service agents"], "informed": ["AI team"]},
+        {"stage": "Index operation", "responsible": "Retrieval engineer", "accountable": "Platform lead", "consulted": ["Policy owner"], "informed": ["Service owner"]},
+        {"stage": "Context assembly", "responsible": "Assembly engineer", "accountable": "Service owner", "consulted": ["Policy owner", "Security"], "informed": ["Operations lead"]},
+        {"stage": "Evaluation", "responsible": "Evaluation lead", "accountable": "Service owner", "consulted": ["Domain reviewers"], "informed": ["AI team"]},
+        {"stage": "Production operation", "responsible": "Service operations owner", "accountable": "Operations lead", "consulted": ["Assembly engineer", "Evaluation lead"], "informed": ["Service owner"]},
+        {"stage": "Incident response", "responsible": "Incident owner", "accountable": "Operations lead", "consulted": ["Security", "Policy owner"], "informed": ["Customers as appropriate"]}
+      ],
+      "models": ["central", "federated", "embedded"],
+      "incident": {"type": "cross-organisation stale policy", "requiredDecisionRights": ["stop flow", "assign owner", "approve rollback", "communicate impact"]}
+    }
+  },
+  "quiz": {
+    "passingScore": 80,
+    "sampleSize": 5,
+    "questions": [
+      {
+        "id": "CE-401-23-Q1", "type": "multiple-choice", "cognitiveLevel": "recall",
+        "question": "What does RACI clarify?",
+        "options": [
+          {"id": "b", "text": "RACI assigns decision authority and reviewer capacity"},
+          {"id": "c", "text": "RACI sequences policy and incident handoffs across teams"},
+          {"id": "d", "text": "RACI measures reviewer capacity for escalation decisions"},
+          {"id": "a", "text": "Who is Responsible, Accountable, Consulted, and Informed"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "RACI assigns roles, but effective operating models also require actual decision rights, capacity, and escalation.",
+        "difficulty": "expert", "concept": "RACI"
+      },
+      {
+        "id": "CE-401-23-Q2", "type": "multi-select", "cognitiveLevel": "recall",
+        "question": "Which operating models are compared in this lesson? Select all that apply.",
+        "options": [
+          {"id": "c", "text": "Embedded"},
+          {"id": "d", "text": "A rotational operating model where accountability moves with the incident on-call schedule"},
+          {"id": "a", "text": "Central"},
+          {"id": "b", "text": "Federated"}
+        ],
+        "correctOptionIds": ["a", "b", "c"],
+        "explanation": "Central, federated, and embedded models distribute authority and capability differently. Every model still needs accountability.",
+        "difficulty": "expert", "concept": "operating models"
+      },
+      {
+        "id": "CE-401-23-Q3", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "Who should approve policy meaning in Meridian’s operating model?",
+        "options": [
+          {"id": "b", "text": "The retrieval engineer when policy is stored as structured metadata and the index supports semantic search"},
+          {"id": "a", "text": "The authorised policy owner, with the retrieval engineer responsible for index operation"},
+          {"id": "c", "text": "The central AI team when it operates the production retrieval service"},
+          {"id": "d", "text": "The service owner when customer outcomes are measured through the copilot"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Domain meaning requires domain authority; technical operation and policy approval are different accountabilities.",
+        "difficulty": "expert", "concept": "domain authority"
+      },
+      {
+        "id": "CE-401-23-Q4", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "How should a cross-organisation incident be handled?",
+        "options": [
+          {"id": "b", "text": "For a cross-team incident, service teams choose their own rollback timing"},
+          {"id": "a", "text": "A named incident owner coordinates stop, rollback, communication, and recovery decisions"},
+          {"id": "c", "text": "When the index triggers an incident, the retrieval team approves policy changes"},
+          {"id": "d", "text": "The service owner handles communication after each team closes its own incident record without a shared recovery decision"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Cross-boundary incidents need explicit coordination and decision rights rather than diffused responsibility.",
+        "difficulty": "expert", "concept": "incident ownership"
+      },
+      {
+        "id": "CE-401-23-Q5", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "What makes reviewer capacity meaningful?",
+        "options": [
+          {"id": "b", "text": "A named reviewer with authority when source access arrives after review"},
+          {"id": "c", "text": "Reviewer capacity is measured by alert count with fixed review time"},
+          {"id": "d", "text": "A backup reviewer with escalation authority while source access is pending"},
+          {"id": "a", "text": "Sufficient time, source access, authority, escalation routes, and backup coverage"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Oversight requires the capacity and authority to inspect and act, not just a named reviewer.",
+        "difficulty": "expert", "concept": "reviewer capacity"
+      },
+      {
+        "id": "CE-401-23-Q6", "type": "multiple-choice", "cognitiveLevel": "analysis",
+        "question": "How should centralisation and federation be evaluated?",
+        "options": [
+          {"id": "a", "text": "By domain authority, risk, scale, standards, and escalation effectiveness"},
+          {"id": "c", "text": "Prefer a federated model when domain teams move faster"},
+          {"id": "b", "text": "Prefer centralisation when the platform team has more reviewers"},
+          {"id": "d", "text": "Use platform cost to choose the operating model when incident ownership is documented"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Operating-model trade-offs depend on domain and operational context, not a universal organisational preference.",
+        "difficulty": "expert", "concept": "operating-model trade-offs"
+      },
+      {
+        "id": "CE-401-23-Q7", "type": "multiple-choice", "cognitiveLevel": "failure",
+        "question": "Which practice challenges ‘one AI team owns everything’ and automatic human-in-the-loop accountability?",
+        "options": [
+          {"id": "b", "text": "Assign policy approval to the central team when it has the largest reviewer pool and operates the retrieval service"},
+          {"id": "c", "text": "Add a reviewer to the RACI and measure oversight by completed review counts across policy and incident queues"},
+          {"id": "a", "text": "Name the accountable person and verify their authority, time, information, and escalation route"},
+          {"id": "d", "text": "Treat the service owner as accountable because the central team handles incident escalation"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Accountability is demonstrated by capable decision rights and operation, not by team labels or reviewer presence.",
+        "difficulty": "expert", "concept": "accountability misconception"
+      },
+      {
+        "id": "CE-401-23-Q8", "type": "multiple-choice", "cognitiveLevel": "artifact",
+        "question": "An operating-model canvas lists teams but no decision rights, capacity, incentives, or escalation path. What is the best revision?",
+        "options": [
+          {"id": "b", "text": "Add an org-chart link and reviewer names when the canvas already lists team missions and retrieval ownership"},
+          {"id": "c", "text": "Add decision rights for policy owners while leaving incident escalation to informal handoffs"},
+          {"id": "a", "text": "Add RACI and decision rights for sourcing, context assembly, evaluation, production operation, and incident response, plus reviewer capacity, incentive safeguards, and escalation"},
+          {"id": "d", "text": "Add reviewer capacity targets without decision authority or incentive safeguards"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "The canvas needs to explain how decisions and incidents actually work, not only show an org chart.",
+        "difficulty": "expert", "concept": "operating-model critique"
+      }
+    ]
+  },
+  "sources": [
+    {"id": "F4", "title": "NIST Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile", "url": "https://doi.org/10.6028/NIST.AI.600-1"},
+    {"id": "F5", "title": "Gu et al., A Survey on LLM-as-a-Judge", "url": "https://arxiv.org/html/2411.15594v3"}
+  ],
+  "casePacks": ["northstar", "aster", "meridian"]
+}

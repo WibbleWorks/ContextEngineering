@@ -1,0 +1,18 @@
+{
+  "name": "Context Engineering — Technical Field Manual",
+  "short_name": "Context Eng",
+  "description": "A 30-lesson, 101-to-PhD Context Engineering course for mixed business and technical learners.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f2e8",
+  "theme_color": "#17242b",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

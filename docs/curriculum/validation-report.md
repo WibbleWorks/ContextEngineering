@@ -58,3 +58,16 @@ The following are intentionally **not** claimed as complete:
 - Course software implementation, progress logic, and browser tests.
 
 These gates are recorded in the blueprint, design record, and coverage matrix.
+
+## Implementation addendum — 2026-12-27/28
+
+The curriculum is now implemented as a static interactive course. Subsequent evidence supersedes the earlier “course software implementation” open item:
+
+- Strict final validation: **30 lessons, 242 questions, 1,500 minutes**.
+- Full quiz authoring and independent automated numeric recomputation pass; independent human assessment review remains open.
+- Round-four follow-up fix wave: `npm run check:final` passes **640 Node tests**, all 30 Chromium lesson/lab/quiz flows, direct `file://` rendering, security/recording/recovery/offline-update/mobile-accessibility/keyboard-focus smoke, and **10 axe states with 0 violations**. Independent technical whole-branch review returned GO at `4292ba9`; human release gates remain open.
+- F1–F6 source registration and exact URL checks pass. Current vendor prices, context limits, APIs, standards adoption, and market positioning remain explicitly excluded pending fresh review.
+- `PHD-NANO` requires validated Lesson 28 artifact evidence and is preserved through import/export; checkbox-only completion is rejected.
+- Independent capstone assessment requires external human review and is never auto-passed. Local dossier/defence records are explicitly unverified metadata, not proof of independent review.
+
+Still **not claimed**: mixed business/technical learner piloting, independent capstone calibration, qualified legal/regulatory/privacy/security review, full manual screen-reader review, real-world vendor/API/standards verification, and a completed whole-branch independent review. See `docs/RELEASE_GATE.md` for the current release decision and required evidence.

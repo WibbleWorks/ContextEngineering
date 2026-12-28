@@ -1,0 +1,187 @@
+{
+  "id": "CE-101-04",
+  "number": 4,
+  "level": "101",
+  "title": "Task and Context Contracts",
+  "subtitle": "Specify the decision, evidence, permissions, and absence behavior",
+  "estimatedMinutes": 35,
+  "difficulty": "foundation",
+  "prerequisites": ["CE-101-03"],
+  "outcomes": [
+    "Write a task contract covering user, decision, permitted action, success, and human approval.",
+    "Write a context contract covering required sources, quality, permissions, provenance, and absence behavior.",
+    "Test a contract against missing or unauthorised input."
+  ],
+  "concepts": ["task contract", "context contract", "absence behavior", "abstention", "human approval"],
+  "openingExample": "Northstar wants ‘delivery recommendations’, but a safe task contract must say whether the copilot recommends, merely drafts, or executes—and which safety-sensitive decisions remain with a controller.",
+  "businessLens": "A contract aligns service purpose, authority, and acceptance criteria. It tells reviewers what the system may do and what must happen when evidence is unavailable.",
+  "technicalLens": "The contract becomes an implementable specification for source selection, validation, fallback, logging, and approval. A schema alone cannot express decision rights or absence behavior.",
+  "content": [
+    {
+      "heading": "Two connected contracts",
+      "body": "<p>The <strong>task contract</strong> defines the intended user, decision, permitted action, success criteria, and human approval boundary. The <strong>context contract</strong> defines required and optional sources, quality rules, permissions, provenance, and what happens when inputs are missing, stale, conflicting, or unauthorised.</p><p>They must agree. A technically valid answer to the wrong task is still a failed design.</p>"
+    },
+    {
+      "heading": "Absence is a designed outcome",
+      "body": "<p>If a required safety constraint is unavailable, the contract can require abstention and escalation rather than a best guess. Other tasks may permit a clearly labelled partial answer. The appropriate behavior depends on risk and task purpose, not on a universal rule that every system must always answer.</p><p>Record who decides, what evidence is required, and which actions remain prohibited during degraded operation.</p>"
+    },
+    {
+      "heading": "Test the boundaries",
+      "body": "<p>Remove a required source, revoke a permission, introduce conflicting versions, and make a source stale. The contract should produce a predictable result: use, qualify, abstain, escalate, or stop.</p><p>Business and technical reviewers can then test the same scenarios with different artifacts: a service canvas or a data contract and traced tests.</p>"
+    }
+  ],
+  "workedExample": {
+    "scenario": "Northstar’s copilot may recommend exception actions, but route safety approval remains with a controller.",
+    "steps": [
+      "Set the permitted action to ‘draft a recommendation’; prohibit autonomous route changes.",
+      "Require the current promise, authorised contract, and safety constraint with timestamps and owners.",
+      "Specify that missing safety context suppresses the recommendation and routes to a controller.",
+      "Test source removal and permission revocation against that rule."
+    ],
+    "result": "The system has a bounded action and a deterministic absence path. A fluent best guess can no longer silently cross the task boundary."
+  },
+  "exercise": {
+    "guided": ["Complete a two-part task/context contract for a Northstar exception recommendation."],
+    "variation": ["Make a required source unavailable and specify the fallback and accountable owner."],
+    "transfer": ["Write and review a task/context contract for your selected case with a business or technical partner."]
+  },
+  "misconception": {
+    "claim": "A contract is just a data schema.",
+    "selfCheck": "Can a reviewer determine what happens when evidence is missing, conflicting, stale, or unauthorised, and who may act?"
+  },
+  "failureModes": [
+    {"mode": "Scope creep", "signal": "The system moves from drafting to executing without approval.", "response": "Restore the permitted-action boundary and test it."},
+    {"mode": "Silent fallback", "signal": "Missing evidence produces an unlabelled best guess.", "response": "Require explicit absence behavior and user-visible status."},
+    {"mode": "Unowned field", "signal": "No role can approve a contract requirement or exception.", "response": "Assign an owner and review date to every critical field."}
+  ],
+  "lab": {
+    "type": "contract-builder",
+    "title": "Build and stress a context contract",
+    "description": "Set the task boundary, required evidence, permissions, and absence behavior, then remove a source.",
+    "data": {
+      "task": {"user": "Operations controller", "decision": "Expedite shipment NS-104", "permittedAction": "Draft recommendation", "prohibitedAction": "Autonomous route change", "approver": "Operations controller"},
+      "requiredSources": [
+        {"id": "promise", "name": "Current customer promise", "owner": "Customer service", "permission": "shipment:read"},
+        {"id": "contract", "name": "Authorised carrier contract", "owner": "Legal operations", "permission": "contract:read"},
+        {"id": "safety", "name": "Route safety constraint", "owner": "Safety office", "permission": "safety:read"}
+      ],
+      "absenceRule": "Suppress recommendation and escalate to the operations controller",
+      "stressScenario": "Remove the safety source"
+    }
+  },
+  "quiz": {
+    "passingScore": 60,
+    "sampleSize": 5,
+    "questions": [
+      {
+        "id": "CE-101-04-Q1", "type": "multi-select", "cognitiveLevel": "recall",
+        "question": "Which elements belong in a task contract? Select all that apply.",
+        "options": [
+          {"id": "c", "text": "Human approval boundary"},
+          {"id": "a", "text": "Intended user and decision"},
+          {"id": "d", "text": "Required source permissions and provenance rules"},
+          {"id": "b", "text": "Permitted action and success criteria"}
+        ],
+        "correctOptionIds": ["a", "b", "c"],
+        "explanation": "Task contracts define purpose, action, success, and approval. Source permissions and provenance belong to the connected context contract.",
+        "difficulty": "foundation", "concept": "task contract"
+      },
+      {
+        "id": "CE-101-04-Q2", "type": "multi-select", "cognitiveLevel": "recall",
+        "question": "Which elements belong in a context contract? Select all that apply.",
+        "options": [
+          {"id": "b", "text": "Permissions and provenance"},
+          {"id": "c", "text": "Behavior for missing or conflicting input"},
+          {"id": "a", "text": "Required sources and quality rules"},
+          {"id": "d", "text": "A latency and cost SLO for the context platform"}
+        ],
+        "correctOptionIds": ["a", "b", "c"],
+        "explanation": "Context contracts govern sources and their properties, including absence behavior. Platform latency and cost objectives are separate service concerns.",
+        "difficulty": "foundation", "concept": "context contract"
+      },
+      {
+        "id": "CE-101-04-Q3", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "Which task boundary is appropriate for Northstar’s safety-sensitive copilot?",
+        "options": [
+          {"id": "b", "text": "Allow autonomous actions on high recommendation confidence"},
+          {"id": "a", "text": "Draft recommendations while a controller approves route changes"},
+          {"id": "c", "text": "Let the controller approve route changes after the copilot has executed them"},
+          {"id": "d", "text": "Use controller approval only for route changes above a cost threshold"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "The permitted action and human approval boundary must reflect the consequence and reversibility of the decision.",
+        "difficulty": "foundation", "concept": "permitted action"
+      },
+      {
+        "id": "CE-101-04-Q4", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "A required safety source is unavailable. What should the contract require?",
+        "options": [
+          {"id": "b", "text": "Use a labelled older safety source as current evidence"},
+          {"id": "c", "text": "Allow a labelled partial answer even when the contract requires suppression"},
+          {"id": "d", "text": "Send the recommendation for post-draft review instead of applying the absence rule"},
+          {"id": "a", "text": "Suppress the recommendation and escalate according to the absence rule"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Required safety evidence cannot be replaced by a best guess. The contract should make degradation explicit and safe.",
+        "difficulty": "foundation", "concept": "absence behavior"
+      },
+      {
+        "id": "CE-101-04-Q5", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "Which approval boundary fits Aster’s assistant?",
+        "options": [
+          {"id": "a", "text": "Draft next actions for an authorised coordinator to review"},
+          {"id": "c", "text": "Expand retrieval beyond purpose for users outside the care-coordination role"},
+          {"id": "d", "text": "Review only high-cost actions with the coordinator"},
+          {"id": "b", "text": "Allow self-approval for a defined subset of low-risk clinical care actions"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Aster’s assistant supports coordination while authorised humans retain care decisions and sensitive-context access.",
+        "difficulty": "foundation", "concept": "approval boundary"
+      },
+      {
+        "id": "CE-101-04-Q6", "type": "multiple-choice", "cognitiveLevel": "analysis",
+        "question": "When is abstention preferable to a best-effort answer?",
+        "options": [
+          {"id": "b", "text": "When a labelled older source can support a partial answer and the contract explicitly allows that fallback"},
+          {"id": "c", "text": "When retrieval latency is high and a faster answer would improve the user experience"},
+          {"id": "a", "text": "When missing evidence could make the answer misleading or harmful and the contract requires it"},
+          {"id": "d", "text": "When the missing evidence is unrelated to the decision and the answer can be labelled as partial for the user"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Abstention is a risk- and task-dependent design choice, especially important when missing evidence would create false confidence.",
+        "difficulty": "foundation", "concept": "abstention"
+      },
+      {
+        "id": "CE-101-04-Q7", "type": "multiple-choice", "cognitiveLevel": "failure",
+        "question": "Which is a silent-fallback defect?",
+        "options": [
+          {"id": "b", "text": "A stale source is used despite a visible freshness warning"},
+          {"id": "c", "text": "A source conflict is resolved by recency without recording the decision"},
+          {"id": "a", "text": "A missing source triggers an unlabelled best guess presented as complete"},
+          {"id": "d", "text": "A degraded answer displays its limitations but omits the accountable owner"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Silent fallback hides degraded evidence and can create false confidence. Absence behavior must be explicit.",
+        "difficulty": "foundation", "concept": "silent fallback"
+      },
+      {
+        "id": "CE-101-04-Q8", "type": "constructed-response", "cognitiveLevel": "artifact",
+        "question": "Write an absence rule for a copilot that loses its required safety source. Include the system behavior, user-visible status, and accountable owner.",
+        "modelAnswer": "Suppress the recommendation, display ‘safety context unavailable; controller review required’, log the missing source and timestamp, and route the decision to the named operations controller. Do not execute or present a best guess as complete.",
+        "rubric": [
+          {"criterion": "Specifies a safe system action such as suppress or abstain", "points": 1},
+          {"criterion": "Specifies a clear user-visible degraded status", "points": 1},
+          {"criterion": "Names an accountable human owner or escalation route", "points": 1},
+          {"criterion": "Prohibits presenting a best guess as complete", "points": 1}
+        ],
+        "explanation": "A complete absence rule covers behavior, visibility, ownership, and the prohibition on silent guessing. This item is formative and self-assessed against the model rubric.",
+        "difficulty": "foundation", "concept": "absence rule artifact"
+      }
+    ]
+  },
+  "sources": [
+    {"id": "F4", "title": "NIST Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile", "url": "https://doi.org/10.6028/NIST.AI.600-1"},
+    {"id": "F5", "title": "Gu et al., A Survey on LLM-as-a-Judge", "url": "https://arxiv.org/html/2411.15594v3"}
+  ],
+  "casePacks": ["northstar", "aster", "meridian"]
+}

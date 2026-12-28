@@ -1,0 +1,198 @@
+{
+  "id": "CE-PHD-29",
+  "number": 29,
+  "level": "PhD",
+  "title": "Capstone Design Studio and Proposal Defence",
+  "subtitle": "Defend alternatives, evidence, risk, and economics before independent work",
+  "estimatedMinutes": 60,
+  "difficulty": "research",
+  "prerequisites": ["CE-PHD-28", "PHD-NANO"],
+  "outcomes": [
+    "Assemble a capstone proposal covering every required dossier component.",
+    "Defend alternatives, evidence, risk controls, and economics against challenge.",
+    "Revise the proposal using feedback and a logged decision rationale."
+  ],
+  "concepts": ["capstone proposal", "design defence", "counterargument", "revision log", "independent work"],
+  "openingExample": "A learner presents a Northstar retrieval architecture with no comparison baseline or evidence plan; the panel asks what result would make them choose long context or fine-tuning instead.",
+  "businessLens": "The defence tests whether the design serves beneficiaries, assigns accountability, and makes a defensible investment. It is not a sales presentation.",
+  "technicalLens": "The defence tests whether architecture, evaluation, traces, and failure behavior support the claims. Independent context-system work is required even when reusing a case pack.",
+  "content": [
+    {
+      "heading": "Assemble the complete proposal",
+      "body": "<p>Map every dossier requirement to an artifact: task/context contract, requirements and evidence, at least three architecture options, assembly/data/memory/tool design, evaluation, Token’omics, threat model, pre-mortem, observability, governance, roadmap, and research critique.</p><p>The PhD nano-project must be complete before this studio. Proposal approval is a readiness gate, not the final capstone grade.</p>"
+    },
+    {
+      "heading": "Defend the reasoning",
+      "body": "<p>Present the strongest counterargument fairly and explain what evidence would change the decision. Replace ‘retrieval is best’ with a three-option comparison and a falsification criterion.</p><p>Risk challenges require owners, triggers, and decision changes. Economic challenges require cost per verified outcome and sensitivity, not only a model bill.</p>"
+    },
+    {
+      "heading": "Revise independently",
+      "body": "<p>Record panel feedback, responses, unresolved disagreements, and resulting design changes. Reusing a case pack is allowed; reusing an entire Systems Thinking submission or another learner’s analysis is not.</p><p>The final dossier must contain new context-system design and evaluation work and remain open to independent review.</p>"
+    }
+  ],
+  "workedExample": {
+    "scenario": "A proposal recommends retrieval without a baseline or reversal criterion.",
+    "steps": [
+      "Add long-context, retrieval, fine-tuning, and hybrid options to a common comparison matrix.",
+      "Define the evidence that would make long context or fine-tuning preferable.",
+      "Add a named risk owner, trigger, and decision change plus verified-outcome economics.",
+      "Record the panel challenge, response, and proposal revision in the decision log."
+    ],
+    "result": "The proposal becomes testable and revisable rather than a preferred architecture presented as settled fact."
+  },
+  "exercise": {
+    "guided": ["Complete the proposal canvas and map each section to a dossier artifact."],
+    "variation": ["Defend against architecture, risk, and economics challenges with a strongest counterargument."],
+    "transfer": ["Deliver the proposal defence, record panel feedback, and submit a revision log before independent capstone work."]
+  },
+  "misconception": {
+    "claim": "Defence is presentation polish, and the systems-course submission can be reused.",
+    "selfCheck": "Use the capstone checklist and verify new context-system design/evaluation work and every required component."
+  },
+  "failureModes": [
+    {"mode": "Excessive scope", "signal": "The proposal cannot produce assessable artifacts in the available time.", "response": "Bound the task while preserving every required reasoning dimension."},
+    {"mode": "No baseline", "signal": "The preferred architecture has no comparator or reversal criterion.", "response": "Add comparable options and falsification evidence."},
+    {"mode": "Reuse without new work", "signal": "A prior submission is repackaged without new context design or evaluation.", "response": "Require independent context-system artifacts and a revision log."}
+  ],
+  "lab": {
+    "type": "proposal-defence",
+    "title": "Defend and revise a capstone proposal",
+    "description": "Audit proposal completeness and respond to architecture, risk, and economic challenges with logged revisions.",
+    "data": {
+      "proposal": {"preferredOption": "retrieval", "baseline": null, "riskOwner": null, "economicDenominator": "model bill only"},
+      "panelChallenges": [
+        {"id": "architecture", "question": "What result would make long context or fine-tuning preferable?"},
+        {"id": "risk", "question": "Who acts when required evidence is missing, and what changes?"},
+        {"id": "economics", "question": "What is the cost per verified successful outcome under review and rework?"}
+      ],
+      "requiredRevisions": ["three-option comparison", "reversal criterion", "risk owner and trigger", "verified-outcome sensitivity", "revision log"],
+      "economicReview": {
+        "requiredDenominator": "verifiedSuccesses",
+        "requiredCostCategories": ["modelCost", "reviewCost", "reworkCost", "oversightCost", "toolCost", "failureCost"],
+        "inputs": {"attempts": 100, "modelCost": 100, "reviewCost": 30, "reworkCost": 20, "oversightCost": 10, "toolCost": 0, "failureCost": 0, "verifiedSuccesses": 80, "harmfulCases": 2, "unresolvedCases": 18},
+        "expected": {"totalCost": 160, "fullyLoadedCostPerAttempt": 1.6, "costPerVerifiedSuccess": 2, "unclassifiedCases": 0},
+        "acceptanceRule": "Reject as incomplete any model-bill-only denominator or any omission of review, rework, oversight, tool, or failure costs; require verified successes and separate harmful/unresolved outcomes."
+      },
+      "assessmentAssumptions": {
+        "status": "Illustrative assumptions only; these are not empirical safety thresholds or learner calibration.",
+        "uncertainty": "The numerical reversal values are uncertain teaching constants, not calibrated evidence; every learner must justify and test case-specific thresholds.",
+        "constants": {"urgentSliceReversalPercent": 85, "alternativeLeadPercentagePoints": 5, "heldOutCases": 200}
+      }
+    }
+  },
+  "quiz": {
+    "passingScore": 80,
+    "sampleSize": 5,
+    "questions": [
+      {
+        "id": "CE-PHD-29-Q1", "type": "multi-select", "cognitiveLevel": "recall",
+        "question": "Which component groups must the capstone proposal cover? Select all that apply.",
+        "options": [
+          {"id": "c", "text": "Observability, governance, roadmap, and research critique"},
+          {"id": "d", "text": "Only the preferred architecture and presentation polish"},
+          {"id": "a", "text": "Task/context contract, requirements, options, and assembly design"},
+          {"id": "b", "text": "Evaluation, Token’omics, threat model, and pre-mortem"}
+        ],
+        "correctOptionIds": ["a", "b", "c"],
+        "explanation": "The proposal must cover all twelve dossier components rather than only a preferred architecture or polished presentation.",
+        "difficulty": "research", "concept": "capstone components"
+      },
+      {
+        "id": "CE-PHD-29-Q2", "type": "multiple-choice", "cognitiveLevel": "recall",
+        "question": "What is the independent-work rule when reusing a case pack?",
+        "options": [
+          {"id": "d", "text": "Treat proposal approval as the final independent capstone assessment"},
+          {"id": "a", "text": "Produce new context-system design and evaluation work rather than reusing an entire prior submission"},
+          {"id": "b", "text": "Reuse prior analysis if the case pack and problem statement remain unchanged, because shared fictional inputs make the context-system design and evaluation work independent by default."},
+          {"id": "c", "text": "Share another learner’s artifacts when both submissions use fictional data"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Shared fictional inputs are allowed; independent context-system reasoning and artifacts are required.",
+        "difficulty": "research", "concept": "independent work"
+      },
+      {
+        "id": "CE-PHD-29-Q3", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "How should a proposal map claims to dossier artifacts?",
+        "options": [
+          {"id": "a", "text": "Link every required claim to inspectable evidence and the dossier section that supports it"},
+          {"id": "b", "text": "Link claims to the preferred architecture and summarize other options without evidence, because business claims and uncertainty can remain in reviewer notes rather than inspectable dossier artifacts."},
+          {"id": "c", "text": "Map only technical claims because business claims need no artifacts"},
+          {"id": "d", "text": "Keep uncertainty in reviewer notes rather than the proposal"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "A proposal becomes assessable when every required claim has a traceable artifact and evidence plan.",
+        "difficulty": "research", "concept": "proposal mapping"
+      },
+      {
+        "id": "CE-PHD-29-Q4", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "How should a learner respond to ‘what would make another architecture preferable?’",
+        "options": [
+          {"id": "b", "text": "Defend the preferred option by highlighting evidence that supports it and comparing alternatives qualitatively without defining a measured result that could reverse the choice."},
+          {"id": "c", "text": "Compare alternatives qualitatively without defining a reversal result"},
+          {"id": "d", "text": "Defer the comparison until after the independent capstone begins"},
+          {"id": "a", "text": "Compare at least three options and name the measured result that would reverse the choice"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "A defensible choice includes genuine alternatives and explicit reversal evidence.",
+        "difficulty": "research", "concept": "architecture challenge"
+      },
+      {
+        "id": "CE-PHD-29-Q5", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "Which response best addresses risk and economic challenges together?",
+        "options": [
+          {"id": "c", "text": "Remove the risk owner"},
+          {"id": "d", "text": "Ignore rework and harmful cases"},
+          {"id": "a", "text": "Name the risk owner and trigger, and show verified-outcome cost with review, rework, and sensitivity"},
+          {"id": "b", "text": "Show only the model bill and a generic risk list, because verified-outcome cost, review and rework sensitivity, and a named risk owner with a trigger are unnecessary for proposal readiness."}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Risk and economics need operational ownership and fully loaded, scenario-tested outcomes.",
+        "difficulty": "research", "concept": "risk and economic challenge"
+      },
+      {
+        "id": "CE-PHD-29-Q6", "type": "multiple-choice", "cognitiveLevel": "analysis",
+        "question": "How should a learner handle the strongest counterargument?",
+        "options": [
+          {"id": "d", "text": "Treat agreement as the only successful outcome and dismiss the strongest counterargument without analysis, because consensus removes the need to record design changes or unresolved disagreements."},
+          {"id": "a", "text": "State it fairly, respond with evidence, and record any resulting design change or unresolved disagreement"},
+          {"id": "b", "text": "Dismiss it without analysis"},
+          {"id": "c", "text": "Hide it from the panel"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "A defence improves reasoning by engaging counterevidence rather than rewarding confidence or consensus.",
+        "difficulty": "research", "concept": "counterargument"
+      },
+      {
+        "id": "CE-PHD-29-Q7", "type": "multiple-choice", "cognitiveLevel": "failure",
+        "question": "Which practice challenges presentation polish and submission reuse?",
+        "options": [
+          {"id": "a", "text": "Audit completeness, require new context work, and record evidence-based revisions"},
+          {"id": "b", "text": "Prioritise a polished presentation while leaving evidence gaps unchanged and reuse prior analysis when the new submission adds a revision log, because formatting demonstrates independent work."},
+          {"id": "c", "text": "Reuse prior analysis when the new submission adds a revision log"},
+          {"id": "d", "text": "Record panel feedback without linking it to design changes"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "The studio evaluates reasoning and independent revision, not polish or repackaging.",
+        "difficulty": "research", "concept": "defence misconception"
+      },
+      {
+        "id": "CE-PHD-29-Q8", "type": "constructed-response", "cognitiveLevel": "artifact",
+        "question": "Give a 60-second proposal-defence response to the challenge ‘retrieval is best’. Include alternatives, evidence, one risk control, and a reversal criterion.",
+        "modelAnswer": "For Northstar’s fictional NS-104 exception workflow, I would compare authorised retrieval, long context, fine-tuning, and a hybrid on the same 200 held-out cases. In an explicitly hypothetical pilot, verified safe task success was 88% for retrieval, 82% for long context, 79% for fine-tuning, and 86% for the hybrid; these fictional results support proposal readiness, not evidence of current retrieval superiority. If the required carrier contract is missing or unavailable, the system suppresses expediting and escalates to Maya Chen, the fictional Northstar operations controller, who can stop the action. I would reverse the choice if retrieval fell below 85% on the urgent slice or another option led by at least 5 percentage points on the same holdout.",
+        "rubric": [
+          {"criterion": "At least three genuine alternatives", "points": 1},
+          {"criterion": "Comparable explicitly hypothetical evidence and bounded rationale", "points": 1},
+          {"criterion": "Specific risk owner, trigger, and action", "points": 1},
+          {"criterion": "Measurable reversal criterion", "points": 1}
+        ],
+        "explanation": "A strong defence is comparative, evidence-aware, risk-specific, and reversible. This response is formative and self-assessed against the model rubric; the independent capstone defence remains separately assessed.",
+        "difficulty": "research", "concept": "proposal defence artifact"
+      }
+    ]
+  },
+  "sources": [
+    {"id": "F4", "title": "NIST Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile", "url": "https://doi.org/10.6028/NIST.AI.600-1"},
+    {"id": "F5", "title": "Gu et al., A Survey on LLM-as-a-Judge", "url": "https://arxiv.org/html/2411.15594v3"}
+  ],
+  "casePacks": ["northstar", "aster", "meridian"]
+}

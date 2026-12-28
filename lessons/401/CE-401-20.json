@@ -1,0 +1,246 @@
+{
+  "id": "CE-401-20",
+  "number": 20,
+  "level": "401",
+  "title": "Token’omics II: Unit Economics, Optimisation, and Strategy",
+  "subtitle": "From model bill to cost per verified outcome",
+  "estimatedMinutes": 45,
+  "difficulty": "expert",
+  "prerequisites": ["CE-401-19", "CE-301-16"],
+  "outcomes": [
+    "Calculate cost per attempt and cost per verified successful business outcome, including acceptance, review, rework, and hidden costs.",
+    "Evaluate caching, routing, smaller models, retrieval tuning, self-hosting, and fine-tuning trade-offs.",
+    "Perform sensitivity analysis and design showback/chargeback and an investment roadmap under changing inference costs."
+  ],
+  "concepts": ["unit economics", "verified outcome", "hidden costs", "sensitivity analysis", "showback", "chargeback"],
+  "openingExample": "Meridian’s drafts are cheap per attempt, but many need review or rework; the service’s cost per accepted resolution is much higher than its model bill suggests.",
+  "businessLens": "Unit economics must include the whole service and verified outcome, not just inference. Reviewer labour, failure remediation, and organisational incentives can dominate the model bill.",
+  "technicalLens": "Optimisation changes quality, freshness, privacy, operational burden, and failure modes as well as token volume. Every optimisation needs evaluation and risk guardrails.",
+  "content": [
+    {
+      "heading": "Choose the denominator deliberately",
+      "body": "<p>Model-bill cost per attempt, fully loaded cost per attempt, and cost per verified successful outcome answer different questions. The first may look cheap while review, rework, oversight, and failure remediation make the service expensive.</p><p>Define success before calculating. Report harmful and unresolved cases separately rather than hiding them in the denominator.</p>"
+    },
+    {
+      "heading": "Optimise the system, not only tokens",
+      "body": "<p>Caching needs freshness, correctness, key and tenant scope. Routing needs quality and privacy evaluation. Smaller models need capability tests. Retrieval tuning affects recall and relevance. Self-hosting trades control for capital, operations, and security burden. Fine-tuning suits stable behaviour more naturally than rapidly changing knowledge.</p><p>Every option needs quality, risk, and operational comparison rather than a price-only conclusion.</p>"
+    },
+    {
+      "heading": "Model scenarios and incentives",
+      "body": "<p>Run sensitivity analysis over volume, acceptance, review time, rework, retrieval size, retries, tool use, and applicable rates. Falling inference costs may commoditise generation while differentiation shifts toward authorised data, workflow integration, provenance, trust, service outcomes, and distribution. That is a scenario, not an inevitability.</p><p>Showback makes costs visible; chargeback allocates them. Both need rules that do not reward unsafe under-contextualisation.</p>"
+    }
+  ],
+  "workedExample": {
+    "scenario": "In illustrative units, 100 attempts have model cost 100; review adds 30, rework 20, and oversight/hidden operational costs 10. There are 80 verified successful outcomes.",
+    "steps": [
+      "Calculate model-bill cost per attempt: 100 / 100 = 1.0.",
+      "Calculate total service cost: 100 + 30 + 20 + 10 = 160, so fully loaded cost per attempt is 160 / 100 = 1.6.",
+      "Calculate fully loaded cost per verified successful outcome: 160 / 80 = 2.0.",
+      "Report harmful and unresolved cases separately, then vary acceptance, review, rework, and rates to test sensitivity.",
+      "For the exact acceptance-drop scenario, 100 + 45 + 35 + 10 + 50 + 5 = 245 total cost; 245 / 100 = 2.45 per attempt and 245 / 60 = 4.0833 per verified success (rounded). The 100 attempts reconcile as 60 verified successes + 2 harmful + 18 unresolved + 20 unclassified."
+    ],
+    "result": "The model bill is 1.0 per attempt, but the fully loaded service costs 1.6 per attempt and 2.0 per verified success. Denominators and cost categories change the decision."
+  },
+  "exercise": {
+    "guided": ["Calculate model-bill, fully loaded attempt, and verified-outcome costs for the worked example."],
+    "variation": ["Vary acceptance/rework and test two optimisations with sensitivity ranges and quality guardrails."],
+    "transfer": ["Define showback/chargeback, investment triggers, and a build/buy/partner/exit roadmap for your case."]
+  },
+  "misconception": {
+    "claim": "Lower inference price automatically lowers cost per successful outcome.",
+    "selfCheck": "Recalculate after acceptance, review, rework, and failure costs change and state what evidence would reverse the investment."
+  },
+  "failureModes": [
+    {"mode": "Hidden labour", "signal": "Review and remediation are excluded from unit economics.", "response": "Include all service-cost categories and report unresolved/harmful cases."},
+    {"mode": "Perverse chargeback", "signal": "Teams reduce necessary context to meet an allocation target.", "response": "Add quality and risk guardrails to showback/chargeback rules."},
+    {"mode": "Unsafe optimisation", "signal": "Caching or routing reduces cost while increasing staleness, leakage, or failure.", "response": "Evaluate freshness, tenant scope, quality, and failure behavior before rollout."}
+  ],
+  "lab": {
+    "type": "unit-economics",
+    "title": "Model cost per verified outcome",
+    "description": "Edit service, tool, and failure costs and success rates, compare optimisation scenarios, and test sensitivity and incentives.",
+    "data": {
+      "baseline": {"attempts": 100, "modelCost": 100, "reviewCost": 30, "reworkCost": 20, "oversightCost": 10, "toolCost": 0, "failureCost": 0, "verifiedSuccesses": 80, "harmfulCases": 2, "unresolvedCases": 18},
+      "scenarios": [
+        {"id": "acceptance-drop", "attempts": 100, "modelCost": 100, "reviewCost": 45, "reworkCost": 35, "oversightCost": 10, "toolCost": 50, "failureCost": 5, "verifiedSuccesses": 60, "harmfulCases": 2, "unresolvedCases": 18, "expected": {"totalCost": 245, "fullyLoadedCostPerAttempt": 2.45, "costPerVerifiedSuccess": 4.083333333333333, "unclassifiedCases": 20}},
+        {"id": "price-drop", "modelCost": 60, "reviewCost": 30, "reworkCost": 20, "oversightCost": 10, "toolCost": 0, "failureCost": 0, "verifiedSuccesses": 80},
+        {"id": "demand-shock", "attempts": 200, "modelCost": 200, "reviewCost": 80, "reworkCost": 60, "oversightCost": 15, "toolCost": 80, "failureCost": 10, "verifiedSuccesses": 140}
+      ],
+      "rates": {"note": "Illustrative units only; replace with verified internal costs and current provider rates at implementation"},
+      "trace": {
+        "traceId": "fictional-meridian-economics-100",
+        "attemptCount": 100,
+        "inputTokens": 1200000,
+        "outputTokens": 100000,
+        "toolCalls": 100,
+        "reviewMinutes": 300,
+        "reworkAttempts": 20,
+        "outcomes": {"verifiedSuccesses": 80, "harmfulCases": 2, "unresolvedCases": 18, "unclassifiedCases": 0},
+        "costLinks": {"model": "modelCost", "review": "reviewCost", "rework": "reworkCost", "oversight": "oversightCost", "tools": "toolCost", "failure": "failureCost"},
+        "note": "Aggregated fictional trace input for the baseline; all amounts are illustrative units, not vendor rates or measured market costs."
+      },
+      "showback": {
+        "requiredFields": ["team", "attempts", "verifiedSuccesses", "totalCost", "costPerVerifiedSuccess", "reviewCost", "reworkCost", "toolCost", "failureCost", "qualityGuardrail"],
+        "allocationRule": "Show and allocate whole-service cost with quality and risk guardrails so teams cannot improve their allocation by removing required context or hiding review and rework.",
+        "chargebackRule": "Allocate the same reconciled cost categories to the accountable team while reporting verified successes, harmful cases, unresolved cases, and unclassified cases separately."
+      },
+      "investmentRoadmap": [
+        {"scenarioId": "acceptance-drop", "optionsConsidered": ["build", "buy", "partner", "exit"], "selectedOption": "partner", "action": "Pause scaling and partner only on a bounded remediation pilot that restores verified outcomes.", "showbackMeasure": "Report 245 total cost, 2.45 per attempt, 245/60 per verified success, and 20 unclassified cases with review and rework visible.", "trigger": "Reverse or stop the pilot if verified success remains below the agreed threshold or harmful cases increase.", "guardrail": "Require urgent-slice quality, permission safety, and reviewer-capacity evidence before investment."},
+        {"scenarioId": "price-drop", "optionsConsidered": ["build", "buy", "partner", "exit"], "selectedOption": "build", "action": "Build only the differentiating workflow component while buying interchangeable assembly after comparison.", "showbackMeasure": "Show model, review, rework, oversight, tool, and failure costs per verified success rather than claiming the price drop removes other costs.", "trigger": "Reconsider if the lower model rate does not persist or acceptance and review costs offset the saving.", "guardrail": "Require equivalent quality, freshness, tenant scope, and failure evidence across build and buy options."},
+        {"scenarioId": "demand-shock", "optionsConsidered": ["build", "buy", "partner", "exit"], "selectedOption": "buy", "action": "Buy burst capacity only after a whole-service cost and outcome comparison with internal operation.", "showbackMeasure": "Allocate tool, review, rework, oversight, and failure costs alongside attempts and verified outcomes for the 200-attempt scenario.", "trigger": "Exit or renegotiate if unit cost, privacy, or unresolved outcomes breach the agreed limits.", "guardrail": "Require tenant isolation, routing quality, operational ownership, and safe fallback during demand shocks."}
+      ],
+      "optimisationGuardrails": ["freshness", "tenantScope", "taskQuality", "failureBehavior", "reviewBurden"],
+      "sensitivity": {
+        "retrievalSize": {
+          "id": "retrieval-size-double",
+          "assumptions": "Illustrative linear model-cost scaling with total input tokens; review, rework, oversight, tool, failure, and verified outcomes remain unchanged.",
+          "baseline": {"retrievalTokensPerAttempt": 6000, "otherInputTokensPerAttempt": 6000, "modelCost": 100},
+          "inputs": {"attempts": 100, "retrievalTokensPerAttempt": 12000, "otherInputTokensPerAttempt": 6000, "modelCost": 150, "reviewCost": 30, "reworkCost": 20, "oversightCost": 10, "toolCost": 0, "failureCost": 0, "verifiedSuccesses": 80, "harmfulCases": 2, "unresolvedCases": 18},
+          "formula": "Input = 12,000 + 6,000 = 18,000 tokens/attempt; model = 100 × 18,000 / 12,000 = 150; total = 150 + 30 + 20 + 10 + 0 + 0 = 210; cost/verified success = 210 / 80 = 2.625.",
+          "expected": {"inputTokensPerAttempt": 18000, "totalCost": 210, "fullyLoadedCostPerAttempt": 2.1, "costPerVerifiedSuccess": 2.625, "unclassifiedCases": 0}
+        },
+        "retries": {
+          "id": "retry-rate-20-percent",
+          "assumptions": "Twenty percent of 100 initial attempts retry once with identical model cost and no new verified success; all 20 retries remain unresolved.",
+          "baseline": {"initialAttempts": 100, "retryRate": 0, "modelCostPerAttempt": 1},
+          "inputs": {"initialAttempts": 100, "retryRate": 0.2, "retryAttempts": 20, "attempts": 120, "modelCost": 120, "reviewCost": 30, "reworkCost": 20, "oversightCost": 10, "toolCost": 0, "failureCost": 0, "verifiedSuccesses": 80, "harmfulCases": 2, "unresolvedCases": 38},
+          "formula": "Retries = 100 × 0.2 = 20; attempts = 100 + 20 = 120; model = 100 + 20 × 1 = 120; total = 120 + 30 + 20 + 10 + 0 + 0 = 180; outcomes = 80 + 2 + 38 + 0 = 120; per attempt = 180 / 120 = 1.5; cost/verified success = 180 / 80 = 2.25.",
+          "expected": {"retryAttempts": 20, "attempts": 120, "totalCost": 180, "fullyLoadedCostPerAttempt": 1.5, "costPerVerifiedSuccess": 2.25, "unclassifiedCases": 0}
+        },
+        "extensions": [
+          {
+            "id": "demand-shock-extension",
+            "type": "demand-shock",
+            "coreScenarioId": "demand-shock",
+            "inputs": {"attempts": 200, "modelCost": 200, "reviewCost": 80, "reworkCost": 60, "oversightCost": 15, "toolCost": 80, "failureCost": 10, "verifiedSuccesses": 140, "harmfulCases": 2, "unresolvedCases": 18},
+            "formula": "Total = 200 + 80 + 60 + 15 + 80 + 10 = 445; per attempt = 445 / 200 = 2.225; per verified success = 445 / 140 = 3.178571…; outcomes = 140 + 2 + 18 + 40 = 200.",
+            "expected": {"totalCost": 445, "fullyLoadedCostPerAttempt": 2.225, "costPerVerifiedSuccess": 3.1785714285714286, "unclassifiedCases": 40}
+          },
+          {
+            "id": "regulation-driven-review-increase",
+            "type": "regulation-driven-review-increase",
+            "inputs": {"attempts": 100, "modelCost": 100, "reviewCost": 60, "reworkCost": 20, "oversightCost": 10, "toolCost": 0, "failureCost": 0, "verifiedSuccesses": 80, "harmfulCases": 2, "unresolvedCases": 18},
+            "formula": "Review = 60 (baseline 30 + 30); total = 100 + 60 + 20 + 10 + 0 + 0 = 190; per attempt = 190 / 100 = 1.9; per verified success = 190 / 80 = 2.375; outcomes = 80 + 2 + 18 + 0 = 100.",
+            "expected": {"totalCost": 190, "fullyLoadedCostPerAttempt": 1.9, "costPerVerifiedSuccess": 2.375, "unclassifiedCases": 0}
+          }
+        ]
+      }
+    }
+  },
+  "quiz": {
+    "passingScore": 80,
+    "sampleSize": 5,
+    "questions": [
+      {
+        "id": "CE-401-20-Q1", "type": "multiple-choice", "cognitiveLevel": "recall",
+        "question": "How does cost per attempt differ from cost per verified successful outcome?",
+        "options": [
+          {"id": "b", "text": "They always use the same denominator, but outcome cost reports fewer categories because review and rework are excluded whenever attempts succeed"},
+          {"id": "c", "text": "Outcome cost excludes review and rework by definition, while attempt cost always includes every hidden service cost"},
+          {"id": "a", "text": "The first divides cost by attempts; the second divides relevant service cost by verified successes"},
+          {"id": "d", "text": "Both divide total cost by attempts, with outcome cost adding a fixed review multiplier"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "The denominators answer different questions. Naming the cost categories and success definition is essential.",
+        "difficulty": "expert", "concept": "cost denominators"
+      },
+      {
+        "id": "CE-401-20-Q2", "type": "multi-select", "cognitiveLevel": "recall",
+        "question": "Which optimisation areas require trade-off analysis? Select all that apply.",
+        "options": [
+          {"id": "a", "text": "Caching and routing"},
+          {"id": "b", "text": "Smaller models and retrieval tuning"},
+          {"id": "c", "text": "Self-hosting and fine-tuning"},
+          {"id": "d", "text": "No area needs quality or risk evaluation"}
+        ],
+        "correctOptionIds": ["a", "b", "c"],
+        "explanation": "Every optimisation changes more than price, including quality, freshness, privacy, operations, and failure behavior.",
+        "difficulty": "expert", "concept": "optimisation areas"
+      },
+      {
+        "id": "CE-401-20-Q3", "type": "numeric", "cognitiveLevel": "application",
+        "question": "Model cost is 100 units for 100 attempts. What is model-bill cost per attempt in cost units?",
+        "answer": 1.0,
+        "tolerance": 0,
+        "unit": "cost units per attempt",
+        "explanation": "100 / 100 = 1.0 model-bill cost unit per attempt, before review, rework, and oversight.",
+        "difficulty": "expert", "concept": "model-bill arithmetic"
+      },
+      {
+        "id": "CE-401-20-Q4", "type": "numeric", "cognitiveLevel": "application",
+        "question": "Total service cost is 160 units and there are 80 verified successful outcomes. What is fully loaded cost per verified success?",
+        "answer": 2.0,
+        "tolerance": 0,
+        "unit": "cost units per verified success",
+        "explanation": "160 / 80 = 2.0 cost units per verified successful outcome.",
+        "difficulty": "expert", "concept": "outcome arithmetic"
+      },
+      {
+        "id": "CE-401-20-Q5", "type": "multiple-choice", "cognitiveLevel": "failure",
+        "question": "F1 hidden-cost and incentive failure: which showback/chargeback rule creates a perverse incentive?",
+        "options": [
+          {"id": "a", "text": "Rewarding teams for minimising tokens even when required context and quality decline"},
+          {"id": "b", "text": "Make whole-service costs visible with verified-outcome and quality guardrails so teams cannot hide review or rework"},
+          {"id": "c", "text": "Allocate review and rework costs to the accountable team with quality guardrails"},
+          {"id": "d", "text": "Report verified successes, harmful cases, and unresolved cases separately"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Allocation rules must not reward unsafe under-contextualisation. Cost visibility needs quality and risk countermetrics.",
+        "difficulty": "expert", "concept": "F1 hidden-cost and perverse-incentive failure"
+      },
+      {
+        "id": "CE-401-20-Q6", "type": "multiple-choice", "cognitiveLevel": "application",
+        "question": "Which caching optimisation is appropriately guarded?",
+        "options": [
+          {"id": "b", "text": "Share one cache across all tenants and skip freshness checks because cached policy text is always authorised and current"},
+          {"id": "c", "text": "Cache stale policy permanently and remove tenant scope so repeated requests are cheaper"},
+          {"id": "d", "text": "Skip quality evaluation to save money"},
+          {"id": "a", "text": "Cache an authorised unchanged source with tenant-scoped keys, freshness checks, and outcome evaluation"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Caching can reduce repeated work only when authority, tenant scope, freshness, and outcomes remain valid.",
+        "difficulty": "expert", "concept": "guarded caching"
+      },
+      {
+        "id": "CE-401-20-Q7", "type": "multiple-choice", "cognitiveLevel": "analysis",
+        "question": "How should falling inference prices affect strategy?",
+        "options": [
+          {"id": "b", "text": "Assume inference prices will keep falling forever and that review, rework, and failure costs will disappear as model bills shrink"},
+          {"id": "a", "text": "Model them as a sensitivity scenario while testing acceptance, rework, and where differentiation may move"},
+          {"id": "c", "text": "Treat one price forecast as permanent evidence and remove decision triggers and guardrails"},
+          {"id": "d", "text": "Assume commoditisation is inevitable"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "Price scenarios affect economics but do not determine acceptance, operating cost, or durable differentiation by themselves.",
+        "difficulty": "expert", "concept": "price scenarios"
+      },
+      {
+        "id": "CE-401-20-Q8", "type": "multiple-choice", "cognitiveLevel": "artifact",
+        "question": "X2 roadmap critique: a showback report rewards the lowest model cost per attempt, omits review and rework, treats 60 verified successes as 100 attempts, and recommends permanent partner investment after one price drop. What is the best revision?",
+        "options": [
+          {"id": "b", "text": "Keep model cost per attempt as the only denominator and make the partner commitment permanent, because visible token savings prove that review, rework, harmful cases, and unresolved cases no longer affect the investment decision"},
+          {"id": "c", "text": "Report only the price-drop scenario and remove the acceptance-drop scenario so the roadmap can preserve its original investment trigger without new outcome evidence"},
+          {"id": "a", "text": "Use cost per verified successful outcome, include review, rework, oversight, tool, and failure costs, reconcile 60+2+18+20=100 outcomes, and require quality guardrails plus a reversal trigger before investment"},
+          {"id": "d", "text": "Allocate the entire service cost to the review team and reward lower token counts even when required context, verified outcomes, or safety controls decline"}
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": "The roadmap needs a verified-outcome denominator, every service-cost category, a complete outcome population, and guarded reversible triggers. Model-bill minimisation creates a perverse incentive and one price scenario is not permanent evidence.",
+        "difficulty": "expert", "concept": "X2 showback/investment roadmap critique"
+      },
+      {
+        "id": "CE-401-20-Q9", "type": "numeric", "cognitiveLevel": "numeric",
+        "question": "A service records 100 attempts, model cost 100, review 30, rework 20, and oversight 10 units, with no tool or failure cost. Enter the fully loaded cost per attempt in cost units.",
+        "answer": 1.6,
+        "tolerance": 0,
+        "unit": "cost units per attempt",
+        "explanation": "Total service cost = 100 + 30 + 20 + 10 + 0 + 0 = 160; 160 / 100 = 1.6 fully loaded cost units per attempt. The model-bill cost per attempt is 1.0 and the cost per verified success (160 / 80) is 2.0.",
+        "difficulty": "expert", "concept": "X1 independent numeric unit-economics model validation"
+      }
+    ]
+  },
+  "sources": [
+    {"id": "F4", "title": "NIST Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile", "url": "https://doi.org/10.6028/NIST.AI.600-1"},
+    {"id": "F5", "title": "Gu et al., A Survey on LLM-as-a-Judge", "url": "https://arxiv.org/html/2411.15594v3"}
+  ],
+  "casePacks": ["northstar", "aster", "meridian"]
+}
