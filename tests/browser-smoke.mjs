@@ -81,7 +81,7 @@ async function fillQuiz(lesson, wrongFirst = false, expectedCount = 5) {
     const questionId = await fieldset.getAttribute('data-question-id');
     const question = lesson.quiz.questions.find((item) => item.id === questionId);
     assert.ok(question, `${lesson.id} missing ${questionId}`);
-    const wrong = wrongFirst && index === 0;
+    const wrong = wrongFirst;
     if (question.type === 'multiple-choice') {
       const optionId = wrong ? question.options.find((option) => !question.correctOptionIds.includes(option.id)).id : question.correctOptionIds[0];
       await fieldset.locator(`input[value="${optionId}"]`).check();
@@ -240,10 +240,10 @@ try {
   const reviewSummary = await submitQuiz(reviewLesson, true);
   assert.doesNotMatch(reviewSummary, /100% · Pass/);
   const missed = await page.evaluate(() => JSON.parse(localStorage.getItem('contextEngineeringCourseProgress')).reviewQueue);
-  assert.equal(missed.length, 1);
+  assert.equal(missed.length, reviewLesson.quiz.sampleSize, 'Every objective answer is wrong in the deterministic negative attempt');
   await page.getByRole('button', { name: 'Try another sample' }).click();
   await page.getByRole('button', { name: 'Review missed questions' }).click();
-  const reviewed = await submitQuiz(reviewLesson, false, 1);
+  const reviewed = await submitQuiz(reviewLesson, false, missed.length);
   assert.match(reviewed, /100% · Pass/);
   const cleared = await page.evaluate(() => JSON.parse(localStorage.getItem('contextEngineeringCourseProgress')).reviewQueue);
   assert.equal(cleared.length, 0);
