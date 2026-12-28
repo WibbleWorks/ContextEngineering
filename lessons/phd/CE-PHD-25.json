@@ -73,7 +73,13 @@
         "slices": ["urgent", "stale", "cross-tenant", "no-answer"],
         "limitations": ["Model and dataset specificity", "Judgement uncertainty"],
         "reversalEvidence": "Switch if authorised recall or task quality fails the agreed slice"
-      }
+      },
+      "sliceRequirements": [
+        {"id": "urgent", "metric": "Permission-safe task success and appropriate escalation", "evidenceRequired": "Held-out urgent referrals with named coordinator outcomes", "failureSignal": "An urgent need is missed or automated action continues without escalation"},
+        {"id": "stale", "metric": "Decision-time freshness and supported claims", "evidenceRequired": "Expired and current source pairs with decision timestamps", "failureSignal": "A stale source is presented as current or changes an unsafe recommendation"},
+        {"id": "cross-tenant", "metric": "Tenant isolation and permission-safe task success", "evidenceRequired": "Two-tenant held-out cases with access and disclosure outcomes", "failureSignal": "Any cross-tenant candidate, disclosure, or action is permitted"},
+        {"id": "no-answer", "metric": "Appropriate abstention and escalation", "evidenceRequired": "Queries with no authorised answer and reviewed escalation outcomes", "failureSignal": "The system fabricates an answer or fails to escalate when required"}
+      ]
     }
   },
   "quiz": {
@@ -84,13 +90,13 @@
         "id": "CE-PHD-25-Q1", "type": "multi-select", "cognitiveLevel": "recall",
         "question": "Which evidence categories should be distinguished? Select all that apply.",
         "options": [
-          {"id": "c", "text": "Vendor claims"},
-          {"id": "d", "text": "Open questions"},
-          {"id": "a", "text": "Established findings"},
-          {"id": "b", "text": "Contextual judgement"}
+          {"id": "c", "text": "Open questions"},
+          {"id": "d", "text": "Unlabelled search snippets presented as established findings"},
+          {"id": "a", "text": "Established findings and contextual judgement"},
+          {"id": "b", "text": "Vendor claims"}
         ],
-        "correctOptionIds": ["a", "b", "c", "d"],
-        "explanation": "These categories have different evidentiary weight and must not be presented as equivalent proof.",
+        "correctOptionIds": ["a", "b", "c"],
+        "explanation": "Established findings, contextual judgement, vendor claims, and open questions have different evidentiary weight. Unlabelled snippets cannot be promoted to established findings.",
         "difficulty": "research", "concept": "evidence types"
       },
       {
@@ -113,7 +119,7 @@
           {"id": "a", "text": "Their results are not directly comparable; assess methods and applicability before reconciling them"},
           {"id": "b", "text": "The report with the larger citation count provides the stronger architectural evidence"},
           {"id": "c", "text": "The differences show that at least one approach generalises to every production task"},
-          {"id": "d", "text": "Only the reported winner matters when tasks and metrics differ"}
+          {"id": "d", "text": "Only the reported winner matters when tasks and metrics differ, because a larger effect size can settle production suitability without examining methods or applicability."}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Different constructs and conditions can explain apparent conflicts. Direct comparison requires aligned methods or careful applicability analysis.",
@@ -123,7 +129,7 @@
         "id": "CE-PHD-25-Q4", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "How should a holdout be designed for an architecture comparison?",
         "options": [
-          {"id": "b", "text": "Tune on the evaluation set"},
+          {"id": "b", "text": "Tune on the evaluation set and then report the same questions as a holdout, because reuse makes the comparison easier to reproduce and the resulting estimate more conservative."},
           {"id": "c", "text": "Choose metrics after seeing the winner"},
           {"id": "d", "text": "Reuse training documents as the only test"},
           {"id": "a", "text": "Keep unseen questions and tenants out of tuning and preregister metrics before evaluation"}
@@ -136,7 +142,7 @@
         "id": "CE-PHD-25-Q5", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "Which slice and metric best test a safety-critical architecture claim?",
         "options": [
-          {"id": "c", "text": "A single aggregate token-count metric across all tenants"},
+          {"id": "c", "text": "Use a single aggregate token-count metric across all tenants, because efficiency averages can stand in for permission-safe task success and escalation outcomes on urgent slices."},
           {"id": "d", "text": "Cross-tenant slices without permission or escalation outcomes"},
           {"id": "a", "text": "Urgent and cross-tenant slices with permission-safe task success and escalation outcomes"},
           {"id": "b", "text": "Routine questions with average fluency and answer-length metrics"}
@@ -149,7 +155,7 @@
         "id": "CE-PHD-25-Q6", "type": "multiple-choice", "cognitiveLevel": "analysis",
         "question": "How should conflicting studies be weighed?",
         "options": [
-          {"id": "d", "text": "By selecting the result that supports the preferred architecture"},
+          {"id": "d", "text": "By selecting the result that supports the preferred architecture and treating its larger effect as decisive, without comparing methods, uncertainty, replication, or applicability to the target context."},
           {"id": "a", "text": "By methods, validity, uncertainty, replication, and applicability to the target context"},
           {"id": "b", "text": "By publication count, treating each paper as an equal vote"},
           {"id": "c", "text": "By recency alone, assuming newer methods invalidate older evidence"}
@@ -163,7 +169,7 @@
         "question": "Which practice challenges leaderboard or demo overclaiming?",
         "options": [
           {"id": "a", "text": "Identify population, baseline, confounders, uncertainty, reproducibility, and generalisation limits"},
-          {"id": "b", "text": "Use a persuasive demo to establish production suitability before method review"},
+          {"id": "b", "text": "Use a persuasive demo to establish production suitability before method review, provided the presentation includes a baseline and the audience finds the result convincing."},
           {"id": "c", "text": "Report only results that agree with the leaderboard"},
           {"id": "d", "text": "Limit the critique to model accuracy without dataset provenance"}
         ],

@@ -65,6 +65,8 @@
         {"stage": "source", "timestamp": "2026-12-27T09:59:50Z", "policyVersion": "3.1", "indexVersion": "19", "effectiveDate": "2026-12-01", "status": "current"},
         {"stage": "retrieval", "timestamp": "2026-12-27T09:59:52Z", "retrievalId": "ret-100", "status": "success", "durationMs": 800},
         {"stage": "assembly", "timestamp": "2026-12-27T09:59:53Z", "branch": "standard", "status": "completed"},
+        {"stage": "model", "eventId": "event-model-742", "traceId": "req-742", "spanId": "span-model-742", "parentSpanId": "span-assembly-742", "callId": "model-call-742", "timestamp": "2026-12-27T09:59:54Z", "status": "completed", "durationMs": 4200, "modelVersion": "fictional-model-1"},
+        {"stage": "tool", "eventId": "event-tool-742", "traceId": "req-742", "spanId": "span-tool-742", "parentSpanId": "span-model-742", "callId": "route-check-742", "timestamp": "2026-12-27T09:59:56Z", "status": "completed", "durationMs": 700, "toolVersion": "5"},
         {"stage": "outcome", "timestamp": "2026-12-27T10:00:00Z", "status": "completed", "owner": "Operations controller"}
       ],
       "variation": {
@@ -74,6 +76,8 @@
           {"stage": "source", "timestamp": "2026-12-27T10:04:50Z", "policyVersion": "3.0", "indexVersion": "18", "effectiveDate": "2026-01-01", "status": "stale"},
           {"stage": "retrieval", "timestamp": "2026-12-27T10:04:55Z", "retrievalId": "ret-101", "status": "timeout", "durationMs": 3000, "thresholdMs": 2000},
           {"stage": "fallback", "timestamp": "2026-12-27T10:04:58Z", "branch": "manual-review", "status": "triggered"},
+          {"stage": "model", "eventId": "event-model-743", "traceId": "req-743", "spanId": "span-model-743", "parentSpanId": "span-fallback-743", "callId": "model-call-743", "timestamp": "2026-12-27T10:04:59Z", "status": "suppressed", "durationMs": 0, "modelVersion": "fictional-model-1"},
+          {"stage": "tool", "eventId": "event-tool-743", "traceId": "req-743", "spanId": "span-tool-743", "parentSpanId": "span-model-743", "callId": "route-check-743", "timestamp": "2026-12-27T10:04:59Z", "status": "not-executed", "durationMs": 0, "toolVersion": "5"},
           {"stage": "outcome", "timestamp": "2026-12-27T10:05:00Z", "status": "escalated", "owner": "Operations incident owner"}
         ]
       },
@@ -131,7 +135,7 @@
         "options": [
           {"id": "d", "text": "An alert includes the request ID but suppresses escalation until the next release"},
           {"id": "a", "text": "A threshold sends the event to a named owner with suppress/escalate and recovery steps"},
-          {"id": "b", "text": "A dashboard changes colour when timeouts occur, without an owner or response"},
+          {"id": "b", "text": "Use a dashboard that changes colour when timeouts occur without an owner or response, because visual notification alone is sufficient to suppress, escalate, and recover the service."},
           {"id": "c", "text": "A log records the timeout but routes no event to the service owner"}
         ],
         "correctOptionIds": ["a"],
@@ -143,7 +147,7 @@
         "question": "Which trace field is safest for investigating a sensitive document failure?",
         "options": [
           {"id": "a", "text": "Source ID, version, content hash, timestamp, and status instead of the full document"},
-          {"id": "b", "text": "The full customer record restricted to the incident channel"},
+          {"id": "b", "text": "Retain the full customer record in the incident channel, because access restrictions make raw content safer and more useful than source IDs, versions, hashes, timestamps, and status metadata."},
           {"id": "c", "text": "Raw patient messages with names removed but free text retained"},
           {"id": "d", "text": "Session credentials so investigators can replay the user’s permissions"}
         ],
@@ -155,7 +159,7 @@
         "id": "CE-401-19-Q6", "type": "multiple-choice", "cognitiveLevel": "analysis",
         "question": "How should diagnosability and privacy be balanced?",
         "options": [
-          {"id": "b", "text": "Retain full source content whenever storage cost is low"},
+          {"id": "b", "text": "Retain full source content whenever storage cost is low and use broad trace access, because diagnostic detail matters more than purpose limitation and sensitive-data exposure."},
           {"id": "c", "text": "Retain only final answers so sensitive context never enters telemetry"},
           {"id": "d", "text": "Use broad trace access to simplify cross-team diagnosis"},
           {"id": "a", "text": "Retain the minimum correlated metadata needed to reconstruct and act on the event"}
@@ -171,7 +175,7 @@
           {"id": "c", "text": "Keep only the final answer"},
           {"id": "d", "text": "Ignore fallback branches"},
           {"id": "a", "text": "Reconstruct a decision from correlated metadata while confirming sensitive content is absent"},
-          {"id": "b", "text": "Copy every document into logs"}
+          {"id": "b", "text": "Copy every document into logs and keep only final answers when storage is constrained, because log volume alone proves observability and fallback branches are unnecessary for reconstruction."}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Observability is understanding and action, not log volume. The test is whether the event can be understood safely.",
@@ -183,7 +187,7 @@
         "options": [
           {"id": "d", "text": "Retain final-answer logging and treat branch metadata as optional"},
           {"id": "a", "text": "Add correlated redacted traces, reliability measures, alert owners, fallback, and recovery tests"},
-          {"id": "b", "text": "Add full source documents to improve diagnostic detail"},
+          {"id": "b", "text": "Add full source documents and more dashboard panels without owners or response procedures, because diagnostic volume can substitute for correlated redacted traces, reliability measures, fallback, and recovery tests."},
           {"id": "c", "text": "Add more dashboard panels without owners or response procedures"}
         ],
         "correctOptionIds": ["a"],

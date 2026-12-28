@@ -1,9 +1,9 @@
 # Context Engineering Release Gate
 
 **Decision date:** 2026-12-27  
-**Decision:** **INTEGRATED FIX CANDIDATE — 396-test gate passed; fresh whole-branch verdict and human release approval remain open.**
+**Decision:** **ROUND-TWO INTEGRATED FIX CANDIDATE — 596-test gate passed; fresh whole-branch verdict and human release approval remain open.**
 
-The interactive course is implemented and the integrated candidate gate passes 396 tests. Earlier whole-branch findings have focused fixes and regressions, but a fresh independent whole-branch verdict is still required. This is not approval to integrate or announce a human-reviewed learner release; the open gates below must not be represented as completed.
+The interactive course is implemented and the integrated candidate gate passes 596 tests. Earlier whole-branch findings have focused fixes and regressions, but a fresh independent whole-branch verdict is still required. This is not approval to integrate or announce a human-reviewed learner release; the open gates below must not be represented as completed.
 
 ## Evidence matrix
 
@@ -12,19 +12,20 @@ The interactive course is implemented and the integrated candidate gate passes 3
 | Curriculum coverage | **Complete — automated** | Strict final validation: 30 lessons, 242 questions, 1,500 minutes; all approved IDs/titles/prerequisites and five levels of six. |
 | Full lesson and quiz authoring | **Integrated fixes verified — re-review pending** | Structural totals, repaired bank mappings/model answers, exercise datasets, five nano-artifact workflows, opening examples, case selection, and diagnostic rendering pass focused and integrated tests. Independent fidelity review and learner piloting remain open. |
 | Assessment validity | **Integrated checks verified — human calibration open** | Strict attempt/evidence checks, proposal/nano artifacts, semantic lab feedback, capstone rules, and answer-bias suites pass. Independent assessment review, learner piloting, and capstone calibration remain open. |
-| Token’omics arithmetic | **Integrated fixes verified — re-review pending** | Published 44,000/3,000 and 1.0/1.6/2.0 examples remain correct. Actual trace links, split-token reconciliation, tool/failure costs, outcome remainders, attempt measurements, and 104 focused lab/Token’omics tests pass. |
-| Security and privacy engineering | **Integrated checks verified — independent review open** | Strict imported/recorded evidence, transactional updates, prerequisite/proposal checks, sanitisation, recovery, and the persistent-certificate regressions pass in the 396-test gate. Independent whole-branch and human security reviews remain open. Local attestation is not proof of identity or independence. |
+| Token’omics arithmetic | **Integrated fixes verified — re-review pending** | Published controls remain correct. Actual trace links, cross-reference accounting, tool/failure costs, outcome remainders, sensitivity variants, and 200 focused lab/Token’omics tests pass. Lesson 16 vendor pricing remains excluded and reports costAvailable:false. |
+| Security and privacy engineering | **Integrated checks verified — independent review open** | Strict imported/recorded evidence, transactional updates, prerequisite/proposal checks, sanitisation, recovery, and the persistent-certificate regressions pass in the 596-test gate. Independent whole-branch and human security reviews remain open. Local attestation is not proof of identity or independence. |
 | Case equivalence | **Content present — human pilot open** | Northstar, Aster, and Meridian variants exist with equivalent outcomes. Mixed-case learner equivalence has not been piloted. |
 | Source currency | **OPEN — bounded reviews recorded; other gates remain** | F1–F6 and 38 topic sources are registered with limitations. Seven mandatory rows have bounded topic closure; five prioritized vendor/market/obligations rows and other lesson-specific reviews remain OPEN. No unperformed vendor, market, API, or adoption review is claimed. |
+| Curriculum authority | **OPEN — blueprint wording decision required** | Blueprint line 368 says “retries three times,” while line 372 calculates three total attempts. Lesson data follows the arithmetic (one initial plus two retries); the authority owner must reconcile the wording. The discrepancy is preserved in `docs/sources/authoring-contracts.md`. |
 | Accessibility engineering | **Automated fixes verified — manual review open** | Ten deterministic axe states and mobile drawer/reflow/contrast/target regressions pass in the integrated gate. Manual screen-reader, dynamic-text, keyboard/mobile, and print reviews remain open. |
 | Offline and PWA | **Integrated gate verified — re-review pending** | Twenty-one precache assets, real Chromium online-update/offline-navigation, HTTP 503 fallback, offline reload, and isolated direct `file://` IIFE tests pass. Whole-branch re-review remains open. |
 | Capstone calibration | **Open — human evidence required** | Rubric and defence artifacts exist, but no independent double-scored dossiers or defence recordings have been calibrated. |
 | Learner piloting | **Open — human evidence required** | No mixed business/technical target-learner pilot has been performed. |
 | Qualified human reviews | **Open — human evidence required** | Legal, regulatory, privacy, sector-safety, and human security reviews have not been performed. |
-| Independent whole-branch review | **OPEN — fresh verdict required** | The `6d05421` NO-GO findings now have integrated fixes and a 396-test gate. A fresh independent review of the complete integrated branch is required before integration; the earlier scoped verdict is not sufficient. |
+| Independent whole-branch review | **OPEN — fresh verdict required** | Round-two review at `febf5b8` returned NO-GO. Chronology/capstone evidence, review access, atomic persistence, lab semantics, reflow/contrast, source traceability, accounting, and CI findings now have integrated fixes and a 596-test gate. A fresh independent whole-branch verdict is required before integration. |
 | Operator documentation | **Complete** | `README.md`, `docs/IMPLEMENTATION.md`, `docs/VALIDATION.md`, source register, and this gate are present. |
 
-## Integrated candidate command evidence (fresh whole-branch review pending)
+## Round-two integrated candidate command evidence (fresh independent review pending)
 
 ```text
 npm run check:final
@@ -32,8 +33,8 @@ npm run check:final
 Valid final course: 30 lessons, 242 questions.
 course-data.js is up to date: 30 lessons, 242 questions.
 course-bundle.js is up to date.
-tests 396
-pass 396
+tests 596
+pass 596
 fail 0
 Capstone UI smoke passed: self-audit is non-passing and review recording is separate.
 Recovery UI smoke passed: invalid storage is preserved and read-only saves are rejected.
@@ -56,6 +57,7 @@ Accessibility smoke passed: 10 desktop/mobile/dialog/theme states, 0 violations.
 4. **Qualified reviews:** obtain legal/regulatory/privacy/sector-safety and human security review appropriate to the deployment context.
 5. **Manual accessibility review:** complete screen-reader, dynamic-text, keyboard-only, mobile, and print reviews; address any issues with regression checks.
 6. **Currency review:** before publication and each material update, reverify any vendor price, context limit, cache/tool-charging rule, API feature, standard, or market claim that is added. Keep excluded claims excluded unless evidence is recorded.
+7. **Blueprint authority decision:** reconcile line 368’s “retries three times” with line 372’s three-total-attempt arithmetic. Until that decision is recorded, lesson data follows the arithmetic and the discrepancy remains OPEN in `docs/sources/authoring-contracts.md`.
 
 ## Release rule
 

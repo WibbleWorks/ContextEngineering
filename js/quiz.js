@@ -77,14 +77,10 @@ export function scoreQuestion(question, response) {
   throw new Error(`Unsupported question type: ${question.type}`);
 }
 
-export function scoreAttempt(lesson, responses, questions = lesson.quiz.questions) {
-  const details = questions.map((question) => {
-    const result = scoreQuestion(question, responses[question.id]);
-    return { questionId: question.id, concept: question.concept, question: question.question, modelAnswer: question.modelAnswer, ...result };
-  });
+function summarizeDetails(details, passingScore) {
   const earned = details.reduce((total, detail) => total + detail.earned, 0);
   const possible = details.reduce((total, detail) => total + detail.possible, 0);
-  const percent = possible === 0 ? 0 : Math.round((earned / possible) * 100);
+  const score = possible === 0 ? 0 : Math.round((earned / possible) * 100);
   const conceptScores = {};
   for (const detail of details) {
     const current = conceptScores[detail.concept] ?? { earned: 0, possible: 0, percent: 0 };
@@ -96,10 +92,35 @@ export function scoreAttempt(lesson, responses, questions = lesson.quiz.question
   return {
     earned,
     possible,
-    percent,
-    passed: possible > 0 && (earned / possible) * 100 >= lesson.quiz.passingScore,
-    selfAssessed: details.some((detail) => detail.selfAssessed),
+    score,
+    passed: possible > 0 && (earned / possible) * 100 >= passingScore,
     conceptScores,
+  };
+}
+
+export function scoreAttempt(lesson, responses, questions = lesson.quiz.questions) {
+  const details = questions.map((question) => {
+    const result = scoreQuestion(question, responses[question.id]);
+    return { questionId: question.id, concept: question.concept, question: question.question, modelAnswer: question.modelAnswer, ...result };
+  });
+  const overall = summarizeDetails(details, lesson.quiz.passingScore);
+  const objective = summarizeDetails(details.filter((detail) => !detail.selfAssessed), lesson.quiz.passingScore);
+  const formativeSummary = summarizeDetails(details.filter((detail) => detail.selfAssessed), lesson.quiz.passingScore);
+  const formative = {
+    earned: formativeSummary.earned,
+    possible: formativeSummary.possible,
+    score: formativeSummary.score,
+    conceptScores: formativeSummary.conceptScores,
+  };
+  return {
+    earned: overall.earned,
+    possible: overall.possible,
+    percent: overall.score,
+    passed: overall.passed,
+    selfAssessed: details.some((detail) => detail.selfAssessed),
+    conceptScores: overall.conceptScores,
+    objective,
+    formative,
     details,
   };
 }
@@ -204,7 +225,7 @@ function renderQuestion(question, orderingState) {
   return fieldset;
 }
 
-function restoreOrderingFocus(questionId, optionId, direction) {
+export function restoreOrderingFocus(questionId, optionId, direction) {
   const target = document.getElementById(`${questionId}-${optionId}-${direction}`);
   if (target && !target.disabled) {
     target.focus();
@@ -216,7 +237,7 @@ function restoreOrderingFocus(questionId, optionId, direction) {
     alternativeButton.focus();
     return;
   }
-  const list = document.querySelector(`[data-question-id="${questionId}"] .ordering-list`);
+  const list = document.querySelector(`.ordering-list[data-question-id="${questionId}"]`);
   if (list) {
     list.tabIndex = -1;
     list.focus();
@@ -253,12 +274,24 @@ function collectResponses(form, questions, orderingState) {
 
 function renderResult(container, lesson, questions, result, { record, api, onRetry }) {
   container.replaceChildren();
-  const summary = element('div', `lab-output${result.passed ? '' : ' warning'}`);
+  const completion = result.objective ?? {
+    earned: result.earned,
+    possible: result.possible,
+    score: result.percent,
+    passed: result.passed,
+  };
+  const summary = element('div', `lab-output${completion.passed ? '' : ' warning'}`);
   summary.setAttribute('role', 'status');
   summary.setAttribute('aria-live', 'polite');
-  summary.append(element('h3', '', `${result.percent}% · ${result.passed ? 'Pass' : 'Not yet passed'}`));
-  summary.append(element('p', '', `${result.earned} / ${result.possible} points · ${lesson.quiz.passingScore}% required`));
-  if (result.selfAssessed) summary.append(element('p', 'metric warning', 'Includes formative self-assessment · not an independent grade'));
+  summary.append(element('h3', '', `${completion.score}% · ${completion.passed ? 'Pass' : 'Not yet passed'}`));
+  summary.append(element('p', '', record
+    ? `${completion.earned} / ${completion.possible} objective points · ${lesson.quiz.passingScore}% required for completion`
+    : `${result.earned} / ${result.possible} points · ${lesson.quiz.passingScore}% required`));
+  if (result.selfAssessed) {
+    const formative = result.formative ?? { earned: 0, possible: 0, score: 0 };
+    summary.append(element('p', 'metric warning', `Formative self-assessment: ${formative.earned} / ${formative.possible} points (${formative.score}%) · excluded from completion · not an independent grade`));
+    summary.append(element('p', 'helper-text', `Overall formative total including self-assessment: ${result.earned} / ${result.possible} (${result.percent}%)`));
+  }
   container.append(summary);
 
   for (const detail of result.details) {
@@ -303,6 +336,7 @@ function renderForm(container, lesson, questions, { record, api }) {
           questionIds: questions.map((question) => question.id),
           conceptScores: result.conceptScores,
           selfAssessed: result.selfAssessed,
+          objective: result.objective,
           reviewResults: result.details,
         });
       } else {

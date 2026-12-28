@@ -136,12 +136,15 @@ test('CE-301-16 trace references resolve without double counting the original re
     }
     for (const id of record.duplicateRetrievalIds ?? []) assert.ok(ids.has(id), `${record.id} has missing duplicate ${id}`);
   }
-  const original = data.additionalRetrievalCalls.find((call) => call.id === 'retrieval-1');
+  const honestData = structuredClone(data);
+  const original = honestData.additionalRetrievalCalls.find((call) => call.id === 'retrieval-1');
+  original.tokens = 6000;
   assert.equal(original.includedInAttemptId, 'attempt-1');
-  assert.equal(original.tokens, 0, 'cross-reference must not add tokens already counted in Attempt 1');
-  const result = calculateTrace(data.attempts, data.additionalRetrievalCalls);
+  const result = calculateTrace(honestData.attempts, honestData.additionalRetrievalCalls);
   assert.equal(result.inputTokens, 44000);
   assert.equal(result.outputTokens, 3000);
+  assert.equal(result.retrievalCalls.find((call) => call.id === 'retrieval-1').inputTokens, 6000);
+  assert.equal(result.retrievalCalls.find((call) => call.id === 'retrieval-1').countedInTotals, false);
 });
 
 test('CE-301-16 attempt records reconcile to the published 44,000/3,000 arithmetic', () => {
@@ -155,4 +158,143 @@ test('CE-301-16 attempt records reconcile to the published 44,000/3,000 arithmet
   assert.equal(result.cachedTokens, data.expectedTotals.cachedTokens);
   assert.equal(result.toolCalls, data.expectedTotals.toolCalls);
   assert.equal(result.totalLatencyMs, data.expectedTotals.totalLatencyMs);
+});
+
+test('included cross-reference calls retain source amounts without adding tokens, output, cache, or latency twice', () => {
+  const attempt = {
+    id: 'attempt-1',
+    instructionTokens: 100,
+    retrievalTokens: 0,
+    historyTokens: 0,
+    toolSchemaResultTokens: 0,
+    outputTokens: 0,
+    cachedTokensIncludedInInput: 0,
+    toolCalls: 0,
+  };
+  const included = {
+    id: 'retrieval-included',
+    kind: 'retrieval',
+    tokens: 100,
+    outputTokens: 25,
+    cachedTokensIncludedInInput: 20,
+    includedInAttemptId: 'attempt-1',
+    latencyMs: { retrieval: 50 },
+  };
+  const result = calculateTrace([attempt], [included]);
+  assert.equal(result.inputTokens, 100);
+  assert.equal(result.outputTokens, 0);
+  assert.equal(result.cachedTokens, 0);
+  assert.equal(result.totalLatencyMs, 0);
+  assert.equal(result.retrievalCalls.length, 1);
+  assert.equal(result.retrievalCalls[0].inputTokens, 100);
+  assert.equal(result.retrievalCalls[0].outputTokens, 25);
+  assert.equal(result.retrievalCalls[0].countedInTotals, false);
+  assert.equal(result.retrievalCalls[0].includedInAttemptId, 'attempt-1');
+});
+
+test('cross-reference accounting markers work without a separate includedInAttemptId field', () => {
+  const result = calculateTrace([{
+    id: 'attempt-1',
+    instructionTokens: 100,
+    retrievalTokens: 0,
+    historyTokens: 0,
+    toolSchemaResultTokens: 0,
+    outputTokens: 0,
+    toolCalls: 0,
+  }], [{
+    id: 'retrieval-included',
+    kind: 'retrieval',
+    tokens: 100,
+    accounting: 'cross-reference-only-already-counted-in-attempt-1',
+  }]);
+  assert.equal(result.inputTokens, 100);
+  assert.equal(result.retrievalCalls[0].includedInAttemptId, 'attempt-1');
+  assert.equal(result.retrievalCalls[0].countedInTotals, false);
+});
+
+test('extended cross-reference markers retain the attempt ID without treating instructions as part of it', () => {
+  const data = structuredClone(lesson.lab.data);
+  const original = data.additionalRetrievalCalls.find((call) => call.id === 'retrieval-1');
+  delete original.includedInAttemptId;
+  original.accounting = 'cross-reference-only-already-counted-in-attempt-1; exclude by marker rather than by a zero amount';
+  const result = calculateTrace(data.attempts, data.additionalRetrievalCalls);
+  assert.equal(result.inputTokens, 44000);
+  assert.equal(result.retrievalCalls.find((call) => call.id === 'retrieval-1').includedInAttemptId, 'attempt-1');
+});
+
+test('ordinary additional and duplicate calls still add their actual token amounts', () => {
+  const attempt = {
+    id: 'attempt-1',
+    instructionTokens: 100,
+    retrievalTokens: 0,
+    historyTokens: 0,
+    toolSchemaResultTokens: 0,
+    outputTokens: 10,
+    toolCalls: 0,
+  };
+  const result = calculateTrace([attempt], [
+    { id: 'ordinary', kind: 'retrieval', tokens: 40, outputTokens: 5 },
+    { id: 'duplicate', kind: 'retrieval', tokens: 30, duplicateOf: 'ordinary', outputTokens: 2 },
+  ]);
+  assert.equal(result.inputTokens, 170);
+  assert.equal(result.outputTokens, 17);
+  assert.ok(result.retrievalCalls.every((call) => call.countedInTotals));
+});
+
+test('split tool tokens remain the attempt total when a linked call is cross-referenced', () => {
+  const result = calculateTrace([{
+    id: 'attempt-1',
+    instructionTokens: 0,
+    retrievalTokens: 0,
+    historyTokens: 0,
+    toolSchemaTokens: 40,
+    toolResultTokens: 60,
+    outputTokens: 0,
+    toolCalls: 1,
+  }], [{
+    id: 'included-tool-result',
+    kind: 'tool',
+    callKind: 'contract.validate',
+    tokens: 60,
+    includedInAttemptId: 'attempt-1',
+  }]);
+  assert.equal(result.inputTokens, 100);
+  assert.equal(result.toolCalls, 1);
+  assert.equal(result.toolCallRecords.length, 1);
+  assert.equal(result.toolCallRecords[0].countedInTotals, false);
+});
+
+test('cross-references to unknown attempts fail closed instead of silently double counting', () => {
+  assert.throws(() => calculateTrace([{
+    id: 'attempt-1',
+    instructionTokens: 100,
+    retrievalTokens: 0,
+    historyTokens: 0,
+    toolSchemaResultTokens: 0,
+    outputTokens: 0,
+    toolCalls: 0,
+  }], [{
+    id: 'orphaned-call',
+    kind: 'retrieval',
+    tokens: 100,
+    includedInAttemptId: 'attempt-unknown',
+  }]), /includedInAttemptId.*unknown|unknown.*includedInAttemptId|unknown attempt/i);
+});
+
+test('conflicting includedInAttemptId and accounting markers are rejected', () => {
+  assert.throws(() => calculateTrace([{
+    id: 'attempt-1',
+    instructionTokens: 100,
+    retrievalTokens: 0,
+    historyTokens: 0,
+    toolSchemaResultTokens: 0,
+    outputTokens: 0,
+    toolCalls: 0,
+  }], [{
+    id: 'conflicting-call',
+    kind: 'retrieval',
+    tokens: 100,
+    includedInAttemptId: 'attempt-1',
+    accounting: 'cross-reference-only-already-counted-in-attempt-2',
+  }]), /conflict|mismatch|includedInAttemptId/i);
 });

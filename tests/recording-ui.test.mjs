@@ -6,9 +6,23 @@ import { startServer } from './server-helper.mjs';
 const root = resolve(import.meta.dirname, '..');
 const server = await startServer(root);
 const browser = await chromium.launch({ headless: true });
-const page = await browser.newPage();
+
+async function sourceContext() {
+  const context = await browser.newContext({ serviceWorkers: 'block' });
+  await context.route('**/index.html', async (route) => {
+    const response = await route.fetch();
+    const html = (await response.text()).replace('<script src="./course-bundle.js"></script>', '<script type="module" src="./browser-entry.js"></script>');
+    await route.fulfill({ response, body: html });
+  });
+  return context;
+}
+
+const context = await sourceContext();
+const page = await context.newPage();
 const errors = [];
 page.on('pageerror', (error) => errors.push(error.message));
+const quotaContext = await sourceContext();
+const backupContext = await sourceContext();
 
 try {
   await page.goto(`${server.origin}/index.html`, { waitUntil: 'networkidle' });
@@ -36,8 +50,77 @@ try {
   await page.waitForFunction(() => /export|evidence|pass/i.test(document.querySelector('#status-message').textContent), null, { timeout: 2000 });
   assert.match(await page.locator('#status-message').textContent(), /export|evidence|pass/i);
   assert.deepEqual(errors, [], 'Strict export failures must be handled without uncaught page errors');
-  console.log('Recording UI smoke passed: invalid attempts and export failures are rejected cleanly.');
+
+  const quotaPage = await quotaContext.newPage();
+  await quotaPage.goto(`${server.origin}/index.html`, { waitUntil: 'networkidle' });
+  await quotaPage.evaluate(() => {
+    const original = Storage.prototype.setItem;
+    window.__restoreStorage = () => { Storage.prototype.setItem = original; };
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'contextEngineeringCourseProgress') throw new DOMException('Quota exceeded', 'QuotaExceededError');
+      return original.call(this, key, value);
+    };
+  });
+  const failed = await quotaPage.evaluate(() => {
+    const api = window.ContextCourse;
+    const lesson = api.lessons[0];
+    const questions = lesson.quiz.questions.slice(0, lesson.quiz.sampleSize);
+    const possible = questions.reduce((total, question) => total + (question.type === 'constructed-response' ? question.rubric.reduce((sum, criterion) => sum + criterion.points, 0) : 1), 0);
+    try {
+      api.recordAttempt(lesson.id, {
+        passed: true, score: 100, earned: possible, possible,
+        completedAt: '2026-12-27T00:00:00Z',
+        questionIds: questions.map((question) => question.id), conceptScores: {},
+      });
+      return { error: '', completed: api.getProgress().completedLessons.includes(lesson.id), attempts: api.getProgress().quizAttempts[lesson.id]?.length ?? 0 };
+    } catch (error) {
+      return { error: error.name, completed: api.getProgress().completedLessons.includes(lesson.id), attempts: api.getProgress().quizAttempts[lesson.id]?.length ?? 0 };
+    }
+  });
+  const later = await quotaPage.evaluate(() => {
+    window.__restoreStorage();
+    window.ContextCourse.reviewResults([]);
+    const current = window.ContextCourse.getProgress();
+    const stored = JSON.parse(localStorage.getItem('contextEngineeringCourseProgress'));
+    return {
+      inMemoryCompleted: current.completedLessons.includes('CE-101-01'),
+      storedCompleted: stored.completedLessons.includes('CE-101-01'),
+      storedAttempts: stored.quizAttempts['CE-101-01']?.length ?? 0,
+    };
+  });
+  assert.equal(failed.error, 'QuotaExceededError');
+  assert.equal(failed.completed, false, 'Quota failure must not leave in-memory completion');
+  assert.equal(failed.attempts, 0, 'Quota failure must not leave an in-memory attempt');
+  assert.equal(later.inMemoryCompleted, false);
+  assert.equal(later.storedCompleted, false, 'A later save must not persist residual completion');
+  assert.equal(later.storedAttempts, 0, 'A later save must not persist a residual attempt');
+
+  const backupPage = await backupContext.newPage();
+  const backupErrors = [];
+  backupPage.on('pageerror', (error) => backupErrors.push(error.message));
+  await backupPage.addInitScript((key) => {
+    localStorage.setItem(key, '{not-valid-json');
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (candidateKey, value) {
+      if (candidateKey === `${key}:invalid-backup`) throw new DOMException('Quota exceeded', 'QuotaExceededError');
+      return original.call(this, candidateKey, value);
+    };
+  }, 'contextEngineeringCourseProgress');
+  await backupPage.goto(`${server.origin}/index.html`, { waitUntil: 'networkidle' });
+  const recovery = await backupPage.evaluate(() => ({
+    hasApi: Boolean(window.ContextCourse),
+    status: document.querySelector('#status-message').textContent,
+    exportDisabled: document.querySelector('#export-button').disabled,
+  }));
+  assert.equal(recovery.hasApi, true, 'Backup failure must not crash initialization');
+  assert.equal(recovery.exportDisabled, true);
+  assert.match(recovery.status, /read-only|validated|backup/i);
+  assert.match(recovery.status, /could not be written|not be written/i);
+  assert.doesNotMatch(recovery.status, /was backed up/i);
+  assert.deepEqual(backupErrors, []);
+  console.log('Recording UI smoke passed: validation, export, quota atomicity, later-save isolation, and backup-failure recovery.');
 } finally {
+  await Promise.all([context.close(), quotaContext.close(), backupContext.close()]);
   await browser.close();
   await server.close();
 }

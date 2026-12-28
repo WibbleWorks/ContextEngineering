@@ -78,13 +78,13 @@
         "id": "CE-101-06-Q1", "type": "multi-select", "cognitiveLevel": "recall",
         "question": "Which are context failure categories in this lesson? Select all that apply.",
         "options": [
-          {"id": "b", "text": "Conflict and unauthorised access"},
-          {"id": "d", "text": "A retrieval timeout threshold for context assembly"},
-          {"id": "a", "text": "Omission and staleness"},
-          {"id": "c", "text": "Injection and excess context"}
+          {"id": "b", "text": "Staleness and conflict"},
+          {"id": "d", "text": "Model-weight drift and tool implementation latency"},
+          {"id": "a", "text": "Omission and irrelevance"},
+          {"id": "c", "text": "Unauthorised access, injection, and excess context"}
         ],
         "correctOptionIds": ["a", "b", "c"],
-        "explanation": "The lesson names specific, inspectable context failures. A retrieval timeout threshold is a technical setting, not a context failure category.",
+        "explanation": "The lesson names omission, irrelevance, staleness, conflict, unauthorised access, injection, and excess context. Model-weight drift and tool implementation latency are different system concerns, not categories in this failure taxonomy.",
         "difficulty": "foundation", "concept": "failure categories"
       },
       {

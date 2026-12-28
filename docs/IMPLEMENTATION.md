@@ -81,5 +81,5 @@ Automated axe scans cover ten desktop/mobile/dialog/theme states with zero repor
 - Labs are deterministic learning simulations, not live model or vendor integrations.
 - There is no server-side progress sync, central certificate registry, or automated independent capstone grading. Proposal, nano-project, case-protection, and capstone attestations are local unverified records, not independent human approval.
 - Seven mandatory source topics have bounded AI-assisted review closure; five prioritized vendor/market/obligations rows and other lesson-specific reviews remain OPEN in `docs/sources/lesson-currency-matrix.md`.
-- Legacy passing attempts migrate into durable evidence, but older completed IDs without supporting attempts are rejected into read-only recovery rather than silently trusted; users need an evidence-bearing export or must re-complete the affected lessons.
+- Structurally valid legacy passing attempts migrate into durable evidence; rounded-only records lacking required question evidence and older completed IDs without supporting attempts are rejected into read-only recovery rather than silently trusted. Users need an evidence-bearing export or must re-complete the affected lessons.
 - Automated tests do not replace human learner piloting, capstone calibration, legal/security/privacy review, or full manual accessibility review.

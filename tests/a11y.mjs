@@ -13,7 +13,15 @@ const course = loadCourse(root);
 const lessons = flattenLessons(course);
 const server = await startServer(root);
 const browser = await chromium.launch({ headless: true });
-const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block' });
+const useGeneratedBundle = process.env.COURSE_TEST_GENERATED === '1';
+if (!useGeneratedBundle) {
+  await context.route('**/index.html', async (route) => {
+    const response = await route.fetch();
+    const html = (await response.text()).replace('<script src="./course-bundle.js"></script>', '<script type="module" src="./browser-entry.js"></script>');
+    await route.fulfill({ response, body: html });
+  });
+}
 const page = await context.newPage();
 const reports = [];
 
@@ -109,11 +117,23 @@ try {
 
   await page.setViewportSize({ width: 1280, height: 900 });
   await setCompleted([...lessons.map((lesson) => lesson.id), 'PHD-NANO'], 'CE-101-01');
-  await page.evaluate(() => {
+  await page.evaluate((dossierRequirements) => {
     const progress = JSON.parse(localStorage.getItem('contextEngineeringCourseProgress'));
-    progress.capstoneResult = { reviewer: 'Accessibility Reviewer', reviewedAt: '2026-12-27T00:00:00Z', total: 24, riskScore: 4, passed: true, independentAttestation: true, noZero: true, criticalIssue: false, scores: { C1: 4, C2: 4, C3: 4, C4: 4, C5: 4, C6: 4 } };
+    progress.selectedCase = { id: 'aster', label: 'Aster Health', source: 'course-pack' };
+    progress.capstoneResult = {
+      reviewer: 'Accessibility Reviewer (unverified local metadata)', reviewedAt: '2026-12-27T00:00:00Z',
+      total: 24, riskScore: 4, passed: true, localAttestation: true,
+      attestationStatus: 'unverified-local', independentVerification: 'external-required',
+      noZero: true, criticalIssue: false,
+      scores: { C1: 4, C2: 4, C3: 4, C4: 4, C5: 4, C6: 4 }, caseId: 'aster',
+      dossierArtifacts: Object.fromEntries(dossierRequirements.map((requirement) => [requirement.id, `Fixture ${requirement.id} dossier artifact/reference with inspectable evidence (test data)`])),
+      defenceArtifact: 'Fixture recorded 10-minute defence artifact/reference (test data)',
+      defenceDurationMinutes: 10,
+      reviewerFeedback: 'Fixture reviewer feedback addressing architecture, evidence, risk, and economics (test data)',
+      revisionLog: 'Fixture capstone revision log recording feedback responses and decision rationale (test data)',
+    };
     localStorage.setItem('contextEngineeringCourseProgress', JSON.stringify(progress));
-  });
+  }, course.capstone.dossierRequirements);
   await page.reload({ waitUntil: 'networkidle' });
   await page.locator('#certificate-button').click();
   await scan('10-certificate-dialog');

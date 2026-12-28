@@ -11,7 +11,9 @@
   --orange: #a94b16;
   --on-orange: #ffffff;
   --orange-soft: #f5e2d3;
-  --line: #c9bdab;
+  --line: #737373;
+  --control-bg: #8a8a8a;
+  --control-border: #17242b;
   --grid: rgba(23, 36, 43, 0.045);
   --focus: #9c4a00;
   --danger: #9f2d2d;
@@ -35,7 +37,9 @@
   --orange: #f0a56f;
   --on-orange: #2b190e;
   --orange-soft: #3b281d;
-  --line: #3b4a50;
+  --line: #8a959a;
+  --control-bg: #676d70;
+  --control-border: #edf2ef;
   --grid: rgba(237, 242, 239, 0.045);
   --focus: #ffc47d;
   --danger: #ff9b9b;
@@ -54,8 +58,10 @@ body {
   font-family: var(--body);
   font-size: 18px;
   line-height: 1.65;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
-button, input, textarea { font: inherit; }
+button, input, textarea, select { font: inherit; min-width: 0; max-width: 100%; }
 button, .button {
   min-width: 44px;
   min-height: 44px;
@@ -155,13 +161,13 @@ input, textarea {
   width: 100%;
   min-height: 44px;
   padding: 0.65rem 0.7rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-border);
   border-radius: 2px;
   color: var(--ink);
-  background: var(--paper);
+  background: var(--control-bg);
 }
 textarea { resize: vertical; line-height: 1.5; }
-input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+input::placeholder, textarea::placeholder { color: var(--ink); opacity: 1; }
 .progress-block { padding: 1rem; border-bottom: 1px solid var(--line); }
 .progress-copy { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: 0.5rem; font-family: var(--mono); font-size: 0.72rem; }
 .progress-track { height: 8px; overflow: hidden; border: 1px solid var(--line); background: var(--paper-deep); }
@@ -249,6 +255,15 @@ th { color: var(--ink); background: var(--paper-deep); font-family: var(--mono);
 .source-list li { margin: 0.5rem 0; }
 .source-list a { overflow-wrap: anywhere; }
 .lab-frame { min-height: 180px; min-width: 0; max-width: 100%; }
+.app-shell, .lesson-layout, .lesson-primary, .lesson-secondary, .manual-section, .tool-section,
+.lab-form, .lab-field, .lab-card, .lab-output, .quiz-form, .quiz-question, .exercise-card, .lens-card {
+  min-width: 0;
+  max-width: 100%;
+}
+.lesson-section, .lab-form, .lab-field, .lab-card, .lab-output, .quiz-question, .exercise-card, .lens-card, .metric, .ordering-item {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
 pre { max-width: 100%; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
 summary { min-height: 44px; align-content: center; cursor: pointer; }
 .lesson-primary, .lesson-secondary, .tool-section, .lab-alternative { min-width: 0; max-width: 100%; }
@@ -262,7 +277,7 @@ summary { min-height: 44px; align-content: center; cursor: pointer; }
 .lab-output.warning { border-left-color: var(--orange); background: var(--orange-soft); }
 .tool-section button { margin: 0.25rem 0.25rem 0.25rem 0; }
 .tool-section input, .tool-section textarea, .tool-section select { margin: 0.25rem 0 0.65rem; }
-select { min-height: 44px; padding: 0.5rem; color: var(--ink); background: var(--paper); border: 1px solid var(--line); }
+select { width: 100%; min-height: 44px; padding: 0.5rem; color: var(--ink); background: var(--control-bg); border: 1px solid var(--control-border); }
 .status-message { min-height: 1.5rem; margin-bottom: 0.5rem; color: var(--teal); font-family: var(--mono); font-size: 0.75rem; }
 .status-message.error { color: var(--danger); }
 .lesson-pagination { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); }
@@ -354,6 +369,7 @@ dialog::backdrop { background: rgba(10, 18, 22, 0.72); }
   #main-content { padding: 0; }
   #lesson-article { max-width: none; }
   .manual-section, .tool-section { break-inside: avoid; box-shadow: none; }
+  .lesson-section, .manual-section, .tool-section, .lab-output { max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
   a { color: #000000; }
   body.certificate-mode .app-shell, body.certificate-mode .site-footer, body.certificate-mode .noscript { display: none !important; }
   body.certificate-mode #certificate-dialog { display: block; position: static; width: 100%; max-width: none; max-height: none; margin: 0; border: 0; box-shadow: none; }

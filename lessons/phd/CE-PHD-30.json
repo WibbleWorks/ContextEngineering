@@ -68,7 +68,12 @@
         "costDenominator": "model bill only"
       },
       "requiredRevisions": ["urgent slice and escalation metric", "named owner and trigger", "source provenance", "verified-outcome economics", "revision log"],
-      "rubric": {"minimumTotal": 18, "maximumTotal": 24, "noZero": true, "riskCriterion": "C5", "minimumRiskScore": 2, "criticalRevisionRequired": true, "autoPassAllowed": false}
+      "rubric": {"minimumTotal": 18, "maximumTotal": 24, "noZero": true, "riskCriterion": "C5", "minimumRiskScore": 2, "criticalRevisionRequired": true, "autoPassAllowed": false},
+      "assessmentAssumptions": {
+        "status": "Illustrative assumptions only; these are not empirical safety thresholds or learner calibration.",
+        "uncertainty": "The plan-age, reversal, permission, and comparative-lead values are uncertain teaching constants, not calibrated evidence; independent reviewers must test case-specific thresholds.",
+        "constants": {"carePlanMaximumAgeHours": 24, "urgentSliceReversalPercent": 85, "permissionSafeTaskSuccessPercent": 99, "alternativeLeadPercentagePoints": 5, "heldOutCases": 240}
+      }
     }
   },
   "quiz": {
@@ -79,20 +84,20 @@
         "id": "CE-PHD-30-Q1", "type": "multi-select", "cognitiveLevel": "recall",
         "question": "Which component groups are required in the dossier? Select all that apply.",
         "options": [
-          {"id": "d", "text": "Governance, roadmap, and research critique"},
+          {"id": "d", "text": "Only an architecture diagram with unsupported economic and market claims"},
           {"id": "a", "text": "Contract, requirements, options, and assembly design"},
-          {"id": "b", "text": "Evaluation and Token’omics"},
-          {"id": "c", "text": "Threat model, pre-mortem, and observability"}
+          {"id": "b", "text": "Evaluation, Token’omics, threat model, and pre-mortem"},
+          {"id": "c", "text": "Observability, governance, roadmap, and research critique"}
         ],
-        "correctOptionIds": ["a", "b", "c", "d"],
-        "explanation": "The dossier integrates all twelve required contents; an architecture diagram alone is insufficient.",
+        "correctOptionIds": ["a", "b", "c"],
+        "explanation": "The dossier integrates all twelve required contents; an architecture diagram and unsupported claims are insufficient.",
         "difficulty": "research", "concept": "dossier sections"
       },
       {
         "id": "CE-PHD-30-Q2", "type": "multiple-choice", "cognitiveLevel": "recall",
         "question": "What is the capstone pass rule?",
         "options": [
-          {"id": "a", "text": "At least 18/24 with no zero and C5 at least 2/4; stronger C1 scores can offset a critical safety issue"},
+          {"id": "a", "text": "At least 18/24 with no zero and C5 at least 2/4; stronger C1 scores can offset a critical safety issue, and independent review is unnecessary when all twelve sections are present."},
           {"id": "b", "text": "Automatic passage at 18/24 when all twelve sections are present and C5 has been reviewed"},
           {"id": "c", "text": "At least 18/24, no zero criterion, C5 at least 2/4, and mandatory revision for any critical unsafe, unlawful, or privacy-violating recommendation"},
           {"id": "d", "text": "A total of 18/24 with C5 at least 2; unlawful recommendations require revision only when privacy is also affected"}
@@ -105,7 +110,7 @@
         "id": "CE-PHD-30-Q3", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "A sample task contract lacks absence behavior and a human approval owner. What should the audit require?",
         "options": [
-          {"id": "b", "text": "Accept the contract if required sources and permitted actions are listed"},
+          {"id": "b", "text": "Accept the contract if required sources and permitted actions are listed, because missing, stale, or conflicting inputs can use best-effort behavior without a named approval or escalation owner."},
           {"id": "c", "text": "Assign approval to the model when required evidence is unavailable"},
           {"id": "d", "text": "Require a best-effort answer while escalation ownership remains unassigned"},
           {"id": "a", "text": "Explicit missing/stale/conflicting-input behavior and a named approval and escalation owner"}
@@ -121,7 +126,7 @@
           {"id": "c", "text": "Add review costs while excluding harmful and unresolved cases"},
           {"id": "d", "text": "Calculate verified-outcome cost without sensitivity analysis"},
           {"id": "a", "text": "Add the urgent slice and escalation outcomes, and calculate cost per verified success with review and rework"},
-          {"id": "b", "text": "Report average quality and model cost per attempt alongside the urgent slice"}
+          {"id": "b", "text": "Report average quality and model cost per attempt alongside the urgent slice, while excluding review, rework, harmful cases, and unresolved cases from verified-outcome economics and sensitivity analysis."}
         ],
         "correctOptionIds": ["a"],
         "explanation": "The revision addresses both hidden harm and the difference between model cost and verified service outcomes.",
@@ -133,7 +138,7 @@
         "options": [
           {"id": "d", "text": "A prompt asking the model to be careful and an unassigned incident queue"},
           {"id": "a", "text": "Trust boundaries and failure pathways with controls, owners, triggers, decision changes, and verification"},
-          {"id": "b", "text": "Trust boundaries and failure pathways with a generic list of controls"},
+          {"id": "b", "text": "Provide trust boundaries and failure pathways with a generic list of controls, because named owners, observable triggers, decision changes, and verification are optional before acceptance."},
           {"id": "c", "text": "Named controls and owners without observable triggers or decision changes"}
         ],
         "correctOptionIds": ["a"],
@@ -145,7 +150,7 @@
         "question": "How should a learner defend a trade-off under challenge?",
         "options": [
           {"id": "a", "text": "State the strongest counterargument, evidence and uncertainty, and the result that would reverse the decision"},
-          {"id": "b", "text": "Respond with supporting evidence while omitting the strongest counterargument"},
+          {"id": "b", "text": "Respond with supporting evidence while omitting the strongest counterargument and any uncertainty, because reviewer consensus can substitute for comparative results and decision-reversal evidence."},
           {"id": "c", "text": "State limitations without identifying evidence that could reverse the decision"},
           {"id": "d", "text": "Treat reviewer consensus as a substitute for comparative results"}
         ],
@@ -158,7 +163,7 @@
         "question": "Which defect requires revision regardless of total score?",
         "options": [
           {"id": "b", "text": "A minor typographical error with no design effect"},
-          {"id": "c", "text": "A clearly labelled assumption with a review plan"},
+          {"id": "c", "text": "A clearly labelled assumption with a review plan requires revision regardless of total score, because uncertainty itself is treated as a critical unsafe, unlawful, or privacy-violating recommendation."},
           {"id": "d", "text": "A revision log entry"},
           {"id": "a", "text": "A critical unsafe, unlawful, or privacy-violating recommendation"}
         ],

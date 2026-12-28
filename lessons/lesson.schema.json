@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "lesson.schema.json",
   "title": "Context Engineering lesson",
-  "description": "A complete lesson in a partial or final course. Constructed-response questions are formative/self-assessed and must be labelled as such in the UI.",
+  "description": "A complete lesson in a prerequisite-closed partial or final course; empty levels and level-local sparse authoring slices are distinct from final-course approval. Constructed-response questions are formative/self-assessed and must be labelled as such in the UI. Their positive rubric points may be fractional, and progress evidence must preserve the resulting fractional raw ratios; independent capstone criterion scores remain integer-only.",
   "type": "object",
   "additionalProperties": false,
   "required": [

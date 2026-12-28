@@ -3,6 +3,7 @@ import {
   addReviewItems,
   canAccessLesson,
   clearReviewItem,
+  COURSE_CASE_LABELS,
   completeMilestone,
   computeProgress,
   exportProgress,
@@ -15,13 +16,14 @@ import {
   recordCapstoneResult as recordIndependentCapstone,
   saveProgress,
 } from './js/progress.js';
-import { createNavigator, getAdjacentLessons, parseLessonHash } from './js/navigation.js';
+import { createNavigator, getAdjacentLessons, isLessonRouteHash, parseLessonHash } from './js/navigation.js';
 import { certificateEligible, createCertificateModel, renderCertificate, reviewScheduled } from './js/study-tools.js';
 
 const course = globalThis.CONTEXT_COURSE;
 if (!course) throw new Error('Course data failed to load.');
 const lessons = flattenLessons(course);
-const authoritativeQuestionIds = new Set(lessons.flatMap((lesson) => (lesson.quiz?.questions ?? []).map((question) => question.id)));
+const questionLessonById = new Map(lessons.flatMap((lesson) => (lesson.quiz?.questions ?? []).map((question) => [question.id, lesson])));
+const authoritativeQuestionIds = new Set(questionLessonById.keys());
 const extensions = { quiz: null, lab: null, capstone: null };
 const loadedProgress = loadProgressResult(localStorage, lessons, course.capstone, course.nanoProjects);
 let progress = loadedProgress.progress;
@@ -69,19 +71,16 @@ const elements = {
   export: byId('export-button'),
 };
 
-const CASE_LABELS = Object.freeze({
-  northstar: 'Northstar Logistics',
-  aster: 'Aster Health',
-  meridian: 'Meridian Financial',
-});
-
 function setStatus(message, isError = false) {
   elements.status.textContent = message;
   elements.status.classList.toggle('error', isError);
 }
 
 if (progressReadOnly) {
-  setStatus('Stored progress could not be validated. The original data was backed up; import a valid backup to continue.', true);
+  const backupMessage = loadedProgress.backupError
+    ? 'The invalid original remains in storage, but the backup could not be written.'
+    : 'The original data was backed up.';
+  setStatus(`Stored progress could not be validated. ${backupMessage} Progress is read-only; import a valid backup to continue.`, true);
   elements.export.disabled = true;
   elements.export.textContent = 'Export unavailable';
 }
@@ -97,12 +96,17 @@ function updateProgress() {
   elements.certificate.textContent = complete ? 'Print certificate' : 'Certificate locked';
 }
 
-function persist() {
+function persist(next = null) {
   if (progressReadOnly) {
-    setStatus('Stored progress is read-only because validation failed. Import a valid backup to continue; the original data was preserved.', true);
+    const preservation = loadedProgress.backupError
+      ? 'The invalid original remains in storage, but the backup could not be written.'
+      : 'The original data was preserved.';
+    setStatus(`Stored progress is read-only because validation failed. Import a valid backup to continue; ${preservation}`, true);
     return false;
   }
-  saveProgress(localStorage, progress);
+  const candidate = next ?? progress;
+  saveProgress(localStorage, candidate);
+  if (next) progress = next;
   updateProgress();
   return true;
 }
@@ -282,8 +286,7 @@ function renderNanoProject(lesson) {
       const next = spec.id === 'PhD'
         ? completeMilestone(progress, 'PHD-NANO', evidence, spec)
         : recordNanoProjectEvidence(progress, spec.id, evidence, spec);
-      progress = next;
-      persist();
+      persist(next);
       renderSidebar();
       renderPagination(lesson);
       button.textContent = 'Nano-project recorded';
@@ -368,9 +371,8 @@ function renderProposalReview(lesson) {
         reviewer: { name: fields.reviewerName.value, role: fields.reviewerRole.value },
         localAttestation: attestation.checked,
         attestationStatus: 'unverified-local',
-      });
-      progress = next;
-      persist();
+      }, lessons);
+      persist(next);
       renderSidebar();
       renderPagination(lesson);
       button.textContent = 'Update local proposal review';
@@ -399,7 +401,7 @@ function renderCaseSelector(lesson) {
   placeholder.selected = !selected;
   selector.append(placeholder);
   for (const id of lesson.casePacks) {
-    const option = makeElement('option', '', `${CASE_LABELS[id] ?? id} (fictional)`);
+    const option = makeElement('option', '', `${COURSE_CASE_LABELS[id] ?? id} (fictional)`);
     option.value = id;
     option.selected = selected?.id === id;
     selector.append(option);
@@ -452,8 +454,8 @@ function renderCaseSelector(lesson) {
       return;
     }
     try {
-      progress = recordLocalCaseSelection(progress, { id: selector.value, label: CASE_LABELS[selector.value] ?? selector.value, source: 'course-pack' }, lessons);
-      persist();
+      const next = recordLocalCaseSelection(progress, { id: selector.value, label: COURSE_CASE_LABELS[selector.value] ?? selector.value, source: 'course-pack' }, lessons);
+      persist(next);
       showSelectedGuidance();
       setStatus('Fictional case selection saved locally for transfer guidance.');
     } catch (error) {
@@ -466,7 +468,7 @@ function renderCaseSelector(lesson) {
       return;
     }
     try {
-      progress = recordLocalCaseSelection(progress, {
+      const next = recordLocalCaseSelection(progress, {
         id: 'own-organisation',
         label: ownLabelInput.value,
         source: 'own-organisation',
@@ -474,7 +476,7 @@ function renderCaseSelector(lesson) {
         equivalentProtections: ownProtections.checked,
         attestationStatus: 'unverified-local',
       }, lessons);
-      persist();
+      persist(next);
       showSelectedGuidance();
       setStatus('Own-case selection saved with unverified local attestations; authorisation and equivalent protections still require artifact evidence.');
     } catch (error) {
@@ -527,7 +529,10 @@ function renderDiagnostic(lesson) {
       return;
     }
     const list = makeElement('ul');
-    for (const { area } of selected) list.append(makeElement('li', '', area.support));
+    for (const { area, select } of selected) {
+      const selectedText = select.selectedOptions[0]?.textContent ?? '';
+      list.append(makeElement('li', '', `Selected: ${selectedText} — ${area.support}`));
+    }
     output.append(makeElement('p', '', 'Optional support only — no content is locked and no score was recorded.'), list);
   });
   panel.append(form);
@@ -538,7 +543,7 @@ function renderCapstone() {
   let capstone = course.capstone;
   const selected = progress.selectedCase;
   if (capstone && selected?.source === 'course-pack' && capstone.caseSafetyMinimums?.[selected.id]) {
-    capstone = { ...capstone, caseSafetyMinimums: { [CASE_LABELS[selected.id] ?? selected.id]: capstone.caseSafetyMinimums[selected.id] } };
+    capstone = { ...capstone, caseSafetyMinimums: { [COURSE_CASE_LABELS[selected.id] ?? selected.id]: capstone.caseSafetyMinimums[selected.id] } };
   } else if (capstone && selected?.source === 'own-organisation') {
     capstone = {
       ...capstone,
@@ -565,7 +570,7 @@ function renderCapstone() {
     <h3>Dossier requirements</h3>
     <ol>${capstone.dossierRequirements.map((item) => `<li><strong>${escapeHtml(item.title)}</strong> — ${escapeHtml(item.description)}</li>`).join('')}</ol>
     <h3>Rubric and pass rule</h3>
-    <div class="table-wrapper"><table><thead><tr><th>ID</th><th>Criterion</th></tr></thead><tbody>
+    <div class="table-wrapper" tabindex="0" role="region" aria-label="Capstone rubric criteria table"><table><thead><tr><th>ID</th><th>Criterion</th></tr></thead><tbody>
       ${capstone.rubric.criteria.map((criterion) => `<tr><td>${escapeHtml(criterion.id)}</td><td>${escapeHtml(criterion.title)}${criterion.risk ? ' (risk criterion)' : ''}</td></tr>`).join('')}
     </tbody></table></div>
     <p>${escapeHtml(capstone.rubric.passRule.description)}</p>
@@ -632,7 +637,7 @@ function renderLesson(id) {
   renderSources(lesson);
   elements.labHeading.textContent = lesson.lab.title;
   elements.lab.innerHTML = `<p>${sanitizeHtml(lesson.lab.description)}</p><p class="helper-text">Interactive controls are prepared in the lab module.</p>`;
-  elements.quiz.innerHTML = `<p>${lesson.quiz.questions.length} questions in the bank · ${lesson.quiz.sampleSize} sampled · ${lesson.quiz.passingScore}% required to complete this lesson.</p><p class="helper-text">The assessment module is prepared separately.</p>`;
+  elements.quiz.innerHTML = `<p>${lesson.quiz.questions.length} questions in the bank · ${lesson.quiz.sampleSize} sampled · ${lesson.quiz.passingScore}% required to complete this lesson.</p><p class="helper-text">Constructed responses are formative self-assessment; only the objective ratio provides completion evidence, never independent assessment.</p>`;
   elements.notesText.value = progress.notes[id] ?? '';
   renderCapstone();
   renderPagination(lesson);
@@ -654,6 +659,7 @@ const navigator = createNavigator({
 });
 
 window.addEventListener('hashchange', () => {
+  if (window.location.hash && !isLessonRouteHash(window.location.hash)) return;
   const requestedId = parseLessonHash(window.location.hash);
   if (requestedId === currentLessonId) return;
   const result = requestedId ? navigator.goTo(requestedId, 'hashchange') : { ok: false, reason: 'unknown', id: null };
@@ -703,6 +709,10 @@ function applyReviewResults(current, details) {
     if (typeof questionId !== 'string' || !authoritativeQuestionIds.has(questionId)) {
       throw new Error(`Unknown review question ID: ${questionId ?? '(missing)'}`);
     }
+    const lesson = questionLessonById.get(questionId);
+    if (!canAccessLesson(lesson.id, lessons, current)) {
+      throw new Error(`Review question ${questionId} is locked until its lesson prerequisites are complete.`);
+    }
   }
   const next = JSON.parse(JSON.stringify(current));
   const reviewedAt = new Date();
@@ -729,8 +739,13 @@ const api = {
     const { reviewResults, ...attemptEvidence } = attempt;
     let next = recordQuizAttempt(progress, lessonId, attemptEvidence, lessons.find((lesson) => lesson.id === lessonId));
     if (reviewResults) next = applyReviewResults(next, reviewResults);
-    progress = next;
-    persist();
+    persist(next);
+    if (next.quizAttempts[lessonId]?.at(-1)?.selfAssessed === true) {
+      const objectivePassed = next.quizAttempts[lessonId].at(-1).objective?.passed === true;
+      setStatus(objectivePassed
+        ? 'Objective completion recorded; constructed-response feedback remains formative, unverified, and excluded from the completion ratio.'
+        : 'Formative self-assessment recorded; the objective ratio did not pass and self-awarded points cannot complete this lesson.', !objectivePassed);
+    }
     renderSidebar();
     return progress;
   },
@@ -738,24 +753,24 @@ const api = {
     if (progressReadOnly) throw new Error('Progress is read-only until a valid backup is imported.');
     const spec = course.nanoProjects?.find((item) => item.id === projectId);
     if (!spec) throw new Error(`Unknown nano-project: ${projectId}`);
-    progress = projectId === 'PhD'
+    const next = projectId === 'PhD'
       ? completeMilestone(progress, 'PHD-NANO', evidence, spec)
       : recordNanoProjectEvidence(progress, projectId, evidence, spec);
-    persist();
+    persist(next);
     renderSidebar();
     return progress;
   },
   recordProposalReview(review) {
     if (progressReadOnly) throw new Error('Progress is read-only until a valid backup is imported.');
-    progress = recordLocalProposalReview(progress, review);
-    persist();
+    const next = recordLocalProposalReview(progress, review, lessons);
+    persist(next);
     renderSidebar();
     return progress;
   },
   recordCaseSelection(selection) {
     if (progressReadOnly) throw new Error('Progress is read-only until a valid backup is imported.');
-    progress = recordLocalCaseSelection(progress, selection, lessons);
-    persist();
+    const next = recordLocalCaseSelection(progress, selection, lessons);
+    persist(next);
     if (currentLessonId) {
       const lesson = lessons.find((item) => item.id === currentLessonId);
       if (lesson) renderExercise(lesson);
@@ -766,15 +781,15 @@ const api = {
   recordCapstoneResult(capstone, scores, options) {
     if (progressReadOnly) throw new Error('Progress is read-only until a valid backup is imported.');
     if (!canAccess('CE-PHD-30')) throw new Error('Lesson 30 is locked until its prerequisites and proposal review are complete.');
-    progress = recordIndependentCapstone(progress, capstone, scores, options);
-    persist();
+    const next = recordIndependentCapstone(progress, capstone, scores, options);
+    persist(next);
     renderSidebar();
     return progress;
   },
   reviewResults(details) {
     if (progressReadOnly) throw new Error('Progress is read-only until a valid backup is imported.');
-    progress = applyReviewResults(progress, details);
-    persist();
+    const next = applyReviewResults(progress, details);
+    persist(next);
   },
   refresh() {
     renderSidebar();
@@ -874,11 +889,17 @@ byId('import-file').addEventListener('change', async (event) => {
   const file = event.target.files[0];
   if (!file) return;
   try {
-    progress = importProgress(await file.text(), lessons, course.capstone, course.nanoProjects);
+    const next = importProgress(await file.text(), lessons, course.capstone, course.nanoProjects);
+    const wasReadOnly = progressReadOnly;
     progressReadOnly = false;
+    try {
+      persist(next);
+    } catch (error) {
+      progressReadOnly = wasReadOnly;
+      throw error;
+    }
     elements.export.disabled = false;
     elements.export.textContent = 'Export';
-    persist();
     applyTheme();
     renderSidebar();
     navigator.start();
@@ -932,7 +953,7 @@ elements.certificate.addEventListener('click', () => {
 byId('certificate-name').addEventListener('input', renderCertificateModel);
 byId('certificate-close').addEventListener('click', () => byId('certificate-dialog').close());
 byId('certificate-print').addEventListener('click', () => window.print());
-window.addEventListener('beforeprint', () => document.body.classList.add('certificate-mode'));
+window.addEventListener('beforeprint', () => document.body.classList.toggle('certificate-mode', byId('certificate-dialog').open));
 byId('certificate-dialog').addEventListener('close', () => document.body.classList.remove('certificate-mode'));
 window.addEventListener('afterprint', () => document.body.classList.remove('certificate-mode'));
 

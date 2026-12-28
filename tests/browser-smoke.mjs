@@ -182,13 +182,22 @@ try {
   const capstoneProgress = await page.evaluate(() => JSON.parse(localStorage.getItem('contextEngineeringCourseProgress')));
   assert.equal(capstoneProgress.completedLessons.includes('CE-PHD-30'), false);
   for (const criterion of ['C1', 'C2', 'C3', 'C4', 'C5', 'C6']) await page.locator(`#capstone-${criterion}`).fill('4');
+  for (const requirement of course.capstone.dossierRequirements) {
+    await page.locator(`#capstone-dossier-${requirement.id}`).fill(`Fixture ${requirement.id} dossier artifact/reference with inspectable evidence (test data)`);
+  }
+  await page.locator('#capstone-defence-artifact').fill('Fixture recorded 10-minute defence artifact/reference (test data)');
+  await page.locator('#capstone-defence-duration').fill('10');
+  await page.locator('#capstone-reviewer-feedback').fill('Fixture reviewer feedback addressing architecture, evidence, risk, and economics (test data)');
+  await page.locator('#capstone-revision-log').fill('Fixture capstone revision log recording feedback responses and decision rationale (test data)');
   await page.locator('#capstone-reviewer').fill('Dr Review');
   await page.locator('#capstone-attestation').check();
   await page.locator('#capstone-record-review').click();
-  await page.waitForFunction(() => document.querySelector('#capstone-root .lab-output').textContent.includes('Independent review recorded'));
+  await page.waitForFunction(() => document.querySelector('#capstone-root .lab-output').textContent.includes('Local capstone review evidence recorded'));
   const independent = await page.evaluate(() => JSON.parse(localStorage.getItem('contextEngineeringCourseProgress')));
   assert.ok(independent.completedLessons.includes('CE-PHD-30'));
   assert.equal(independent.capstoneResult.reviewer, 'Dr Review');
+  assert.equal(independent.capstoneResult.attestationStatus, 'unverified-local');
+  assert.equal(Object.keys(independent.capstoneResult.dossierArtifacts).length, 12);
   assert.equal(await page.locator('#certificate-button').isEnabled(), true);
 
   // Artifact evidence is required before the proposal defence; clicks alone are insufficient.
@@ -208,17 +217,17 @@ try {
   await setProgressAndGo(proposal, lessons.indexOf(proposal));
   assert.equal(await page.locator('#lesson-title').textContent(), proposal.title);
   assert.equal(await page.locator('#proposal-review-panel').count(), 1);
+  await completeQuiz(proposal);
+  assert.equal(await page.evaluate(() => window.ContextCourse.canAccess('CE-PHD-30')), false, 'Lesson 29 completion without proposal evidence must not unlock Lesson 30');
   await page.locator('#proposal-artifact').fill('Fixture proposal artifact (test data)');
   await page.locator('#proposal-panel-feedback').fill('Fixture panel feedback (test data; not human review)');
   await page.locator('#proposal-revision-log').fill('Fixture revision log (test data)');
   await page.locator('#proposal-reviewer-name').fill('Fixture Reviewer (test data)');
   await page.locator('#proposal-reviewer-role').fill('Automated fixture metadata; not independent human review');
-  await page.locator('#proposal-reviewed-at').fill('2026-12-27T00:00:00Z');
+  await page.locator('#proposal-reviewed-at').evaluate((input) => { input.value = new Date().toISOString(); });
   await page.locator('#proposal-local-attestation').check();
   await page.locator('#proposal-review-save').click();
   await page.waitForFunction(() => /Local approved proposal review recorded/.test(document.querySelector('#status-message').textContent));
-  assert.equal(await page.evaluate(() => window.ContextCourse.canAccess('CE-PHD-30')), false, 'Proposal without Lesson 29 completion must not unlock Lesson 30');
-  await completeQuiz(proposal);
   assert.equal(await page.evaluate(() => window.ContextCourse.canAccess('CE-PHD-30')), true);
   const proposalRecord = await page.evaluate(() => JSON.parse(localStorage.getItem('contextEngineeringCourseProgress')).proposalReview);
   assert.equal(proposalRecord.attestationStatus, 'unverified-local');

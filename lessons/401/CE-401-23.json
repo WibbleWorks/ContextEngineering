@@ -60,9 +60,11 @@
     "description": "Compare operating models and assign decision rights, capacity, and incident escalation across the context lifecycle.",
     "data": {
       "lifecycle": [
-        {"stage": "Policy meaning", "responsible": "Policy owner", "accountable": "Compliance lead", "consulted": ["Service agents"], "informed": ["AI team"]},
+        {"stage": "Context sourcing and policy meaning", "responsible": "Policy owner", "accountable": "Compliance lead", "consulted": ["Service agents"], "informed": ["AI team"]},
         {"stage": "Index operation", "responsible": "Retrieval engineer", "accountable": "Platform lead", "consulted": ["Policy owner"], "informed": ["Service owner"]},
+        {"stage": "Context assembly", "responsible": "Assembly engineer", "accountable": "Service owner", "consulted": ["Policy owner", "Security"], "informed": ["Operations lead"]},
         {"stage": "Evaluation", "responsible": "Evaluation lead", "accountable": "Service owner", "consulted": ["Domain reviewers"], "informed": ["AI team"]},
+        {"stage": "Production operation", "responsible": "Service operations owner", "accountable": "Operations lead", "consulted": ["Assembly engineer", "Evaluation lead"], "informed": ["Service owner"]},
         {"stage": "Incident response", "responsible": "Incident owner", "accountable": "Operations lead", "consulted": ["Security", "Policy owner"], "informed": ["Customers as appropriate"]}
       ],
       "models": ["central", "federated", "embedded"],
@@ -170,7 +172,7 @@
         "options": [
           {"id": "b", "text": "Add an org-chart link and reviewer names when the canvas already lists team missions and retrieval ownership"},
           {"id": "c", "text": "Add decision rights for policy owners while leaving incident escalation to informal handoffs"},
-          {"id": "a", "text": "Add RACI, decision rights, reviewer capacity, incentive safeguards, and incident escalation"},
+          {"id": "a", "text": "Add RACI and decision rights for sourcing, context assembly, evaluation, production operation, and incident response, plus reviewer capacity, incentive safeguards, and escalation"},
           {"id": "d", "text": "Add reviewer capacity targets without decision authority or incentive safeguards"}
         ],
         "correctOptionIds": ["a"],

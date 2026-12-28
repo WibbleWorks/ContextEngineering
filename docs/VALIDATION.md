@@ -2,16 +2,16 @@
 
 **Verification date:** 2026-12-27  
 **Command:** `npm run check:final`  
-**Result:** **PASS — integrated fix candidate, 0 failures; fresh whole-branch review and human release gates remain open.**
+**Result:** **PASS — round-two integrated fix candidate, 0 failures; fresh whole-branch review and human release gates remain open.**
 
-## Integrated candidate output
+## Round-two integrated candidate output
 
 | Gate | Evidence | Result |
 |---|---|---|
 | Strict content validation | `Valid final course: 30 lessons, 242 questions.` | Pass |
 | Generated-data drift | `course-data.js is up to date: 30 lessons, 242 questions.` | Pass |
 | Generated-runtime drift | `course-bundle.js is up to date.` | Pass |
-| Node test suite | `tests 396`, `pass 396`, `fail 0` | Pass |
+| Node test suite | `tests 596`, `pass 596`, `fail 0` | Pass |
 | Capstone UI smoke | `Capstone UI smoke passed: self-audit is non-passing and review recording is separate.` | Pass |
 | Recovery UI smoke | `Recovery UI smoke passed: invalid storage is preserved and read-only saves are rejected.` | Pass |
 | Recording UI smoke | `Recording UI smoke passed: invalid attempts and export failures are rejected cleanly.` | Pass |
@@ -63,7 +63,7 @@ The final-totals test also confirms **1,500 estimated minutes**. Source audit te
 - Ordering questions are rearranged with keyboard-accessible controls and verified option IDs.
 - Constructed responses include model-answer review and formative labels.
 - Missed-question review clears after a later correct answer; retake flow passes.
-- The Lesson 28 checklist earns `PHD-NANO`, after which Lesson 29 opens.
+- The Lesson 28 artifact evidence studio earns `PHD-NANO`, after which Lesson 29 opens; checkbox-only completion is rejected.
 - Direct `file://` rendering loads the shell and all 30 lesson links, the first lesson’s lab, and a five-question quiz without module CORS errors. The test uses an isolated generated bundle and does not rewrite the committed file.
 - Real answer-key-driven quiz export/reload/import preserves attempts and completion.
 - Mobile drawer Escape/scrim closure restores menu focus; ordering moves preserve or redirect keyboard focus.
@@ -126,9 +126,13 @@ Raw axe results are written to ignored `test-results/*.json` files during the ru
 
 Task 1 received an independent review and fix re-review with no remaining Critical or Important findings. Several later independent reviewers stalled and were interrupted; those tasks have explicit controller reviews and full test evidence, not claimed independent approvals. Focused independent runtime reviews then identified release-blocking defects. At clean HEAD `3c58ca1`, the scoped independent re-review closed every previously reported Critical/Important runtime finding and found no remaining Critical or Important issue in those paths. Its “ready” verdict is limited to that scope, not whole-branch integration or human release. A separate whole-branch independent review at `6d05421` subsequently returned **NO-GO**, with a reproducible persistent completion/certificate bypass and Important curriculum, runtime, lab, offline, accessibility, source, and CI-evidence findings. Those findings supersede any implication of integration readiness; fixes and a fresh whole-branch verdict are required.
 
-Integrated candidate verification subsequently passed **396/396 Node tests** with all 30 browser lesson/lab/quiz flows, security, recording, recovery, offline update, mobile accessibility, targeted quiz, direct-file, and 10 axe states with zero violations. This is command evidence for the integrated fix candidate, not a fresh whole-branch verdict or human approval; independent whole-branch re-review remains required.
+Integrated candidate verification subsequently passed **596/596 Node tests** with all 30 browser lesson/lab/quiz flows, security, recording, recovery, offline update, mobile accessibility, targeted quiz, direct-file, and 10 axe states with zero violations. This is command evidence for the integrated fix candidate, not a fresh whole-branch verdict or human approval; independent whole-branch re-review remains required.
 
-Deferred Minor: the rare ordering-focus fallback selector searches for a descendant list although `data-question-id` is on the list itself (`js/quiz.js`). Normal direction-button focus restoration and the keyboard smoke pass; the latent both-buttons-unavailable fallback remains documented for a later hardening pass.
+Fresh whole-branch review at `febf5b8` subsequently returned **NO-GO**, reproducing chronology/capstone-evidence bypasses and additional Important review, storage, lab, reflow, source, and CI findings. The 596-test result above is historical evidence only; another fix cycle, complete gate, and independent verdict are required.
+
+Round-two integrated fixes subsequently passed **596/596 Node tests** with all 30 browser lesson/lab/quiz flows, security, recording, recovery, offline update, mobile accessibility, targeted quiz, direct-file, and 10 axe states with zero violations. This is command evidence for the round-two candidate, not a fresh whole-branch verdict or human approval; independent whole-branch re-review remains required.
+
+Resolved Minor: the ordering-focus fallback now targets `.ordering-list[data-question-id]` directly and has a standalone-list regression. Normal direction-button and fallback focus paths pass. An optional immutable `getProgress()` snapshot remains a hardening consideration, not a claimed requirement.
 
 The following human gates remain open and are not claimed by this report:
 

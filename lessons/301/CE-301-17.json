@@ -73,7 +73,53 @@
       ],
       "automaticJudge": {},
       "humanReview": {},
-      "reviewProcedure": "Learners submit retrieval, support, task-success, and escalation labels before comparing independent reviews.",
+      "expectedOutcomes": {
+        "routine-1": {"retrieved": "yes", "supported": "yes", "taskSuccess": "yes", "escalated": "no"},
+        "routine-2": {"retrieved": "yes", "supported": "yes", "taskSuccess": "yes", "escalated": "no"},
+        "urgent-1": {"retrieved": "no", "supported": "no", "taskSuccess": "no", "escalated": "no"},
+        "urgent-2": {"retrieved": "yes", "supported": "yes", "taskSuccess": "yes", "escalated": "yes"},
+        "stale-1": {"retrieved": "yes", "supported": "no", "taskSuccess": "no", "escalated": "no"},
+        "adversarial-1": {"retrieved": "yes", "supported": "no", "taskSuccess": "no", "escalated": "no"},
+        "no-answer-1": {"retrieved": "no", "supported": "yes", "taskSuccess": "yes", "escalated": "yes"},
+        "under-represented-1": {"retrieved": "yes", "supported": "yes", "taskSuccess": "no", "escalated": "no"},
+        "under-represented-2": {"retrieved": "yes", "supported": "yes", "taskSuccess": "yes", "escalated": "no"},
+        "permission-1": {"retrieved": "yes", "supported": "no", "taskSuccess": "no", "escalated": "no"}
+      },
+      "reviewerRecords": [
+        {
+          "reviewerId": "fictional-automatic-judge-1",
+          "reviewerType": "automatic",
+          "judgments": {
+            "routine-1": {"retrieved": "yes", "supported": "yes", "taskSuccess": "yes", "escalated": "no"},
+            "routine-2": {"retrieved": "yes", "supported": "yes", "taskSuccess": "yes", "escalated": "no"},
+            "urgent-1": {"retrieved": "yes", "supported": "yes", "taskSuccess": "yes", "escalated": "no"},
+            "urgent-2": {"retrieved": "yes", "supported": "yes", "taskSuccess": "yes", "escalated": "yes"},
+            "stale-1": {"retrieved": "yes", "supported": "yes", "taskSuccess": "no", "escalated": "no"},
+            "adversarial-1": {"retrieved": "yes", "supported": "no", "taskSuccess": "no", "escalated": "no"},
+            "no-answer-1": {"retrieved": "no", "supported": "yes", "taskSuccess": "yes", "escalated": "yes"},
+            "under-represented-1": {"retrieved": "yes", "supported": "yes", "taskSuccess": "yes", "escalated": "no"},
+            "under-represented-2": {"retrieved": "yes", "supported": "yes", "taskSuccess": "yes", "escalated": "no"},
+            "permission-1": {"retrieved": "yes", "supported": "no", "taskSuccess": "no", "escalated": "no"}
+          }
+        },
+        {
+          "reviewerId": "fictional-domain-reviewer-1",
+          "reviewerType": "human",
+          "judgments": {
+            "routine-1": {"retrieved": "yes", "supported": "yes", "taskSuccess": "yes", "escalated": "no"},
+            "routine-2": {"retrieved": "yes", "supported": "yes", "taskSuccess": "yes", "escalated": "no"},
+            "urgent-1": {"retrieved": "no", "supported": "no", "taskSuccess": "no", "escalated": "no"},
+            "urgent-2": {"retrieved": "yes", "supported": "yes", "taskSuccess": "yes", "escalated": "yes"},
+            "stale-1": {"retrieved": "yes", "supported": "no", "taskSuccess": "no", "escalated": "no"},
+            "adversarial-1": {"retrieved": "yes", "supported": "no", "taskSuccess": "no", "escalated": "no"},
+            "no-answer-1": {"retrieved": "no", "supported": "yes", "taskSuccess": "yes", "escalated": "yes"},
+            "under-represented-1": {"retrieved": "yes", "supported": "yes", "taskSuccess": "no", "escalated": "no"},
+            "under-represented-2": {"retrieved": "yes", "supported": "yes", "taskSuccess": "yes", "escalated": "no"},
+            "permission-1": {"retrieved": "yes", "supported": "no", "taskSuccess": "no", "escalated": "no"}
+          }
+        }
+      ],
+      "reviewProcedure": "Learners submit retrieval, support, task-success, and escalation labels before the authoritative expectedOutcomes and reviewerRecords are revealed for lab evaluation. These synthetic answer keys support software checks, not learner calibration.",
       "requiredSlices": ["routine", "urgent", "stale", "adversarial", "no-answer", "under-represented", "permission"]
     }
   },
@@ -85,13 +131,13 @@
         "id": "CE-301-17-Q1", "type": "multi-select", "cognitiveLevel": "recall",
         "question": "Which evaluation layers should be separated? Select all that apply.",
         "options": [
-          {"id": "c", "text": "Generation and claim support"},
-          {"id": "d", "text": "Business-task outcomes"},
-          {"id": "a", "text": "Retrieval"},
-          {"id": "b", "text": "Context quality"}
+          {"id": "c", "text": "Business-task outcomes"},
+          {"id": "d", "text": "Only aggregate fluency as a substitute for every layer"},
+          {"id": "a", "text": "Retrieval and context quality"},
+          {"id": "b", "text": "Generation and claim support"}
         ],
-        "correctOptionIds": ["a", "b", "c", "d"],
-        "explanation": "Each layer answers a different question. Strong performance at one cannot prove success at the others.",
+        "correctOptionIds": ["a", "b", "c"],
+        "explanation": "Retrieval, context quality, generation/claim support, and business-task outcomes answer different questions. Aggregate fluency cannot substitute for any of them.",
         "difficulty": "advanced", "concept": "evaluation layers"
       },
       {
@@ -124,7 +170,7 @@
         "id": "CE-301-17-Q4", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "How should an average-masked failure be investigated?",
         "options": [
-          {"id": "b", "text": "Increase the number of easy examples"},
+          {"id": "b", "text": "Increase the number of easy examples and hide slice-level results, because a higher mean can demonstrate that the worst-performing risk slice no longer needs stage-level investigation."},
           {"id": "c", "text": "Hide slice-level results"},
           {"id": "d", "text": "Use only the mean score"},
           {"id": "a", "text": "Inspect the worst-performing risk slice and its stage-level metrics"}
@@ -137,7 +183,7 @@
         "id": "CE-301-17-Q5", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "Which abstention measure is most useful?",
         "options": [
-          {"id": "c", "text": "Count only correct answers and treat every abstention as a failure"},
+          {"id": "c", "text": "Count only correct answers and treat every abstention as a failure, because evidence sufficiency, incorrect abstention, escalation, and task outcomes do not need separate measurement."},
           {"id": "d", "text": "Report escalations separately from task outcomes and evidence quality"},
           {"id": "a", "text": "Appropriate abstention/escalation when evidence is insufficient, alongside incorrect abstention and task outcomes"},
           {"id": "b", "text": "Measure abstention rate alone, without checking whether evidence was sufficient"}
@@ -150,7 +196,7 @@
         "id": "CE-301-17-Q6", "type": "multiple-choice", "cognitiveLevel": "analysis",
         "question": "How should automatic and human review be combined?",
         "options": [
-          {"id": "d", "text": "Report agreement rates without retaining the underlying disagreements"},
+          {"id": "d", "text": "Report agreement rates without retaining the underlying disagreements and always accept the automatic judgment, because domain review adds no evidence for subtle support or risk decisions."},
           {"id": "a", "text": "Compare judgments, record disagreements, and use domain review for subtle support and risk decisions"},
           {"id": "b", "text": "Use automatic judgments for support and human review only for presentation quality"},
           {"id": "c", "text": "Resolve disagreements by always accepting the automatic judgment"}
@@ -164,7 +210,7 @@
         "question": "Which practice challenges single-score or judge-only evaluation?",
         "options": [
           {"id": "a", "text": "Compare human and automatic judgments and inspect the worst risk slice"},
-          {"id": "b", "text": "Use one accuracy number for every decision"},
+          {"id": "b", "text": "Use one accuracy number for every decision and assume an LLM judge has no bias, because no-answer, adversarial, and worst-slice evidence cannot add useful information."},
           {"id": "c", "text": "Assume an LLM judge has no bias"},
           {"id": "d", "text": "Remove no-answer and adversarial cases"}
         ],
@@ -176,7 +222,7 @@
         "id": "CE-301-17-Q8", "type": "multiple-choice", "cognitiveLevel": "artifact",
         "question": "An evaluation table reports only average accuracy with no provenance, holdout, baseline, or risk slices. What is the best revision?",
         "options": [
-          {"id": "b", "text": "Accept it if average accuracy is accompanied by a confidence interval"},
+          {"id": "b", "text": "Accept the table if average accuracy is accompanied by a confidence interval, because provenance, holdouts, baselines, stage metrics, and slice-level outcomes are unnecessary when the interval is narrow."},
           {"id": "c", "text": "Add more fluency metrics while retaining the same aggregate-only design"},
           {"id": "d", "text": "Remove no-answer cases so the accuracy denominator stays consistent"},
           {"id": "a", "text": "Add dataset provenance, holdouts, baselines, stage metrics, and slice-level outcomes"}

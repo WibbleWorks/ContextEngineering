@@ -142,7 +142,7 @@
         "id": "CE-201-09-Q4", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "How should a precise child passage retain its required context?",
         "options": [
-          {"id": "b", "text": "Detach it from every parent"},
+          {"id": "b", "text": "Detach it from every parent and make it publicly visible so retrieval remains simple, because source identifiers and permission inheritance are unnecessary when the child passage is precise."},
           {"id": "c", "text": "Make it publicly visible"},
           {"id": "d", "text": "Remove its source ID"},
           {"id": "a", "text": "Link it to the parent section and inherit the correct permissions"}
@@ -155,7 +155,7 @@
         "id": "CE-201-09-Q5", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "Which metadata set is most appropriate for an Aster care-plan chunk?",
         "options": [
-          {"id": "c", "text": "Source and version with public permission for easier care coordination"},
+          {"id": "c", "text": "Use source and version with public permission for easier care coordination, because effective date, owner, care permission, and provenance can be inferred from the chunk’s official appearance."},
           {"id": "d", "text": "Effective date and owner with no permission or provenance fields"},
           {"id": "a", "text": "Source, approved version, effective date, care permission, and provenance"},
           {"id": "b", "text": "Chunk token count, similarity score, and a generic public source label"}
@@ -168,7 +168,7 @@
         "id": "CE-201-09-Q6", "type": "multiple-choice", "cognitiveLevel": "analysis",
         "question": "Why is fixed-versus-structural chunking a trade-off rather than a universal rule?",
         "options": [
-          {"id": "d", "text": "Token count is a reliable proxy for preserved decision meaning"},
+          {"id": "d", "text": "Token count is a reliable proxy for preserved decision meaning, so the best chunking choice can be made without measuring document structure, task requirements, or boundary loss."},
           {"id": "a", "text": "The best choice depends on document structure, task, and measured boundary loss"},
           {"id": "b", "text": "Fixed chunks are preferable whenever exceptions occur in separate sections"},
           {"id": "c", "text": "Structural chunks remove the need to test permission inheritance"}
@@ -184,7 +184,7 @@
           {"id": "a", "text": "Compare chunk and whole-source answers for conditions, authorship, tables, and permissions"},
           {"id": "b", "text": "Assume every document has identical structure"},
           {"id": "c", "text": "Skip exception cases"},
-          {"id": "d", "text": "Evaluate token count only"}
+          {"id": "d", "text": "Evaluate token count only and skip exception cases, because identical chunk sizes guarantee that conditions, authorship, tables, and permissions survive across every document."}
         ],
         "correctOptionIds": ["a"],
         "explanation": "Boundary tests reveal meaning and access loss that a single size cannot predict across documents.",
@@ -194,7 +194,7 @@
         "id": "CE-201-09-Q8", "type": "multiple-choice", "cognitiveLevel": "artifact",
         "question": "A chunk sample separates an exception from its rule and drops the parent permission. What is the best critique?",
         "options": [
-          {"id": "b", "text": "Accept it if both chunks pass the same token-count check"},
+          {"id": "b", "text": "Accept the sample if both chunks pass the same token-count check and broaden the parent permission, because structural links and boundary regression tests are unnecessary when retrieval succeeds."},
           {"id": "c", "text": "Broaden the parent permission so the child can be retrieved without mapping"},
           {"id": "d", "text": "Remove the exception from evaluation so the remaining chunks agree"},
           {"id": "a", "text": "Repair the structural link and permission inheritance, then add a boundary regression test"}

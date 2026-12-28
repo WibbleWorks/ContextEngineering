@@ -1,5 +1,5 @@
 import { normaliseReviewSchedule } from './review.js';
-import { capstoneResultPasses, evaluateCapstone } from './capstone-shared.js';
+import { capstoneResultPasses, evaluateCapstone, normaliseCapstoneResult } from './capstone-shared.js';
 
 export const STORAGE_KEY = 'contextEngineeringCourseProgress';
 export const PROGRESS_FORMAT = 'context-engineering-progress';
@@ -7,6 +7,11 @@ const COURSE_ID = 'context-engineering';
 const MILESTONE_IDS = new Set(['PHD-NANO']);
 export const NANO_PROJECT_IDS = Object.freeze(['101', '201', '301', '401', 'PhD']);
 export const PROPOSAL_ATTESTATION_STATUS = 'unverified-local';
+export const COURSE_CASE_LABELS = Object.freeze({
+  northstar: 'Northstar Logistics',
+  aster: 'Aster Health',
+  meridian: 'Meridian Financial',
+});
 export const NANO_REQUIREMENTS = Object.freeze([
   'Research question and comparable baseline',
   'Holdout, metrics, and risk slices',
@@ -16,6 +21,7 @@ export const NANO_REQUIREMENTS = Object.freeze([
 const MAX_ATTEMPTS = 50;
 const MAX_NOTE_LENGTH = 5000;
 const MAX_ARTIFACT_LENGTH = 20000;
+const MIN_MEANINGFUL_ARTIFACT_LENGTH = 20;
 const UNSAFE_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
 
 export function createProgress() {
@@ -69,11 +75,80 @@ function validText(value, label, maxLength = MAX_ARTIFACT_LENGTH) {
   return value;
 }
 
-function validEvidenceDate(value, label) {
-  if (typeof value !== 'string' || value.length > 40 || !Number.isFinite(Date.parse(value))) {
+export function validEvidenceDate(value, label) {
+  if (typeof value !== 'string' || value.length === 0 || value.length > 40) {
     throw new Error(`${label} must be a valid date.`);
   }
+  const calendar = /^(\d{4})-(\d{2})-(\d{2})(?=$|T|\s)/.exec(value);
+  if (calendar) {
+    const year = Number(calendar[1]);
+    const month = Number(calendar[2]);
+    const day = Number(calendar[3]);
+    const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+    const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    if (month < 1 || month > 12 || day < 1 || day > (days[month - 1] ?? 0)) {
+      throw new Error(`${label} must be a real calendar date.`);
+    }
+  }
+  if (!Number.isFinite(Date.parse(value))) throw new Error(`${label} must be a valid date.`);
   return value;
+}
+
+function validMeaningfulArtifact(value, label) {
+  validText(value, label);
+  if (value.trim().length < MIN_MEANINGFUL_ARTIFACT_LENGTH) {
+    throw new Error(`${label} must contain meaningful artifact detail, not a one-character or trivial placeholder.`);
+  }
+  return value;
+}
+
+function completionPassed(attempt) {
+  if (typeof attempt?.objective?.passed === 'boolean') return attempt.objective.passed;
+  return attempt?.passed === true && attempt?.selfAssessed !== true;
+}
+
+function completionTimestamp(progress, lessonId) {
+  if (lessonId === 'PHD-NANO') {
+    return progress.milestoneEvidence?.completedAt ?? progress.nanoProjects?.PhD?.completedAt ?? null;
+  }
+  if (lessonId === 'CE-PHD-30') return progress.capstoneResult?.reviewedAt ?? null;
+  const evidence = progress.completionEvidence?.[lessonId];
+  if (evidence?.completedAt) return evidence.completedAt;
+  const passing = (progress.quizAttempts?.[lessonId] ?? []).filter(completionPassed);
+  return passing.at(-1)?.completedAt ?? null;
+}
+
+function assertChronology(timestamp, prerequisiteTimestamp, label, prerequisite) {
+  if (!prerequisiteTimestamp) throw new Error(`${label} requires completion evidence for ${prerequisite}.`);
+  validEvidenceDate(timestamp, label);
+  validEvidenceDate(prerequisiteTimestamp, `${prerequisite} completion`);
+  if (Date.parse(timestamp) < Date.parse(prerequisiteTimestamp)) {
+    throw new Error(`${label} chronology is before ${prerequisite}; evidence cannot predate its prerequisite.`);
+  }
+}
+
+function assertPrerequisiteChronology(timestamp, lesson, progress, label) {
+  for (const prerequisite of lesson.prerequisites ?? []) {
+    assertChronology(timestamp, completionTimestamp(progress, prerequisite), label, prerequisite);
+  }
+}
+
+export function latestCompletionTimestamp(progress, lessons) {
+  const timestamps = [];
+  for (const lesson of lessons) {
+    if (!progress.completedLessons?.includes(lesson.id)) continue;
+    const timestamp = completionTimestamp(progress, lesson.id);
+    if (timestamp) timestamps.push(Date.parse(validEvidenceDate(timestamp, `${lesson.id} completion`)));
+  }
+  if (progress.completedLessons?.includes('PHD-NANO')) {
+    const timestamp = completionTimestamp(progress, 'PHD-NANO');
+    if (timestamp) timestamps.push(Date.parse(validEvidenceDate(timestamp, 'PHD-NANO completion')));
+  }
+  for (const evidence of Object.values(progress.nanoProjects ?? {})) {
+    if (evidence?.completedAt) timestamps.push(Date.parse(validEvidenceDate(evidence.completedAt, 'Nano-project completion')));
+  }
+  if (progress.proposalReview?.reviewedAt) timestamps.push(Date.parse(validEvidenceDate(progress.proposalReview.reviewedAt, 'Proposal review')));
+  return timestamps.length > 0 ? Math.max(...timestamps) : null;
 }
 
 function normaliseSpecEntries(spec, key) {
@@ -157,9 +232,9 @@ export function normaliseProposalReview(review) {
   if (!['approved', 'revised'].includes(review.status)) throw new Error('Proposal review status must be approved or revised.');
   const clean = {
     status: review.status,
-    proposalArtifact: validText(review.proposalArtifact, 'Proposal artifact/reference'),
-    panelFeedback: validText(review.panelFeedback, 'Proposal panel feedback'),
-    revisionLog: validText(review.revisionLog, 'Proposal revision log'),
+    proposalArtifact: validMeaningfulArtifact(review.proposalArtifact, 'Proposal artifact/reference'),
+    panelFeedback: validMeaningfulArtifact(review.panelFeedback, 'Proposal panel feedback'),
+    revisionLog: validMeaningfulArtifact(review.revisionLog, 'Proposal revision log'),
     reviewedAt: validEvidenceDate(review.reviewedAt, 'Proposal reviewedAt'),
     reviewer: null,
     localAttestation: review.localAttestation,
@@ -186,7 +261,7 @@ function hasValidProposalReview(review) {
   }
 }
 
-export function normaliseCaseSelection(selection, lessons) {
+export function normaliseCaseSelection(selection, lessons = null) {
   if (!isObject(selection)) throw new Error('Selected case must be an object.');
   assertSafeKeys(selection);
   const ownCase = selection.source === 'own-organisation';
@@ -207,19 +282,42 @@ export function normaliseCaseSelection(selection, lessons) {
       attestationStatus: PROPOSAL_ATTESTATION_STATUS,
     };
   }
-  const available = new Set(lessons.flatMap((lesson) => lesson.casePacks ?? []));
+  const available = lessons === null
+    ? new Set(Object.keys(COURSE_CASE_LABELS))
+    : new Set(lessons.flatMap((lesson) => lesson.casePacks ?? []));
   if (selection.source !== 'course-pack' || !available.has(selection.id)) throw new Error(`Unknown course case pack: ${selection.id}`);
-  return { id: selection.id, label, source: 'course-pack' };
+  const authoritativeLabel = COURSE_CASE_LABELS[selection.id];
+  if (!authoritativeLabel || label !== authoritativeLabel) {
+    throw new Error(`Selected case label mismatch for ${selection.id}; use the authoritative ID label.`);
+  }
+  return { id: selection.id, label: authoritativeLabel, source: 'course-pack' };
 }
 
 function validLessonSet(lessons) {
   return new Set(lessons.map((lesson) => lesson.id));
 }
 
+function nearlyEqual(left, right) {
+  return Math.abs(left - right) <= Number.EPSILON * Math.max(1, Math.abs(left), Math.abs(right)) * 8;
+}
+
 function questionPossible(question) {
-  return question.type === 'constructed-response'
-    ? question.rubric.reduce((total, criterion) => total + criterion.points, 0)
-    : 1;
+  if (question.type !== 'constructed-response') return 1;
+  if (!Array.isArray(question.rubric) || question.rubric.length === 0 || question.rubric.some((criterion) => (
+    typeof criterion.points !== 'number' || !Number.isFinite(criterion.points) || criterion.points <= 0
+  ))) {
+    throw new Error(`Constructed-response rubric points for ${question.id} must be positive finite numbers.`);
+  }
+  return question.rubric.reduce((total, criterion) => total + criterion.points, 0);
+}
+
+function sampledQuestionEvidence(sampled) {
+  const possible = sampled.reduce((total, question) => total + questionPossible(question), 0);
+  const conceptPossible = {};
+  for (const question of sampled) {
+    conceptPossible[question.concept] = (conceptPossible[question.concept] ?? 0) + questionPossible(question);
+  }
+  return { possible, conceptPossible };
 }
 
 function validateQuestionEvidence(attempt, lesson) {
@@ -232,8 +330,19 @@ function validateQuestionEvidence(attempt, lesson) {
   if (!Number.isInteger(sampleSize) || sampleSize < 1 || !Array.isArray(ids) || ids.length !== sampleSize || new Set(ids).size !== ids.length || ids.some((id) => typeof id !== 'string' || !byId.has(id))) {
     throw new Error(`Attempt for ${lesson.id} must contain ${sampleSize} unique known question IDs.`);
   }
-  const possible = ids.reduce((total, id) => total + questionPossible(byId.get(id)), 0);
-  return { possible };
+  const sampled = ids.map((id) => byId.get(id));
+  const overall = sampledQuestionEvidence(sampled);
+  const objective = sampledQuestionEvidence(sampled.filter((question) => question.type !== 'constructed-response'));
+  const formative = sampledQuestionEvidence(sampled.filter((question) => question.type === 'constructed-response'));
+  return {
+    possible: overall.possible,
+    conceptPossible: overall.conceptPossible,
+    hasConstructed: formative.possible > 0,
+    objectivePossible: objective.possible,
+    formativePossible: formative.possible,
+    objectiveConceptPossible: objective.conceptPossible,
+    formativeConceptPossible: formative.conceptPossible,
+  };
 }
 
 function rawAttemptRatio(attempt) {
@@ -257,22 +366,40 @@ function rawAttemptRatio(attempt) {
   return null;
 }
 
+function reconcileConceptEvidence(conceptScores, expected, raw, label = 'Nested concept scores') {
+  const entries = Object.entries(conceptScores ?? {});
+  if (entries.length === 0) return;
+  const expectedIds = Object.keys(expected).sort();
+  const providedIds = entries.map(([id]) => id).sort();
+  if (JSON.stringify(expectedIds) !== JSON.stringify(providedIds)) {
+    throw new Error(`${label} must cover exactly the sampled question concepts.`);
+  }
+  let earned = 0;
+  let possible = 0;
+  for (const [concept, score] of entries) {
+    if (!isObject(score) || typeof score.earned !== 'number' || !Number.isFinite(score.earned)
+      || typeof score.possible !== 'number' || !Number.isFinite(score.possible)
+      || !nearlyEqual(score.possible, expected[concept])) {
+      throw new Error(`${label} for ${concept} does not match its sampled questions.`);
+    }
+    earned += score.earned;
+    possible += score.possible;
+  }
+  if (!nearlyEqual(earned, raw.earned) || !nearlyEqual(possible, raw.possible)) {
+    throw new Error(`${label} do not reconcile to raw earned/possible totals.`);
+  }
+}
+
 function validateAttemptEvidence(attempt, lesson, questionEvidence = null) {
+  if (questionEvidence && (attempt.earned === undefined || attempt.possible === undefined)) {
+    throw new Error('Authoritative course attempts require raw earned/possible evidence.');
+  }
   const raw = rawAttemptRatio(attempt);
   const passingScore = lesson?.quiz?.passingScore;
-  if (questionEvidence) {
-    if (raw) {
-      if (!Number.isInteger(raw.earned) || !Number.isInteger(raw.possible) || raw.possible !== questionEvidence.possible) {
-        throw new Error(`Raw possible total does not match the sampled questions for ${lesson.id}.`);
-      }
-    } else {
-      const possible = questionEvidence.possible;
-      const plausible = Array.from({ length: possible + 1 }, (_, earned) => earned).some((earned) => {
-        const ratio = (earned / possible) * 100;
-        return attempt.score === Math.round(ratio) && (typeof passingScore !== 'number' || attempt.passed === (ratio >= passingScore));
-      });
-      if (!plausible) throw new Error(`Rounded score and pass flag are impossible for the sampled questions in ${lesson.id}.`);
-      return;
+  if (questionEvidence && raw) {
+    reconcileConceptEvidence(attempt.conceptScores, questionEvidence.conceptPossible, raw);
+    if (!nearlyEqual(raw.possible, questionEvidence.possible)) {
+      throw new Error(`Raw possible total does not match the sampled questions for ${lesson.id}.`);
     }
   }
   if (typeof passingScore !== 'number') return;
@@ -287,15 +414,109 @@ function validateAttemptEvidence(attempt, lesson, questionEvidence = null) {
   }
 }
 
+function normaliseConceptScores(value, label = 'conceptScores') {
+  if (!isObject(value)) throw new Error(`${label} must be an object.`);
+  const clean = {};
+  for (const [concept, score] of Object.entries(value)) {
+    if (typeof score === 'number') {
+      if (!Number.isFinite(score) || score < 0 || score > 100) throw new Error(`Invalid concept score for ${concept}.`);
+      clean[concept] = score;
+    } else if (isObject(score)) {
+      assertAllowedFields(score, new Set(['earned', 'possible', 'percent']), 'concept score');
+      const { earned, possible, percent } = score;
+      if (![earned, possible, percent].every((item) => typeof item === 'number' && Number.isFinite(item)) || earned < 0 || possible <= 0 || earned > possible || percent < 0 || percent > 100 || percent !== Math.round((earned / possible) * 100)) {
+        throw new Error(`Invalid nested concept score for ${concept}.`);
+      }
+      clean[concept] = { earned, possible, percent };
+    } else {
+      throw new Error(`Invalid concept score for ${concept}.`);
+    }
+  }
+  return clean;
+}
+
+function fullConceptScores(expected) {
+  return Object.fromEntries(Object.entries(expected).map(([concept, possible]) => [concept, { earned: possible, possible, percent: 100 }]));
+}
+
+function normaliseObjectiveEvidence(attempt, lesson, questionEvidence, raw) {
+  if (!questionEvidence) {
+    if (attempt.objective !== undefined) throw new Error('Objective completion evidence requires authoritative question metadata.');
+    return null;
+  }
+  let input = attempt.objective;
+  if (input === undefined) {
+    if (questionEvidence.hasConstructed) {
+      if (!nearlyEqual(raw.earned, raw.possible)) {
+        throw new Error('Mixed samples require explicit objective completion evidence; formative points cannot be inferred.');
+      }
+      const possible = questionEvidence.objectivePossible;
+      input = {
+        earned: possible,
+        possible,
+        score: possible === 0 ? 0 : 100,
+        passed: possible > 0 && 100 >= lesson.quiz.passingScore,
+        conceptScores: Object.keys(attempt.conceptScores ?? {}).length > 0 ? fullConceptScores(questionEvidence.objectiveConceptPossible) : {},
+      };
+    } else {
+      input = {
+        earned: raw.earned,
+        possible: raw.possible,
+        score: attempt.score,
+        passed: attempt.passed,
+        conceptScores: attempt.conceptScores ?? {},
+      };
+    }
+  }
+  if (!isObject(input)) throw new Error('Objective completion evidence must be an object.');
+  assertAllowedFields(input, new Set(['earned', 'possible', 'score', 'passed', 'conceptScores']), 'objective completion');
+  const { earned, possible, score, passed } = input;
+  if (![earned, possible, score].every((value) => typeof value === 'number' && Number.isFinite(value))
+    || earned < 0 || possible < 0 || earned > possible || score < 0 || score > 100 || typeof passed !== 'boolean') {
+    throw new Error('Invalid objective earned/possible/score/pass evidence.');
+  }
+  const expectedScore = possible === 0 ? 0 : Math.round((earned / possible) * 100);
+  if (score !== expectedScore) throw new Error('Objective score does not match its raw ratio.');
+  const expectedPassed = possible > 0 && (earned / possible) * 100 >= lesson.quiz.passingScore;
+  if (passed !== expectedPassed) throw new Error('Objective pass flag does not match the unrounded objective ratio.');
+  if (!nearlyEqual(possible, questionEvidence.objectivePossible)) {
+    throw new Error('Objective possible total does not match the sampled objective questions.');
+  }
+  const formativeEarned = raw.earned - earned;
+  const formativePossible = raw.possible - possible;
+  if (!nearlyEqual(formativePossible, questionEvidence.formativePossible)
+    || (formativeEarned < 0 && !nearlyEqual(formativeEarned, 0))
+    || (formativeEarned > formativePossible && !nearlyEqual(formativeEarned, formativePossible))) {
+    throw new Error('Overall and objective totals do not leave valid formative evidence.');
+  }
+  const conceptScores = normaliseConceptScores(input.conceptScores ?? {}, 'objective conceptScores');
+  reconcileConceptEvidence(conceptScores, questionEvidence.objectiveConceptPossible, { earned, possible }, 'Objective concept scores');
+  const overallConcepts = attempt.conceptScores ?? {};
+  if (Object.keys(overallConcepts).length > 0 && Object.keys(conceptScores).length > 0) {
+    for (const [concept, overallScore] of Object.entries(overallConcepts)) {
+      const objectiveScore = conceptScores[concept] ?? { earned: 0, possible: 0 };
+      const remainingEarned = overallScore.earned - objectiveScore.earned;
+      const remainingPossible = overallScore.possible - objectiveScore.possible;
+      const expectedFormative = questionEvidence.formativeConceptPossible[concept] ?? 0;
+      if (!nearlyEqual(remainingPossible, expectedFormative)
+        || (remainingEarned < 0 && !nearlyEqual(remainingEarned, 0))
+        || (remainingEarned > remainingPossible && !nearlyEqual(remainingEarned, remainingPossible))) {
+        throw new Error(`Overall and objective concept scores leave invalid formative evidence for ${concept}.`);
+      }
+    }
+  }
+  return { earned, possible, score, passed, conceptScores };
+}
+
 function normaliseAttempt(attempt, lesson) {
   if (!isObject(attempt)) throw new Error('Quiz attempt must be an object.');
   assertSafeKeys(attempt);
-  assertAllowedFields(attempt, new Set(['passed', 'score', 'earned', 'possible', 'completedAt', 'questionIds', 'conceptScores', 'selfAssessed']), 'quiz attempt');
+  assertAllowedFields(attempt, new Set(['passed', 'score', 'earned', 'possible', 'completedAt', 'questionIds', 'conceptScores', 'selfAssessed', 'objective']), 'quiz attempt');
   if (typeof attempt.passed !== 'boolean' || typeof attempt.score !== 'number' || !Number.isFinite(attempt.score) || attempt.score < 0 || attempt.score > 100) {
     throw new Error('Invalid quiz attempt score or pass flag.');
   }
-  if (typeof attempt.completedAt !== 'string' || attempt.completedAt.length > 40 || !Number.isFinite(Date.parse(attempt.completedAt))) throw new Error('Quiz attempt completedAt must be a valid date.');
-  const clean = { passed: attempt.passed, score: attempt.score, completedAt: attempt.completedAt };
+  const completedAt = validEvidenceDate(attempt.completedAt, 'Quiz attempt completedAt');
+  const clean = { passed: attempt.passed, score: attempt.score, completedAt };
   if (attempt.earned !== undefined || attempt.possible !== undefined) {
     clean.earned = attempt.earned;
     clean.possible = attempt.possible;
@@ -308,28 +529,48 @@ function normaliseAttempt(attempt, lesson) {
     if (!Array.isArray(attempt.questionIds) || attempt.questionIds.some((id) => typeof id !== 'string')) throw new Error('Invalid questionIds.');
     clean.questionIds = [...attempt.questionIds];
   }
-  if (attempt.conceptScores !== undefined) {
-    if (!isObject(attempt.conceptScores)) throw new Error('conceptScores must be an object.');
-    clean.conceptScores = {};
-    for (const [concept, score] of Object.entries(attempt.conceptScores)) {
-      if (typeof score === 'number') {
-        if (!Number.isFinite(score) || score < 0 || score > 100) throw new Error(`Invalid concept score for ${concept}.`);
-        clean.conceptScores[concept] = score;
-      } else if (isObject(score)) {
-        assertAllowedFields(score, new Set(['earned', 'possible', 'percent']), 'concept score');
-        const { earned, possible, percent } = score;
-        if (![earned, possible, percent].every((value) => typeof value === 'number' && Number.isFinite(value)) || earned < 0 || possible <= 0 || earned > possible || percent < 0 || percent > 100 || percent !== Math.round((earned / possible) * 100)) {
-          throw new Error(`Invalid nested concept score for ${concept}.`);
-        }
-        clean.conceptScores[concept] = { earned, possible, percent };
-      } else {
-        throw new Error(`Invalid concept score for ${concept}.`);
+  if (attempt.conceptScores !== undefined) clean.conceptScores = normaliseConceptScores(attempt.conceptScores);
+  const questionEvidence = validateQuestionEvidence(clean, lesson);
+  validateAttemptEvidence(clean, lesson, questionEvidence);
+  if (questionEvidence?.hasConstructed) {
+    if (clean.selfAssessed === false) throw new Error('Constructed responses must be explicitly formative/self-assessed.');
+    clean.selfAssessed = true;
+  }
+  if (attempt.objective !== undefined) clean.objective = attempt.objective;
+  const objective = normaliseObjectiveEvidence(clean, lesson, questionEvidence, clean);
+  if (objective) clean.objective = objective;
+  return clean;
+}
+
+function validateEvidenceChronology(progress, lessons, nanoSpecs) {
+  const completed = new Set(progress.completedLessons);
+  for (const lesson of lessons) {
+    const timestamp = completionTimestamp(progress, lesson.id);
+    if (completed.has(lesson.id) && timestamp) {
+      assertPrerequisiteChronology(timestamp, lesson, progress, `${lesson.id} completion`);
+    }
+    for (const attempt of progress.quizAttempts[lesson.id] ?? []) {
+      for (const prerequisite of lesson.prerequisites ?? []) {
+        if (!completed.has(prerequisite)) throw new Error(`Attempt chronology for ${lesson.id} requires prerequisite ${prerequisite}.`);
+        assertChronology(attempt.completedAt, completionTimestamp(progress, prerequisite), `${lesson.id} attempt`, prerequisite);
       }
     }
   }
-  const questionEvidence = validateQuestionEvidence(clean, lesson);
-  validateAttemptEvidence(clean, lesson, questionEvidence);
-  return clean;
+  if (progress.proposalReview) {
+    if (!completed.has('CE-PHD-29')) throw new Error('Proposal review chronology requires completed Lesson 29 and its prerequisites.');
+    assertChronology(progress.proposalReview.reviewedAt, completionTimestamp(progress, 'CE-PHD-29'), 'Proposal review', 'CE-PHD-29');
+  }
+  for (const [projectId, evidence] of Object.entries(progress.nanoProjects)) {
+    const anchor = nanoSpecs.get(projectId)?.anchorLesson;
+    if (!anchor) continue;
+    if (!completed.has(anchor)) throw new Error(`Nano-project ${projectId} chronology requires anchor lesson ${anchor}.`);
+    assertChronology(evidence.completedAt, completionTimestamp(progress, anchor), `Nano-project ${projectId}`, anchor);
+  }
+  if (progress.capstoneResult) {
+    if (!completed.has('CE-PHD-29')) throw new Error('Capstone review chronology requires completed Lesson 29 and its prerequisites.');
+    assertChronology(progress.capstoneResult.reviewedAt, completionTimestamp(progress, 'CE-PHD-29'), 'Capstone review', 'CE-PHD-29');
+    assertChronology(progress.capstoneResult.reviewedAt, progress.proposalReview?.reviewedAt, 'Capstone review', 'proposal review');
+  }
 }
 
 export function normaliseProgress(input, lessons, { requirePassingAttempts = false, capstone = null, nanoProjects: nanoProjectSpecs = null } = {}) {
@@ -361,7 +602,7 @@ export function normaliseProgress(input, lessons, { requirePassingAttempts = fal
     for (const [lessonId, attempt] of Object.entries(input.completionEvidence)) {
       if (!lessonIds.has(lessonId) || lessonId === 'CE-PHD-30') throw new Error(`Unknown ordinary lesson in completionEvidence: ${lessonId}`);
       const evidence = normaliseAttempt(attempt, lessons.find((lesson) => lesson.id === lessonId));
-      if (!evidence.passed) throw new Error(`Completion evidence for ${lessonId} must be a passing attempt.`);
+      if (!completionPassed(evidence)) throw new Error(`Completion evidence for ${lessonId} must pass the objective ratio; formative self-assessment is excluded.`);
       progress.completionEvidence[lessonId] = evidence;
     }
   }
@@ -369,8 +610,8 @@ export function normaliseProgress(input, lessons, { requirePassingAttempts = fal
     if (lessonId === 'CE-PHD-30') continue;
     const candidates = attempts
       .map((attempt, index) => ({ attempt, index }))
-      .filter(({ attempt }) => attempt.passed);
-    if (progress.completionEvidence[lessonId]?.passed) {
+      .filter(({ attempt }) => completionPassed(attempt));
+    if (completionPassed(progress.completionEvidence[lessonId])) {
       candidates.push({ attempt: progress.completionEvidence[lessonId], index: -1 });
     }
     candidates.sort((left, right) => Date.parse(left.attempt.completedAt) - Date.parse(right.attempt.completedAt) || left.index - right.index);
@@ -421,18 +662,30 @@ export function normaliseProgress(input, lessons, { requirePassingAttempts = fal
   }
   progress.reviewQueue = [...new Set(input.reviewQueue)];
   progress.reviewSchedule = normaliseReviewSchedule(input.reviewSchedule ?? {});
+  for (const [questionId, schedule] of Object.entries(progress.reviewSchedule)) {
+    validEvidenceDate(schedule.lastReviewed, `Review ${questionId} lastReviewed`);
+    validEvidenceDate(schedule.dueAt, `Review ${questionId} dueAt`);
+    if (Date.parse(schedule.dueAt) < Date.parse(schedule.lastReviewed)) throw new Error(`Review ${questionId} dueAt chronology is before lastReviewed.`);
+  }
   const hasAuthoritativeQuestions = lessons.some((lesson) => Array.isArray(lesson.quiz?.questions));
   if (hasAuthoritativeQuestions) {
-    const knownQuestionIds = new Set(lessons.flatMap((lesson) => (lesson.quiz?.questions ?? []).map((question) => question.id)));
+    const questionLessons = new Map(lessons.flatMap((lesson) => (lesson.quiz?.questions ?? []).map((question) => [question.id, lesson])));
     for (const questionId of [...progress.reviewQueue, ...Object.keys(progress.reviewSchedule)]) {
-      if (!knownQuestionIds.has(questionId)) throw new Error(`Unknown review question ID: ${questionId}`);
+      if (!questionLessons.has(questionId)) throw new Error(`Unknown review question ID: ${questionId}`);
+    }
+    const accessible = (questionId) => {
+      const lesson = questionLessons.get(questionId);
+      return lesson && canAccessLesson(lesson.id, lessons, progress);
+    };
+    progress.reviewQueue = progress.reviewQueue.filter(accessible);
+    for (const questionId of Object.keys(progress.reviewSchedule)) {
+      if (!accessible(questionId)) delete progress.reviewSchedule[questionId];
     }
   }
   if (input.theme !== undefined && input.theme !== 'light' && input.theme !== 'dark') throw new Error('Invalid theme.');
   if (input.theme) progress.theme = input.theme;
   if (input.lastVisited !== null && input.lastVisited !== undefined) {
-    if (typeof input.lastVisited !== 'string' || input.lastVisited.length > 40) throw new Error('Invalid lastVisited.');
-    progress.lastVisited = input.lastVisited;
+    progress.lastVisited = validEvidenceDate(input.lastVisited, 'lastVisited');
   }
   if (input.milestoneEvidence !== undefined && input.milestoneEvidence !== null) {
     const evidence = input.milestoneEvidence;
@@ -459,34 +712,19 @@ export function normaliseProgress(input, lessons, { requirePassingAttempts = fal
     throw new Error('Milestone completedAt must match the PhD nano-project evidence.');
   }
   if (input.capstoneResult !== undefined && input.capstoneResult !== null) {
-    const result = input.capstoneResult;
-    if (!isObject(result)) throw new Error('Invalid capstone result.');
-    assertAllowedFields(result, new Set(['reviewer', 'reviewedAt', 'total', 'riskScore', 'passed', 'independentAttestation', 'noZero', 'criticalIssue', 'scores']), 'capstone result');
-    if (result.passed === true && result.independentAttestation !== true) throw new Error('Independent capstone attestation is required.');
-    if (typeof result.reviewer !== 'string' || !result.reviewer.trim() || result.reviewer.length > 80 || typeof result.reviewedAt !== 'string' || !Number.isFinite(Date.parse(result.reviewedAt)) || !Number.isInteger(result.total) || result.total < 0 || result.total > 24 || !Number.isInteger(result.riskScore) || result.riskScore < 0 || result.riskScore > 4 || typeof result.passed !== 'boolean' || typeof result.independentAttestation !== 'boolean' || typeof result.noZero !== 'boolean' || typeof result.criticalIssue !== 'boolean') {
-      throw new Error('Invalid capstone result evidence.');
-    }
-    const cleanResult = { reviewer: result.reviewer, reviewedAt: result.reviewedAt, total: result.total, riskScore: result.riskScore, passed: result.passed, independentAttestation: result.independentAttestation, noZero: result.noZero, criticalIssue: result.criticalIssue };
-    if (result.scores !== undefined) {
-      if (!isObject(result.scores)) throw new Error('Invalid capstone criterion scores.');
-      cleanResult.scores = { ...result.scores };
-    }
-    if (result.passed && !capstoneResultPasses(cleanResult, capstone)) {
-      throw new Error('Capstone result does not satisfy the independent pass rule.');
-    }
-    progress.capstoneResult = cleanResult;
+    progress.capstoneResult = normaliseCapstoneResult(input.capstoneResult, capstone, progress.selectedCase);
   }
-  if (progress.completedLessons.includes('CE-PHD-30') && !capstoneResultPasses(progress.capstoneResult, capstone)) {
-    throw new Error('Capstone completion requires independent review evidence and attestation.');
+  if (progress.completedLessons.includes('CE-PHD-30') && !capstoneResultPasses(progress.capstoneResult, capstone, progress.selectedCase)) {
+    throw new Error('Capstone completion requires complete local evidence; independent verification remains external and unverified.');
   }
   if (requirePassingAttempts) {
     for (const id of progress.completedLessons) {
       if (id === 'PHD-NANO') {
         if (!progress.milestoneEvidence || !progress.nanoProjects.PhD) throw new Error('Milestone evidence and PhD nano-project artifacts are required for PHD-NANO.');
       } else if (id === 'CE-PHD-30') {
-        if (!capstoneResultPasses(progress.capstoneResult, capstone)) throw new Error('Independent capstone evidence is required for CE-PHD-30.');
-      } else if (!progress.completionEvidence[id]?.passed) {
-        throw new Error(`Passing attempt evidence is required for ${id}.`);
+        if (!capstoneResultPasses(progress.capstoneResult, capstone, progress.selectedCase)) throw new Error('Complete local capstone evidence is required for CE-PHD-30; independent verification remains external.');
+      } else if (!completionPassed(progress.completionEvidence[id])) {
+        throw new Error(`Passing objective attempt evidence is required for ${id}; formative self-assessment is excluded from completion.`);
       }
     }
     const completed = new Set(progress.completedLessons);
@@ -508,6 +746,7 @@ export function normaliseProgress(input, lessons, { requirePassingAttempts = fal
       throw new Error('Prerequisite closure is required for PHD-NANO: missing CE-PHD-28.');
     }
   }
+  validateEvidenceChronology(progress, lessons, nanoSpecs);
   return progress;
 }
 
@@ -533,7 +772,14 @@ export function canAccessLesson(lessonId, lessons, completedIds, progressOrPropo
   const proposal = progress
     ? progress.proposalReview
     : progressOrProposal?.proposalReview ?? progressOrProposal;
-  return hasValidProposalReview(proposal);
+  if (!hasValidProposalReview(proposal)) return false;
+  if (!progress) return true;
+  try {
+    assertChronology(proposal.reviewedAt, completionTimestamp(progress, 'CE-PHD-29'), 'Proposal review', 'CE-PHD-29');
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function recordCaseSelection(progress, selection, lessons) {
@@ -543,8 +789,15 @@ export function recordCaseSelection(progress, selection, lessons) {
   return next;
 }
 
-export function recordProposalReview(progress, review) {
+export function recordProposalReview(progress, review, lessons = null) {
+  if (!progress.completedLessons.includes('CE-PHD-29')) {
+    throw new Error('Lesson 29 must be completed before recording its proposal review.');
+  }
+  if (lessons && !canAccessLesson('CE-PHD-29', lessons, progress)) {
+    throw new Error('Lesson 29 is locked until its prerequisites are complete.');
+  }
   const clean = normaliseProposalReview(review);
+  assertChronology(clean.reviewedAt, completionTimestamp(progress, 'CE-PHD-29'), 'Proposal review', 'CE-PHD-29');
   const next = JSON.parse(JSON.stringify(progress));
   next.proposalReview = clean;
   next.lastVisited = clean.reviewedAt;
@@ -558,6 +811,7 @@ export function recordNanoProject(progress, projectId, evidence, spec) {
     throw new Error(`Prerequisite ${spec.anchorLesson} is required before recording nano-project ${projectId}.`);
   }
   const clean = normaliseNanoProjectEvidence(evidence, spec);
+  assertChronology(clean.completedAt, completionTimestamp(progress, spec.anchorLesson), `Nano-project ${projectId}`, spec.anchorLesson);
   const next = JSON.parse(JSON.stringify(progress));
   next.nanoProjects ??= {};
   next.nanoProjects[projectId] = clean;
@@ -580,8 +834,9 @@ export function recordQuizAttempt(progress, lessonId, attempt, lesson) {
   }
   const completedAt = attempt.completedAt ?? new Date().toISOString();
   const clean = normaliseAttempt({ ...attempt, completedAt }, lesson);
+  assertPrerequisiteChronology(clean.completedAt, lesson, progress, `${lessonId} attempt`);
   const next = JSON.parse(JSON.stringify(progress));
-  if (attempt.passed && lessonId !== 'CE-PHD-30') {
+  if (completionPassed(clean) && lessonId !== 'CE-PHD-30') {
     if (!next.completedLessons.includes(lessonId)) next.completedLessons.push(lessonId);
     next.completionEvidence ??= {};
     next.completionEvidence[lessonId] = JSON.parse(JSON.stringify(clean));
@@ -594,32 +849,45 @@ export function recordQuizAttempt(progress, lessonId, attempt, lesson) {
   return next;
 }
 
-export function recordCapstoneResult(progress, capstone, scores, { reviewer, reviewedAt = new Date().toISOString(), independentAttestation = false, criticalIssue = false } = {}) {
+export function recordCapstoneResult(progress, capstone, scores, options = {}) {
   if (!hasValidProposalReview(progress.proposalReview)) throw new Error('Approved or revised proposal review evidence is required before capstone recording.');
   if (!progress.completedLessons.includes('CE-PHD-29')) throw new Error('Prerequisite CE-PHD-29 is required before capstone recording.');
-  if (typeof reviewer !== 'string' || !reviewer.trim() || reviewer.length > 80) throw new Error('An independent reviewer name is required.');
-  if (independentAttestation !== true) throw new Error('Independent reviewer attestation is required.');
-  if (typeof reviewedAt !== 'string' || !Number.isFinite(Date.parse(reviewedAt))) throw new Error('Invalid capstone review date.');
+  const { reviewer, reviewedAt = new Date().toISOString(), criticalIssue = false } = options;
+  validEvidenceDate(reviewedAt, 'Capstone review date');
+  assertChronology(reviewedAt, completionTimestamp(progress, 'CE-PHD-29'), 'Capstone review', 'CE-PHD-29');
+  assertChronology(reviewedAt, progress.proposalReview.reviewedAt, 'Capstone review', 'proposal review');
   const evaluation = evaluateCapstone(capstone, scores, { criticalIssue });
-  if (!evaluation.passed) throw new Error('Capstone did not meet the independent pass rule.');
-  const next = JSON.parse(JSON.stringify(progress));
-  next.capstoneResult = {
-    reviewer: reviewer.trim(),
+  if (!evaluation.passed) throw new Error('Capstone did not meet the rubric pass rule; revision is required.');
+  const selectedCase = normaliseCaseSelection(progress.selectedCase);
+  const candidate = {
+    reviewer,
     reviewedAt,
     total: evaluation.total,
     riskScore: evaluation.riskScore,
     passed: true,
-    independentAttestation,
+    localAttestation: options.localAttestation,
+    attestationStatus: options.attestationStatus,
+    independentVerification: options.independentVerification,
     noZero: evaluation.noZero,
-    criticalIssue: evaluation.criticalRevisionRequired,
+    criticalIssue,
     scores: { ...scores },
+    caseId: selectedCase.id,
+    dossierArtifacts: options.dossierArtifacts,
+    defenceArtifact: options.defenceArtifact,
+    defenceDurationMinutes: options.defenceDurationMinutes,
+    reviewerFeedback: options.reviewerFeedback,
+    revisionLog: options.revisionLog,
   };
+  const clean = normaliseCapstoneResult(candidate, capstone, selectedCase);
+  const next = JSON.parse(JSON.stringify(progress));
+  next.capstoneResult = clean;
   if (!next.completedLessons.includes('CE-PHD-30')) next.completedLessons.push('CE-PHD-30');
   next.lastVisited = reviewedAt;
   return next;
 }
 
 export function exportProgress(progress, lessons, exportedAt = new Date().toISOString(), capstone = null, nanoProjects = null) {
+  validEvidenceDate(exportedAt, 'Progress exportedAt');
   const clean = normaliseProgress(progress, lessons, { requirePassingAttempts: true, capstone, nanoProjects });
   return JSON.stringify({
     format: PROGRESS_FORMAT,
@@ -639,6 +907,7 @@ export function importProgress(text, lessons, capstone = null, nanoProjects = nu
   }
   if (!isObject(wrapper) || wrapper.format !== PROGRESS_FORMAT) throw new Error('Unsupported progress import format.');
   if (wrapper.version !== 1 || wrapper.courseId !== COURSE_ID) throw new Error('Progress import course or version mismatch.');
+  if (wrapper.exportedAt !== undefined) validEvidenceDate(wrapper.exportedAt, 'Progress imported exportedAt');
   assertSafeKeys(wrapper);
   assertAllowedFields(wrapper, new Set(['format', 'version', 'courseId', 'exportedAt', 'progress']), 'import');
   return normaliseProgress(wrapper.progress, lessons, { requirePassingAttempts: true, capstone, nanoProjects });
@@ -650,8 +919,13 @@ export function loadProgressResult(storage, lessons, capstone = null, nanoProjec
   try {
     return { progress: normaliseProgress(JSON.parse(raw), lessons, { requirePassingAttempts: true, capstone, nanoProjects }), error: null };
   } catch (error) {
-    storage.setItem(`${STORAGE_KEY}:invalid-backup`, raw);
-    return { progress: createProgress(), error };
+    let backupError = null;
+    try {
+      storage.setItem(`${STORAGE_KEY}:invalid-backup`, raw);
+    } catch (caught) {
+      backupError = caught;
+    }
+    return { progress: createProgress(), error, backupError };
   }
 }
 

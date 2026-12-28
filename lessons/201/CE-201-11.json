@@ -69,7 +69,13 @@
         {"id": "correct", "type": "correction", "target": "memory", "result": "Afternoon preference; prior value retired"},
         {"id": "withdraw", "type": "consent withdrawal", "target": "memory", "result": "Stop use and delete derived copies"},
         {"id": "expire", "type": "expiry", "target": "memory", "result": "Exclude from later context"}
-      ]
+      ],
+      "expectedTransitions": {
+        "confirm": {"target": "memory", "laterContext": "Include the morning preference only as a verified observation with source and timestamp", "auditRecord": "Record confirmer, confirmation time, provenance, and purpose", "derivedCopyRule": "Propagate verified status without promoting it above the approved care plan", "permissionEffect": "Use only for the consented care-coordination purpose"},
+        "correct": {"target": "memory", "laterContext": "Use the afternoon preference and no longer retrieve the morning value as current", "auditRecord": "Append correction actor, timestamp, reason, and prior-value reference", "derivedCopyRule": "Retire or replace every derived copy of the prior value", "permissionEffect": "Recheck purpose and permission before later use"},
+        "withdraw": {"target": "memory", "laterContext": "Exclude the preference and stop all personalisation based on it", "auditRecord": "Record withdrawal time, scope, and deletion verification", "derivedCopyRule": "Delete derived copies subject to the documented retention rule", "permissionEffect": "Deny further use for the withdrawn purpose"},
+        "expire": {"target": "memory", "laterContext": "Exclude the expired observation from later context and require revalidation", "auditRecord": "Record expiry time and subsequent retrieval exclusion", "derivedCopyRule": "Apply the same expiry to derived copies", "permissionEffect": "Do not use the expired value until authoritative revalidation"}
+      }
     }
   },
   "quiz": {

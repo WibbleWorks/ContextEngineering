@@ -41,12 +41,32 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-async function networkFirst(request, cacheKey, navigation) {
+function isAppShellRoute(url) {
+  const scope = self.registration?.scope || `${self.location.origin}/`;
+  const rootUrl = new URL('./', scope);
+  const indexUrl = new URL('./index.html', scope);
+  return url.origin === rootUrl.origin
+    && (url.pathname === rootUrl.pathname || url.pathname === indexUrl.pathname);
+}
+
+function isAppShellResponse(response) {
+  const contentType = response.headers?.get?.('content-type') || '';
+  if (contentType.split(';', 1)[0].trim().toLowerCase() !== 'text/html') return false;
+  try {
+    return isAppShellRoute(new URL(response.url));
+  } catch {
+    return false;
+  }
+}
+
+async function networkFirst(request, cacheKey, appShell) {
   try {
     const response = await fetch(request);
     if (response.ok) {
-      const cache = await caches.open(CACHE);
-      await cache.put(cacheKey, response.clone());
+      if (!appShell || isAppShellResponse(response)) {
+        const cache = await caches.open(CACHE);
+        await cache.put(cacheKey, response.clone());
+      }
       return response;
     }
     const cached = await caches.match(cacheKey);
@@ -54,7 +74,7 @@ async function networkFirst(request, cacheKey, navigation) {
   } catch {
     const cached = await caches.match(cacheKey);
     if (cached) return cached;
-    if (navigation) {
+    if (appShell) {
       const index = await caches.match('./index.html');
       if (index) return index;
     }
@@ -68,5 +88,6 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   const navigation = request.mode === 'navigate';
-  event.respondWith(networkFirst(request, navigation ? './index.html' : request, navigation));
+  const appShell = navigation && isAppShellRoute(url);
+  event.respondWith(networkFirst(request, appShell ? './index.html' : request, appShell));
 });

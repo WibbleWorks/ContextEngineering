@@ -9,8 +9,8 @@ const course = loadCourse(root);
 const lessons = flattenLessons(course);
 const server = await startServer(root);
 const browser = await chromium.launch({ headless: true });
-const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
-const page = await context.newPage();
+let context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+let page = await context.newPage();
 const errors = [];
 const externalRequests = [];
 page.on('pageerror', (error) => errors.push(error.message));
@@ -58,19 +58,45 @@ try {
   assert.equal(await page.locator('#lab-root form.lab-form').count(), 1, 'Offline lab module should be cached');
   await context.setOffline(false);
 
+  await context.close();
+  context = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block' });
+  await context.route('**/index.html', async (route) => {
+    const response = await route.fetch();
+    const html = (await response.text()).replace('<script src="./course-bundle.js"></script>', '<script type="module" src="./browser-entry.js"></script>');
+    await route.fulfill({ response, body: html });
+  });
+  page = await context.newPage();
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('request', (request) => {
+    if (!request.url().startsWith(server.origin) && !request.url().startsWith('blob:') && !request.url().startsWith('data:')) externalRequests.push(request.url());
+  });
+  await page.goto(`${server.origin}/index.html`, { waitUntil: 'networkidle' });
   await page.evaluate((progress) => {
     localStorage.setItem('contextEngineeringCourseProgress', JSON.stringify(progress));
   }, progressFixture([...lessons.map((lesson) => lesson.id), 'PHD-NANO'], 'CE-101-01', lessons));
-  await page.evaluate(() => {
+  await page.evaluate((dossierRequirements) => {
     const progress = JSON.parse(localStorage.getItem('contextEngineeringCourseProgress'));
-    progress.capstoneResult = { reviewer: 'Security Reviewer', reviewedAt: '2026-12-27T00:00:00Z', total: 24, riskScore: 4, passed: true, independentAttestation: true, noZero: true, criticalIssue: false, scores: { C1: 4, C2: 4, C3: 4, C4: 4, C5: 4, C6: 4 } };
+    progress.selectedCase = { id: 'aster', label: 'Aster Health', source: 'course-pack' };
+    progress.capstoneResult = {
+      reviewer: 'Security Reviewer (unverified local metadata)', reviewedAt: '2026-12-27T00:00:00Z',
+      total: 24, riskScore: 4, passed: true, localAttestation: true,
+      attestationStatus: 'unverified-local', independentVerification: 'external-required',
+      noZero: true, criticalIssue: false,
+      scores: { C1: 4, C2: 4, C3: 4, C4: 4, C5: 4, C6: 4 }, caseId: 'aster',
+      dossierArtifacts: Object.fromEntries(dossierRequirements.map((requirement) => [requirement.id, `Fixture ${requirement.id} dossier artifact/reference with inspectable evidence (test data)`])),
+      defenceArtifact: 'Fixture recorded 10-minute defence artifact/reference (test data)',
+      defenceDurationMinutes: 10,
+      reviewerFeedback: 'Fixture reviewer feedback addressing architecture, evidence, risk, and economics (test data)',
+      revisionLog: 'Fixture capstone revision log recording feedback responses and decision rationale (test data)',
+    };
     localStorage.setItem('contextEngineeringCourseProgress', JSON.stringify(progress));
-  });
+  }, course.capstone.dossierRequirements);
   await page.reload({ waitUntil: 'networkidle' });
   assert.equal(await page.locator('#certificate-button').isEnabled(), true);
   await page.locator('#certificate-button').click();
   await page.locator('#certificate-name').fill('Ada Lovelace');
   assert.match(await page.locator('#certificate-root').textContent(), /Ada Lovelace/);
+  assert.match(await page.locator('#certificate-root').textContent(), /unverified|external/i);
   await page.emulateMedia({ media: 'print' });
   await page.evaluate(() => document.body.classList.add('certificate-mode'));
   assert.equal(await page.locator('.app-shell').isVisible(), false, 'App shell should be hidden in certificate print mode');

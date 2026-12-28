@@ -501,7 +501,7 @@ Seven rows are closed only for bounded topic review. Five rows, including CE-301
 - **Evidence reviewed:** T31–T33, with adversarial multimodal context bounded by T08.
 - **Supported course wording:** Distinguish output, sequential-input, and concurrent streaming; evaluate partial visibility, timestamp skew, missing modalities, memory lifecycle, and personalisation slices. Streaming and personalisation taxonomies do not establish decision-time validity or legitimate benefit.
 - **Excluded claims:** Real-time does not mean current or correct; more modalities/signals/personalisation do not automatically improve outcomes or legitimacy. Consent withdrawal, accessibility, equity, privacy, and subgroup outcomes require case-specific evidence.
-- **Disposition:** **CLOSED — bounded topic review.** No cross-model or cross-population generalisation is made. Existing v1 memory citations still require owner synchronisation with the reviewed v2 source.
+- **Disposition:** **CLOSED — bounded topic review.** No cross-model or cross-population generalisation is made. F6 and the Lesson 27 citation were synchronised to the directly reviewed v2 source on 2026-12-27; no v1 citation remains in the register or lesson JSON.
 
 ### CE-PHD-28 — Interoperability, recognised standards-body status/scope/adoption/version
 
@@ -524,13 +524,9 @@ These items are **not** admitted as support for course claims.
 | Commercial RAG/context-market forecasts and vendor “market leader” pages returned by web search | Search leads only; no methodology or underlying dataset reviewed. | Search snippets and promotional forecasts are not primary evidence for market size, adoption, position, or commoditisation. |
 | Eurostat *Use of artificial intelligence in enterprises*, https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Use_of_artificial_intelligence_in_enterprises | Direct-fetch attempt on 2026-12-27 returned a temporary-unavailability notice. | Not treated as reviewed full methodology. T38 relies only on the directly fetched news article and its embedded methodological notes. |
 
-## Suggested focused validation (not added under the file restriction)
+## Focused validation currently present
 
-No script or test file was created because this task permits edits only to this review and `lesson-currency-matrix.md`. A future `tests/source-currency.test.mjs` should:
+`tests/source-currency.test.mjs` now checks the 38 catalog entries, bounded dispositions, exact F6/v2 synchronisation, and exact canonical W3C URLs for the Lesson 28 T34–T37 citations. `tests/sources.test.mjs` checks every matrix row’s declared F-source set against the actual lesson citations and uses exact canonical URL equality rather than substring matching, so truncated URLs fail.
 
-1. Parse every matrix row and require every non-OPEN row to link to this artifact and cite at least one `Txx` source ID.
-2. Require the artifact to declare the exact reviewer string globally for every entry, and require every catalog entry to contain exact title, URL, publication/version date or an explicit “not displayed” statement, access date `2026-12-27`, evidence type, supported claim, and limitations.
-3. Require every OPEN mandatory row to contain a precise blocker and specifically require CE-301-18 to remain human-open.
-4. Reject current prices, discount figures, context-window numbers, universal adoption/support language, and market-position claims in the matrix unless separately approved by a human reviewer.
-5. Check that all `Txx` references resolve uniquely and that no lesson JSON, code, test, package, or generated file changed outside the authorised owners’ work.
+These tests do not close the OPEN market/customer, vendor, financial, charging, retention, or qualified-human gates. They also do not constitute learner calibration, whole-branch approval, independent human source review, or human release. CE-301-18 remains human-open, and CE-401-24 remains OPEN while its market and Wardley content is labelled as fictional assumptions.
 

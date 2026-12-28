@@ -1,6 +1,5 @@
 import { flattenLessons } from './course.js';
-import { createProgress, normaliseProgress } from './progress.js';
-import { validDate } from './review.js';
+import { createProgress, latestCompletionTimestamp, normaliseProgress, validEvidenceDate } from './progress.js';
 
 export { normaliseReviewSchedule, reviewScheduled, dueReviews, getReviewIds } from './review.js';
 
@@ -28,8 +27,12 @@ export function createCertificateModel(course, progress, { learnerName = '', iss
   if (!certificateEligible(progress, course)) throw new Error('Certificate requires all lessons to be complete and valid.');
   const name = learnerName.trim() || 'Independent learner';
   if (name.length > 80) throw new Error('Learner name must be 80 characters or fewer.');
-  if (!validDate(issuedAt)) throw new Error('Invalid certificate issue date.');
+  validEvidenceDate(issuedAt, 'Certificate issue date');
   const lessons = flattenLessons(course);
+  const latestCompletion = latestCompletionTimestamp(progress, lessons);
+  if (latestCompletion !== null && Date.parse(issuedAt) < latestCompletion) {
+    throw new Error('Certificate issue date chronology cannot predate course completion evidence.');
+  }
   return {
     title: 'Certificate of Completion',
     courseTitle: course.course.title,
@@ -65,7 +68,7 @@ export function renderCertificate(container, model) {
   }
   const note = document.createElement('p');
   note.className = 'helper-text';
-  note.textContent = 'Local completion record · no account or central registry · independent capstone assessment is separate';
+  note.textContent = 'Local completion evidence is unverified · no account or central registry · independent capstone verification is external and not claimed';
   article.append(title, course, name, statement, meta, note);
   container.append(article);
 }

@@ -90,6 +90,23 @@ function makeCourse(lessonCount, questionsByIndex = {}) {
   return { lessons };
 }
 
+function makeLevelLessons(level, numbers) {
+  const definition = LEVELS.find((candidate) => candidate.level === level);
+  assert.ok(definition, `Unknown test level ${level}`);
+  return numbers.map((number, index, orderedNumbers) => {
+    const lesson = copyFixture();
+    lesson.id = `CE-${definition.idLevel}-${String(number).padStart(2, '0')}`;
+    lesson.number = number;
+    lesson.level = level;
+    lesson.prerequisites = index === 0 ? [] : [`CE-${definition.idLevel}-${String(orderedNumbers[index - 1]).padStart(2, '0')}`];
+    lesson.quiz.passingScore = definition.passingScore;
+    lesson.quiz.questions.forEach((question, questionIndex) => {
+      question.id = `${lesson.id}-Q${questionIndex + 1}`;
+    });
+    return lesson;
+  });
+}
+
 function assertError(result, pattern) {
   assert.equal(result.valid, false);
   assert.ok(
@@ -148,6 +165,81 @@ test('accepts an empty or complete partial course by default', () => {
 test('accepts a single lesson array as a partial course', () => {
   const result = validateCourse([copyFixture()]);
   assert.equal(result.valid, true, result.errors.join('\n'));
+});
+
+test('default validation accepts prerequisite-closed sparse levels at every approved starting number', async (t) => {
+  for (const [levelIndex, definition] of LEVELS.entries()) {
+    await t.test(`level ${definition.level}`, () => {
+      const start = levelIndex * 6 + 1;
+      const lessons = makeLevelLessons(definition.level, [start, start + 1]);
+      const result = validateCourse(lessons);
+      assert.equal(result.valid, true, result.errors.join('\n'));
+      assert.deepEqual(result.stats, { lessons: 2, questions: 16 });
+    });
+  }
+});
+
+test('default validation allows empty levels before, between, and after authored levels', () => {
+  const lessons = [
+    ...makeLevelLessons('301', [13]),
+    ...makeLevelLessons('PhD', [25]),
+  ];
+  const result = validateCourse(lessons);
+  assert.equal(result.valid, true, result.errors.join('\n'));
+});
+
+test('default validation preserves approved level order across sparse levels', () => {
+  const lessons = [
+    ...makeLevelLessons('PhD', [25]),
+    ...makeLevelLessons('301', [13]),
+  ];
+  assertError(validateCourse(lessons), /approved level order/i);
+});
+
+test('default validation rejects a gap within a nonempty level', () => {
+  const result = validateCourse(makeLevelLessons('301', [13, 15]));
+  assertError(result, /contiguous lesson number 14 for level 301/i);
+});
+
+test('default validation rejects duplicate lesson IDs in a sparse level', () => {
+  const lessons = makeLevelLessons('301', [13, 14]);
+  lessons[1].id = lessons[0].id;
+  assertError(validateCourse(lessons), /duplicate lesson id "CE-301-13"/i);
+});
+
+test('default validation rejects duplicate level-local lesson numbers', () => {
+  const lessons = makeLevelLessons('301', [13, 14]);
+  lessons[1].number = 13;
+  lessons[1].id = 'CE-301-13';
+  assertError(validateCourse(lessons), /contiguous lesson number 14 for level 301/i);
+});
+
+test('default validation rejects a number outside the level range even when its ID agrees', () => {
+  const lesson = makeLevelLessons('301', [13])[0];
+  lesson.number = 1;
+  lesson.id = 'CE-301-01';
+  assertError(validateCourse([lesson]), /contiguous lesson number 13 for level 301/i);
+});
+
+test('default validation rejects sparse lesson ID and level identity mismatches', () => {
+  const lesson = makeLevelLessons('301', [13])[0];
+  lesson.id = 'CE-401-13';
+  assertError(validateCourse([lesson]), /id.*expected CE-301-13/i);
+});
+
+test('sparse partial courses still require every ordinary prerequisite to be present', () => {
+  const lesson = makeLevelLessons('301', [13])[0];
+  lesson.prerequisites = ['CE-201-12'];
+  assertError(validateCourse([lesson]), /unknown prerequisite "CE-201-12"/i);
+});
+
+test('final validation retains the global approved order for a level-local sparse slice', () => {
+  const lessons = makeLevelLessons('301', [13]);
+  assert.equal(validateCourse(lessons).valid, true);
+  const result = validateCourse(lessons, { final: true });
+  assertError(result, /contiguous lesson number 1/i);
+  assertError(result, /exactly 30 lessons/i);
+  assertError(result, /exactly 242 questions/i);
 });
 
 test('rejects duplicate lesson IDs', () => {

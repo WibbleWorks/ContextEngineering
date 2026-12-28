@@ -90,20 +90,20 @@
         "id": "CE-301-15-Q2", "type": "multi-select", "cognitiveLevel": "recall",
         "question": "Which criteria should be common across an architecture comparison? Select all that apply.",
         "options": [
-          {"id": "b", "text": "Provenance and permissions"},
-          {"id": "c", "text": "Latency, cost, and maintainability"},
-          {"id": "d", "text": "Evaluation comparability and failure behavior"},
+          {"id": "b", "text": "Provenance, permissions, and data sensitivity"},
+          {"id": "c", "text": "Latency, cost, maintainability, evaluation comparability, and failure behavior"},
+          {"id": "d", "text": "Vendor popularity and interface aesthetics instead of common evidence"},
           {"id": "a", "text": "Task quality and freshness"}
         ],
-        "correctOptionIds": ["a", "b", "c", "d"],
-        "explanation": "A defensible comparison covers quality and operational/governance criteria using the same evidence for every option.",
+        "correctOptionIds": ["a", "b", "c"],
+        "explanation": "A defensible comparison covers quality, operational, and governance criteria using the same evidence for every option. Popularity and aesthetics cannot replace those criteria.",
         "difficulty": "advanced", "concept": "comparison criteria"
       },
       {
         "id": "CE-301-15-Q3", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "Which option matching is defensible across all three scenarios: one-off supplied-document analysis, frequently changing policy, and stable desired format?",
         "options": [
-          {"id": "c", "text": "One-off: retrieval only; changing policy: fine-tuning alone; stable format: long context alone"},
+          {"id": "c", "text": "One-off analysis should use retrieval only, changing policy should use fine-tuning alone, and stable format should use long context alone, because these universal mappings need no identical evaluation."},
           {"id": "d", "text": "One-off: fine-tuning first; changing policy: unfiltered long context; stable format: retrieval alone"},
           {"id": "a", "text": "One-off: fine-tuning; changing policy: long context; stable format: retrieval"},
           {"id": "b", "text": "One-off: long context; changing policy: authorised retrieval; stable format: compare instructions/examples with fine-tuning"}
@@ -129,7 +129,7 @@
         "id": "CE-301-15-Q5", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "Which hybrid should be selected and justified for rapidly changing tenant policy plus a stable response format?",
         "options": [
-          {"id": "a", "text": "Use long context plus retrieval everywhere because combining mechanisms automatically improves quality and permissions"},
+          {"id": "a", "text": "Use long context plus retrieval everywhere because combining mechanisms automatically improves quality and permissions, so common tests, external tenant controls, and reversal criteria are unnecessary before adoption."},
           {"id": "b", "text": "Fine-tune on all current policies and add retrieval later if tenants report stale answers"},
           {"id": "c", "text": "Retrieve current policy and tune stable format, but skip common evaluation because the mechanisms are complementary"},
           {"id": "d", "text": "Combine authorised retrieval for changing policy with tuning for stable format; adopt only if common tests show benefit, with external permissions and reversal criteria"}
@@ -142,7 +142,7 @@
         "id": "CE-301-15-Q6", "type": "multiple-choice", "cognitiveLevel": "analysis",
         "question": "What is wrong with the claim ‘long context always beats retrieval’?",
         "options": [
-          {"id": "b", "text": "It is established whenever the long-context window exceeds the document length"},
+          {"id": "b", "text": "The claim is established whenever the long-context window exceeds the document length, because capacity proves attention and identical task, model, data, cost, or evaluation conditions are unnecessary."},
           {"id": "c", "text": "It follows when retrieval and long context are evaluated on different tasks"},
           {"id": "d", "text": "It can be accepted without testing attention, permissions, or cost"},
           {"id": "a", "text": "It ignores task, model, data, cost, and evaluation conditions and requires identical comparative evidence"}
@@ -156,7 +156,7 @@
         "question": "Which statement expresses a fine-tuning or long-context misconception?",
         "options": [
           {"id": "c", "text": "Long context does not prove attention"},
-          {"id": "d", "text": "Current permissions and freshness still require controls"},
+          {"id": "d", "text": "Long context and fine-tuning still need current permission, freshness, and outcome controls rather than automatic authorisation."},
           {"id": "a", "text": "Fine-tuning provides current authorised context and access control automatically"},
           {"id": "b", "text": "Fine-tuning may help stable behaviour but needs evaluation"}
         ],
@@ -170,7 +170,7 @@
         "options": [
           {"id": "d", "text": "Remove failure behaviour so the remaining criteria align more closely"},
           {"id": "a", "text": "Rebuild the comparison with identical scenarios, criteria, test cases, and reversal evidence"},
-          {"id": "b", "text": "Accept the matrix if each architecture receives the same number of scores"},
+          {"id": "b", "text": "Accept the matrix if each architecture receives the same number of scores, because equal score counts make different questions, metrics, risk slices, and reversal evidence directly comparable."},
           {"id": "c", "text": "Compare only the reported latency averages and vendor names"}
         ],
         "correctOptionIds": ["a"],

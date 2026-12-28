@@ -2,7 +2,7 @@
 
 A working, local-first **30-lesson Context Engineering course** for mixed business and technical learners, from **101 to PhD**.
 
-> **Status:** Integrated fix candidate. The complete gate passes 396 tests, but a fresh whole-branch verdict and human release gates remain open. Learner piloting, independent capstone calibration, qualified human reviews, manual accessibility review, and bounded currency checks are not claimed; see `docs/RELEASE_GATE.md`.
+> **Status:** Round-two integrated fix candidate. The complete gate passes 596 tests, but a fresh independent whole-branch verdict and human release gates remain open. Learner piloting, capstone calibration, qualified reviews, manual accessibility review, bounded currency checks, and the blueprint retry-wording governance decision are not claimed; see `docs/RELEASE_GATE.md`.
 
 ## Run the course
 
@@ -29,7 +29,7 @@ Open <http://localhost:8765/index.html>. HTTP enables the service worker and off
 - Deterministic quiz sampling, multiple-choice, multi-select, ordering, numeric, and clearly labelled formative constructed responses.
 - Pass-only lesson completion, centralized prerequisite enforcement, and an all-30-lesson progress denominator.
 - Missed-question review with immediate remediation and 1/3/7-day spaced review.
-- A checklist-earned `PHD-NANO` milestone before the proposal defence.
+- An artifact-earned `PHD-NANO` milestone before the proposal defence; checkbox-only completion is rejected.
 - An independent capstone dossier with twelve requirements, six rubric criteria, and mandatory safety revision rules. Self-audit never records a pass; a separate explicit reviewer-attestation action records local evidence and is never represented as verified human certification.
 - Search, glossary, private notes, light/dark themes, JSON progress export/import, local completion certificate, and offline PWA support.
 - Responsive field-manual design with keyboard controls, visible focus, reduced-motion support, text alternatives, and mobile navigation.
@@ -108,7 +108,7 @@ npm run test:a11y        # Axe WCAG A/AA scans in 10 UI states
 npm run bundle           # Rebuild only the classic IIFE runtime
 ```
 
-Integrated candidate gate: **396 Node tests passed, all 30 browser lessons/labs/quizzes passed, security, recording, recovery, offline-update, mobile-accessibility and keyboard-focus smoke passed, and 10 axe states reported 0 violations**. A fresh whole-branch verdict and human gates remain open; see `docs/VALIDATION.md` and `docs/RELEASE_GATE.md`.
+Round-two integrated candidate gate: **596 Node tests passed, all 30 browser lessons/labs/quizzes passed, security, recording, recovery, offline-update, mobile-accessibility and keyboard-focus smoke passed, and 10 axe states reported 0 violations**. A fresh independent whole-branch verdict and human gates remain open; see `docs/VALIDATION.md` and `docs/RELEASE_GATE.md`.
 
 ## Privacy and progress
 
@@ -116,7 +116,7 @@ Integrated candidate gate: **396 Node tests passed, all 30 browser lessons/labs/
 - Progress and notes stay in `localStorage` under `contextEngineeringCourseProgress`.
 - Use **Export** regularly to download `context-engineering-progress.json`; **Import** validates structure, durable passing-attempt evidence, raw score/pass consistency, prerequisite closure, and capstone rubric/attestation evidence before replacing local progress. Stored loading and export apply the same rules. It cannot prove the identity or independence of a reviewer; capstone attestation is a local declaration, not verified human approval.
 - Notes can contain sensitive information. Use fictional or sanitised cases and do not enter real personal, confidential, or regulated data.
-- Legacy passing attempts are migrated into durable completion evidence. Completed IDs without supporting evidence are not silently trusted: invalid stored progress is preserved in a `contextEngineeringCourseProgress:invalid-backup` entry and put in read-only mode until a valid import; clearing browser data removes local progress unless you exported a backup.
+- Structurally valid legacy passing attempts migrate into durable completion evidence; rounded-only records lacking required question evidence are rejected. Completed IDs without supporting evidence are not silently trusted: invalid stored progress is preserved in a `contextEngineeringCourseProgress:invalid-backup` entry and put in read-only mode until a valid import; clearing browser data removes local progress unless you exported a backup.
 - Certificates are local completion records, not centrally verifiable credentials or independent capstone certification.
 
 ## Sources and current claims

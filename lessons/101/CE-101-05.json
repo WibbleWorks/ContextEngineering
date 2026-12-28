@@ -77,13 +77,13 @@
         "id": "CE-101-05-Q1", "type": "multi-select", "cognitiveLevel": "recall",
         "question": "Which dimensions must be assessed independently for context quality? Select all that apply.",
         "options": [
-          {"id": "c", "text": "Freshness"},
-          {"id": "d", "text": "Provenance"},
+          {"id": "c", "text": "Freshness and provenance"},
+          {"id": "d", "text": "Document length and visual polish"},
           {"id": "a", "text": "Relevance"},
           {"id": "b", "text": "Authority"}
         ],
-        "correctOptionIds": ["a", "b", "c", "d"],
-        "explanation": "All four dimensions are distinct. Strong performance on one does not prove strong performance on the others.",
+        "correctOptionIds": ["a", "b", "c"],
+        "explanation": "Relevance, authority, freshness, and provenance are distinct dimensions. Document length and visual polish do not establish any of them.",
         "difficulty": "foundation", "concept": "quality dimensions"
       },
       {

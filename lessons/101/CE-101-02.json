@@ -83,13 +83,13 @@
         "id": "CE-101-02-Q1", "type": "multi-select", "cognitiveLevel": "recall",
         "question": "Which are recognised context categories in this lesson? Select all that apply.",
         "options": [
-          {"id": "d", "text": "Operational state and constraints"},
-          {"id": "a", "text": "Retrieved information"},
-          {"id": "b", "text": "Persistent memory"},
-          {"id": "c", "text": "Tool schemas and results"}
+          {"id": "d", "text": "Model weights and the executable tool implementation"},
+          {"id": "a", "text": "Instructions, requests, and retrieved information"},
+          {"id": "b", "text": "Conversation history and persistent memory"},
+          {"id": "c", "text": "Tool schemas/results, operational state, and constraints"}
         ],
-        "correctOptionIds": ["a", "b", "c", "d"],
-        "explanation": "All four are context categories. The full set also includes instructions, requests, and conversation history.",
+        "correctOptionIds": ["a", "b", "c"],
+        "explanation": "These options cover every recognised context category. Model weights and executable tool code are system components, not decision-time context, although tool schemas and results are context.",
         "difficulty": "foundation", "concept": "context categories"
       },
       {

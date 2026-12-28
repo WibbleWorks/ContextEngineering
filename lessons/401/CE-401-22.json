@@ -41,7 +41,7 @@
     "result": "The pre-mortem produces an owned, testable control and changes the launch behavior rather than merely listing a fear."
   },
   "exercise": {
-    "guided": ["Complete three pre-mortem rows with failure hypothesis, affected parties, controls, owner, trigger, decision change, and verification."],
+    "guided": ["Complete three pre-mortem rows with failure hypothesis, affected parties, controls, owner, trigger, decision change, verification, and residual risk."],
     "variation": ["Add inequity, privacy leakage, or automation overtrust and facilitate the challenge without blame."],
     "transfer": ["Facilitate a selected-case pre-mortem and revise the architecture or operating decision based on the register."]
   },
@@ -69,7 +69,8 @@
           "owner": "Inventory service owner",
           "trigger": "Observed age exceeds case-specific threshold or source unavailable",
           "decisionChange": "Suppress recommendation and route to a human",
-          "verification": "Inject stale and unavailable snapshots and inspect outcome"
+          "verification": "Inject stale and unavailable snapshots and inspect outcome",
+          "residualRisk": "A fresh-looking but incorrect snapshot can still pass validation; periodic source reconciliation and human review remain necessary."
         },
         {
           "id": "tenant-leak",
@@ -80,7 +81,8 @@
           "owner": "Security incident owner",
           "trigger": "Any cross-tenant candidate or access alert",
           "decisionChange": "Stop the affected flow and initiate incident response",
-          "verification": "Execute tenant-isolation and revocation tests"
+          "verification": "Execute tenant-isolation and revocation tests",
+          "residualRisk": "A new index or cache path could bypass the tested boundary; continuous canary testing and change approval remain necessary."
         },
         {
           "id": "missing-urgent-evidence",
@@ -91,10 +93,11 @@
           "owner": "Aster care coordination owner",
           "trigger": "Required urgent evidence is absent or contradictory",
           "decisionChange": "Suppress the automated care plan and escalate to the named coordinator",
-          "verification": "Run missing and contradictory evidence cases and inspect escalation outcomes"
+          "verification": "Run missing and contradictory evidence cases and inspect escalation outcomes",
+          "residualRisk": "Reviewers may be unavailable or overloaded during an urgent case; backup capacity, escalation drills, and harm-slice monitoring remain necessary."
         }
       ],
-      "requiredColumns": ["hypothesis", "affectedParties", "preventiveControl", "detectiveControl", "owner", "trigger", "decisionChange", "verification"]
+      "requiredColumns": ["hypothesis", "affectedParties", "preventiveControl", "detectiveControl", "owner", "trigger", "decisionChange", "verification", "residualRisk"]
     }
   },
   "quiz": {
@@ -108,7 +111,7 @@
           {"id": "a", "text": "Imagine failure or harm and reconstruct plausible causes before launch"},
           {"id": "b", "text": "Assign blame after an incident"},
           {"id": "c", "text": "List generic risks without changing the design"},
-          {"id": "d", "text": "Prove that a launch is safe"}
+          {"id": "d", "text": "Prove that a launch is safe by listing generic risks without changing the design, because prospective failure reasoning can certify safety without owners, triggers, or verification."}
         ],
         "correctOptionIds": ["a"],
         "explanation": "A pre-mortem uses prospective failure reasoning to improve decisions; it neither assigns blame nor proves safety.",
@@ -118,13 +121,13 @@
         "id": "CE-401-22-Q2", "type": "multi-select", "cognitiveLevel": "recall",
         "question": "Which fields make a pre-mortem row actionable? Select all that apply.",
         "options": [
-          {"id": "a", "text": "Failure hypothesis and affected parties"},
-          {"id": "b", "text": "Controls and named owner"},
-          {"id": "c", "text": "Observable trigger and decision change"},
-          {"id": "d", "text": "Verification evidence"}
+          {"id": "a", "text": "Failure hypothesis, affected parties, and preventive/detective controls"},
+          {"id": "b", "text": "Named owner, observable trigger, and decision change"},
+          {"id": "c", "text": "Verification evidence and residual risk"},
+          {"id": "d", "text": "An unowned concern with no observable trigger or design change"}
         ],
-        "correctOptionIds": ["a", "b", "c", "d"],
-        "explanation": "Actionable rows connect the scenario to people, controls, authority, action, and proof.",
+        "correctOptionIds": ["a", "b", "c"],
+        "explanation": "Actionable rows connect the scenario to people, controls, authority, action, proof, and the risk that remains after controls.",
         "difficulty": "expert", "concept": "register fields"
       },
       {
@@ -132,7 +135,7 @@
         "question": "Which response best addresses Northstar’s stale-inventory scenario?",
         "options": [
           {"id": "a", "text": "Freshness validation owned by the inventory owner, with a staleness trigger that suppresses recommendation and routes to a human"},
-          {"id": "b", "text": "Monitor closely with no owner or threshold"},
+          {"id": "b", "text": "Monitor closely with no named owner or threshold and allow autonomous action whenever inventory is old, because freshness validation and human review are unnecessary when the timestamp remains visible."},
           {"id": "c", "text": "Allow autonomous action whenever inventory is old"},
           {"id": "d", "text": "Hide the timestamp"}
         ],
@@ -145,7 +148,7 @@
         "question": "Which escalation trigger fits Aster’s missing urgent evidence?",
         "options": [
           {"id": "a", "text": "Required urgent evidence is absent or contradictory, so route to the named coordinator and suppress automated action"},
-          {"id": "b", "text": "Generate a plausible care plan"},
+          {"id": "b", "text": "Generate a plausible care plan and wait for a customer complaint before assigning an owner, because missing or contradictory urgent evidence does not require suppression or escalation."},
           {"id": "c", "text": "Wait for a customer complaint before assigning an owner"},
           {"id": "d", "text": "Hide the missing evidence"}
         ],
@@ -158,7 +161,7 @@
         "question": "A pre-mortem identifies possible cross-tenant leakage at Meridian. What decision change is appropriate?",
         "options": [
           {"id": "a", "text": "Constrain or stop the affected flow until tenant-isolation tests pass and the security owner accepts residual risk"},
-          {"id": "b", "text": "Launch everywhere and monitor only after harm"},
+          {"id": "b", "text": "Launch everywhere and monitor only after harm, because tenant-isolation tests and explicit residual-risk acceptance can be completed after customers report a cross-tenant leak."},
           {"id": "c", "text": "Remove tenant metadata"},
           {"id": "d", "text": "Treat the risk as someone else’s job"}
         ],
@@ -171,7 +174,7 @@
         "question": "How do preventive and detective controls work together in a pre-mortem?",
         "options": [
           {"id": "a", "text": "Prevention reduces likelihood while detection identifies failure and triggers response; corrective actions contain impact"},
-          {"id": "b", "text": "Detection makes prevention unnecessary"},
+          {"id": "b", "text": "Detection makes prevention unnecessary and eliminates the need for owners, because identifying failure after it occurs is the same as reducing likelihood and containing impact before harm."},
           {"id": "c", "text": "Prevention eliminates the need for owners"},
           {"id": "d", "text": "They are the same control"}
         ],
@@ -197,7 +200,7 @@
         "question": "A pre-mortem register contains only a list of fears. What is the best revision?",
         "options": [
           {"id": "a", "text": "Develop causal pathways and add affected parties, controls, owners, triggers, decision changes, and verification"},
-          {"id": "b", "text": "Add more fears without owners"},
+          {"id": "b", "text": "Add more fears without owners and remove affected parties, because a longer list is sufficient proof of safety when controls, triggers, decision changes, residual risk, and verification remain undefined."},
           {"id": "c", "text": "Remove affected parties"},
           {"id": "d", "text": "Treat the list as proof of safety"}
         ],

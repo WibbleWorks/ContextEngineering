@@ -29,6 +29,15 @@ const lessonPaths = {
 };
 const loadLesson = (id) => JSON.parse(readFileSync(resolve(root, lessonPaths[id]), 'utf8'));
 
+function contextMapValues(data, included, accountableRole) {
+  const values = { included, accountableRole };
+  for (const entry of data.cards ?? data.items ?? data.stakeholders ?? []) {
+    const key = entry.kind !== undefined ? 'kind' : entry.category !== undefined ? 'category' : null;
+    if (key) values[`${entry.id}.${key}`] = entry.context === false ? 'non-context' : entry[key];
+  }
+  return values;
+}
+
 const rankingFixture = {
   items: [
     { id: 'note-old', similarity: 0.95, authority: 'informal', effectiveDate: '2025-01-01', duplicateOf: null, permission: 'shipment:read' },
@@ -97,6 +106,7 @@ function premortemValues(data) {
       const value = scenario[column];
       values[`${scenario.id}.${column}`] = Array.isArray(value) ? value.join(', ') : value;
     }
+    values[`${scenario.id}.residualRisk`] = `Remaining risk accepted by ${scenario.owner} after verification`;
   }
   return values;
 }
@@ -218,7 +228,7 @@ test('context-map accepts valid context and rejects wrong-role, unknown, and abs
   ];
   for (const item of cases) {
     await t.test(item.name, () => {
-      const result = evaluateLab('context-map', { included: item.included, accountableRole: 'Care coordinator' }, item.data, {});
+      const result = evaluateLab('context-map', contextMapValues(item.data, item.included, 'Care coordinator'), item.data, {});
       assert.equal(result.warning, item.warning);
       assert.match(result.text, item.pattern);
     });
@@ -236,10 +246,11 @@ test('context-map validates the guided accountable or stop role', async (t) => {
     await t.test(`${item.id} ${item.role}`, () => {
       const data = loadLesson(item.id).lab.data;
       const entries = data.cards ?? data.items ?? data.stakeholders ?? [];
-      const result = evaluateLab('context-map', {
-        included: entries.filter((entry) => entry.context !== false).map((entry) => entry.id),
-        accountableRole: item.role,
-      }, data, {});
+      const result = evaluateLab('context-map', contextMapValues(
+        data,
+        entries.filter((entry) => entry.context !== false).map((entry) => entry.id),
+        item.role,
+      ), data, {});
       assert.equal(result.warning, item.warning);
       if (item.warning) assert.match(result.text, /guided|expected|accountable role/i);
     });

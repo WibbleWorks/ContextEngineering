@@ -15,23 +15,54 @@ function courseLessons() {
 function registerBlocks() {
   const register = readFileSync(registerPath, 'utf8');
   const blocks = {};
-  for (const part of register.split(/^### /m).slice(1)) blocks[part.slice(0, 2)] = part;
+  for (const part of register.split(/^### /m).slice(1)) {
+    const id = part.match(/^(F\d+) —/)?.[1];
+    if (id) blocks[id] = part;
+  }
   return blocks;
 }
 
-test('source register resolves every lesson source ID and exact URL with review metadata', () => {
+function canonicalRegisterUrl(block) {
+  const match = block.match(/^- \*\*URL:\*\* (https?:\/\/\S+)$/m);
+  assert.ok(match, 'Every F-source block needs one exact canonical URL field');
+  return match[1];
+}
+
+test('source register resolves every F-source ID by exact canonical URL equality', () => {
   const blocks = registerBlocks();
   assert.deepEqual(Object.keys(blocks).sort(), ['F1', 'F2', 'F3', 'F4', 'F5', 'F6']);
   for (const lesson of courseLessons()) {
     assert.ok(lesson.sources.length > 0, lesson.id);
-    for (const source of lesson.sources) {
+    for (const source of lesson.sources.filter((item) => /^F\d+$/.test(item.id))) {
       assert.ok(blocks[source.id], `${lesson.id} has unknown source ${source.id}`);
       const block = blocks[source.id];
-      assert.ok(block.includes(source.url), `${lesson.id} URL mismatch for ${source.id}: ${source.url}`);
+      assert.equal(source.url, canonicalRegisterUrl(block), `${lesson.id} URL mismatch for ${source.id}; truncated URLs are not accepted`);
       assert.match(block, /Accessed: 2026-12-27/);
       assert.match(block, /Status:/);
       assert.match(block, /Limitations:/);
     }
+  }
+});
+
+test('canonical URL comparison rejects a truncated prefix', () => {
+  const canonical = canonicalRegisterUrl(registerBlocks().F1);
+  assert.equal(canonical, 'https://arxiv.org/abs/2005.11401');
+  assert.notEqual('https://arxiv.org/abs/2005.1140', canonical);
+  assert.notEqual('https://arxiv.org/abs/2005.11401v4', canonical);
+});
+
+test('every currency-matrix F-source set exactly matches the lesson citations', () => {
+  const document = readFileSync(resolve(root, 'docs/sources/lesson-currency-matrix.md'), 'utf8');
+  const rows = document.split('\n').filter((line) => line.startsWith('| CE-'));
+  assert.equal(rows.length, 30);
+  for (const lesson of courseLessons()) {
+    const row = rows.find((line) => line.startsWith(`| ${lesson.id} `));
+    assert.ok(row, `Missing ${lesson.id}`);
+    const declaration = row.match(/F-sources:\s*([^|]+?)(?:\.\s*\||\|)/);
+    assert.ok(declaration, `${lesson.id} needs an explicit F-sources declaration`);
+    const declared = [...declaration[1].matchAll(/F\d+/g)].map((match) => match[0]).sort();
+    const actual = lesson.sources.filter((source) => /^F\d+$/.test(source.id)).map((source) => source.id).sort();
+    assert.deepEqual(declared, actual, lesson.id);
   }
 });
 
@@ -64,6 +95,15 @@ test('lesson currency matrix covers all 30 lessons and keeps unperformed reviews
   for (const topic of ['Chunking', 'Ranking', 'tool/agent documentation', 'Orchestration', 'fine-tuning', 'billing', 'Observability', 'Multimodal', 'standards-body', 'market, customer']) {
     assert.ok(document.toLowerCase().includes(topic.toLowerCase()), `Missing mandatory topic ${topic}`);
   }
+});
+
+test('verification records the exact Lesson 20 acceptance-drop formula and outcome remainder', () => {
+  const document = readFileSync(verificationPath, 'utf8');
+  assert.match(document, /100 \+ 45 \+ 35 \+ 10 \+ 50 \+ 5\s*=\s*245|100 \+ 45 \+ 35 \+ 10 \+ 50 \+ 5 = \*\*245\*\*/);
+  assert.match(document, /245 \/ 100\s*=\s*2\.45|245 \/ 100 = \*\*2\.45\*\*/);
+  assert.match(document, /245 \/ 60\s*=\s*4\.0833|245 \/ 60 = \*\*4\.0833/);
+  assert.match(document, /60 \+ 2 \+ 18 \+ 20\s*=\s*100|60\+2\+18\+20=100/);
+  assert.doesNotMatch(document, /3\.1667/);
 });
 
 test('lesson review dates are real ISO dates and current vendor prices are excluded', () => {

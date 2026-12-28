@@ -144,16 +144,16 @@
       },
       {
         "id": "CE-301-14-Q6", "type": "multiple-choice", "cognitiveLevel": "analysis",
-        "question": "How should an advanced retrieval pipeline be compared with a simple baseline?",
+        "question": "How should multi-query, multi-hop, structured, and hybrid retrieval each be compared with a simple baseline?",
         "options": [
-          {"id": "b", "text": "Prefer advanced retrieval when it follows more evidence links"},
-          {"id": "c", "text": "Use citation counts as the baseline when support labels are unavailable"},
-          {"id": "d", "text": "Use different test sets when the advanced pipeline needs newer retrieval evidence than the baseline"},
-          {"id": "a", "text": "On identical cases, claim support, abstention, risk slices, cost, and failure behavior"}
+          {"id": "b", "text": "Prefer whichever mode follows the most evidence links, because link count establishes task utility across all four modes"},
+          {"id": "c", "text": "Use citation counts as the common baseline when claim-support labels are unavailable for any retrieval mode"},
+          {"id": "d", "text": "Give each mode a different test set so its native retrieval evidence and evaluation metrics can be compared fairly"},
+          {"id": "a", "text": "Compare multi-query, multi-hop, structured, and hybrid retrieval with the simple baseline on identical cases, claim support, abstention, risk slices, cost, and failure behavior"}
         ],
         "correctOptionIds": ["a"],
-        "explanation": "Fair comparison requires identical evidence and multidimensional outcomes, including cost and failure modes.",
-        "difficulty": "advanced", "concept": "baseline comparison"
+        "explanation": "All four retrieval modes need the same cases and multidimensional outcomes as the simple baseline. Link or citation counts cannot replace claim support, task utility, cost, and failure evidence.",
+        "difficulty": "advanced", "concept": "four-mode baseline comparison"
       },
       {
         "id": "CE-301-14-Q7", "type": "multiple-choice", "cognitiveLevel": "failure",

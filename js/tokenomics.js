@@ -14,7 +14,20 @@ function nonNegativeInteger(value, label) {
 }
 
 function sumFields(object, fields) {
-  return fields.reduce((total, field) => total + nonNegativeInteger(object[field] ?? 0, field), 0);
+  return fields.reduce((total, field) => {
+    const value = object[field];
+    if (value === undefined || value === null || (typeof value === 'string' && value.trim() === '')) {
+      throw new Error(`${field} must be supplied as a non-negative integer; missing or blank is not zero.`);
+    }
+    return total + nonNegativeInteger(value ?? 0, field);
+  }, 0);
+}
+
+function optionalNonNegativeInteger(value, label) {
+  if (value === null || (typeof value === 'string' && value.trim() === '')) {
+    throw new Error(`${label} must be supplied as a non-negative integer; blank is not zero.`);
+  }
+  return nonNegativeInteger(value ?? 0, label);
 }
 
 function isRecord(value) {
@@ -48,9 +61,13 @@ function normalizeLatency(latencyMs, label) {
 
 function calculateAdditionalCall(call, index) {
   if (!isRecord(call)) throw new Error(`Additional call ${index} must be an object.`);
-  const inputTokens = nonNegativeInteger(call.tokens ?? call.inputTokens ?? 0, 'additional retrieval tokens');
-  const outputTokens = nonNegativeInteger(call.outputTokens ?? 0, 'additional call outputTokens');
-  const cachedTokens = nonNegativeInteger(call.cachedTokensIncludedInInput ?? 0, 'additional call cachedTokensIncludedInInput');
+  const sourceInputTokens = call.tokens !== undefined ? call.tokens : call.inputTokens;
+  if (sourceInputTokens === undefined || sourceInputTokens === null || (typeof sourceInputTokens === 'string' && sourceInputTokens.trim() === '')) {
+    throw new Error(`Additional call ${call.id ?? index} tokens must be supplied as a non-negative integer; blank is not zero.`);
+  }
+  const inputTokens = nonNegativeInteger(sourceInputTokens, 'additional retrieval tokens');
+  const outputTokens = optionalNonNegativeInteger(call.outputTokens, 'additional call outputTokens');
+  const cachedTokens = optionalNonNegativeInteger(call.cachedTokensIncludedInInput, 'additional call cachedTokensIncludedInInput');
   if (cachedTokens > inputTokens) throw new Error('cachedTokens cannot exceed inputTokens; cached tokens must be a subset of input.');
   const latencyMs = normalizeLatency(call.latencyMs, `Additional call ${call.id ?? index}`);
   return {
@@ -69,8 +86,11 @@ export function calculateAttempt(attempt) {
   if (hasSchemaTokens !== hasResultTokens) throw new Error('toolSchemaTokens and toolResultTokens must be supplied together.');
   const toolTokenFields = hasSchemaTokens ? ['toolSchemaTokens', 'toolResultTokens'] : ['toolSchemaResultTokens'];
   const inputTokens = sumFields(attempt, [...INPUT_FIELDS, ...toolTokenFields]);
-  const outputTokens = nonNegativeInteger(attempt.outputTokens ?? 0, 'outputTokens');
-  const cachedTokens = nonNegativeInteger(attempt.cachedTokensIncludedInInput ?? 0, 'cachedTokensIncludedInInput');
+  if (attempt.outputTokens === undefined || attempt.outputTokens === null || (typeof attempt.outputTokens === 'string' && attempt.outputTokens.trim() === '')) {
+    throw new Error('outputTokens must be supplied as a non-negative integer; missing or blank is not zero.');
+  }
+  const outputTokens = optionalNonNegativeInteger(attempt.outputTokens, 'outputTokens');
+  const cachedTokens = optionalNonNegativeInteger(attempt.cachedTokensIncludedInInput, 'cachedTokensIncludedInInput');
   if (cachedTokens > inputTokens) throw new Error('cachedTokens cannot exceed inputTokens; cached tokens must be a subset of input.');
   const calculated = {
     inputTokens,
@@ -98,28 +118,69 @@ export function calculateAttempt(attempt) {
   return calculated;
 }
 
+function includedAttemptReference(call) {
+  const marker = String(call.accounting ?? '').trim();
+  const markerMatch = marker.match(/^cross-reference-only-already-counted-in-([^\s;]+)/i);
+  const markerReference = markerMatch?.[1]?.trim() ?? null;
+  if (call.includedInAttemptId !== undefined) {
+    if (typeof call.includedInAttemptId !== 'string' || !call.includedInAttemptId.trim()) {
+      throw new Error(`Additional call ${call.id ?? ''} includedInAttemptId must be a non-empty attempt ID.`);
+    }
+    const explicitReference = call.includedInAttemptId.trim();
+    if (markerReference && markerReference !== explicitReference) {
+      throw new Error(`Additional call ${call.id ?? ''} has conflicting includedInAttemptId ${explicitReference} and accounting marker ${markerReference}.`);
+    }
+    return explicitReference;
+  }
+  if (markerReference) return markerReference;
+  if (/cross-reference-only|already[- ]counted/i.test(marker)) {
+    throw new Error(`Additional call ${call.id ?? ''} has an unrecognised cross-reference accounting marker; supply includedInAttemptId.`);
+  }
+  return null;
+}
+
 export function calculateTrace(attempts, additionalRetrievalCalls = []) {
   if (!Array.isArray(attempts) || !Array.isArray(additionalRetrievalCalls)) throw new Error('Trace attempts and additional calls must be arrays.');
   const totals = attempts.map(calculateAttempt);
-  const additionalCalls = additionalRetrievalCalls.map(calculateAdditionalCall);
+  const attemptIds = new Set(totals.map((attempt) => attempt.id).filter(Boolean));
+  const additionalCalls = additionalRetrievalCalls.map(calculateAdditionalCall).map((call) => {
+    const includedInAttemptId = includedAttemptReference(call);
+    if (includedInAttemptId && !attemptIds.has(includedInAttemptId)) {
+      throw new Error(`Additional call ${call.id ?? ''} includedInAttemptId references unknown attempt ${includedInAttemptId}.`);
+    }
+    return {
+      ...call,
+      ...(includedInAttemptId ? { includedInAttemptId } : {}),
+      countedInTotals: !includedInAttemptId,
+      accountingStatus: includedInAttemptId ? 'already-counted-in-attempt' : 'additional',
+    };
+  });
+  const countedAdditionalCalls = additionalCalls.filter((call) => call.countedInTotals);
+  const includedCalls = additionalCalls.filter((call) => !call.countedInTotals);
   const attemptCalls = attempts.flatMap((attempt, index) => Array.isArray(attempt.toolCalls)
-    ? attempt.toolCalls.map((call) => ({ ...call, attemptId: attempt.id ?? totals[index].id }))
+    ? attempt.toolCalls.map((call) => ({
+      ...call,
+      attemptId: attempt.id ?? totals[index].id,
+      countedInTotals: true,
+      accountingStatus: 'attempt-aggregate',
+    }))
     : []);
   const latencyMs = {};
-  for (const entry of [...totals, ...additionalCalls]) {
+  for (const entry of [...totals, ...countedAdditionalCalls]) {
     for (const [component, value] of Object.entries(entry.latencyMs ?? {})) {
       latencyMs[component] = (latencyMs[component] ?? 0) + value;
     }
   }
   return {
-    inputTokens: totals.reduce((total, attempt) => total + attempt.inputTokens, 0) + additionalCalls.reduce((total, call) => total + call.inputTokens, 0),
-    outputTokens: totals.reduce((total, attempt) => total + attempt.outputTokens, 0) + additionalCalls.reduce((total, call) => total + call.outputTokens, 0),
-    cachedTokens: totals.reduce((total, attempt) => total + attempt.cachedTokens, 0) + additionalCalls.reduce((total, call) => total + call.cachedTokens, 0),
-    toolCalls: totals.reduce((total, attempt) => total + attempt.toolCalls, 0) + additionalCalls.filter(isExplicitToolCall).length,
+    inputTokens: totals.reduce((total, attempt) => total + attempt.inputTokens, 0) + countedAdditionalCalls.reduce((total, call) => total + call.inputTokens, 0),
+    outputTokens: totals.reduce((total, attempt) => total + attempt.outputTokens, 0) + countedAdditionalCalls.reduce((total, call) => total + call.outputTokens, 0),
+    cachedTokens: totals.reduce((total, attempt) => total + attempt.cachedTokens, 0) + countedAdditionalCalls.reduce((total, call) => total + call.cachedTokens, 0),
+    toolCalls: totals.reduce((total, attempt) => total + attempt.toolCalls, 0) + countedAdditionalCalls.filter(isExplicitToolCall).length,
     attempts: totals,
     toolCallRecords: [...attemptCalls.filter(isExplicitToolCall), ...additionalCalls.filter(isExplicitToolCall)],
     retrievalCalls: [...attemptCalls.filter(isRetrievalCall), ...additionalCalls.filter(isRetrievalCall)],
     unclassifiedCallRecords: [...attemptCalls, ...additionalCalls].filter((call) => !isExplicitToolCall(call) && !isRetrievalCall(call)),
+    includedCalls,
     latencyMs,
     totalLatencyMs: calculateLatency(latencyMs),
   };

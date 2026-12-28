@@ -13,7 +13,7 @@
     "Create a roadmap with build/buy/partner/exit options, decision triggers, and possible enduring differentiation."
   ],
   "concepts": ["market positioning", "commoditisation", "evolution hypothesis", "roadmap", "differentiation"],
-  "openingExample": "Northstar’s real-time tracking once delighted customers but is becoming expected; the team assumes its context copilot will follow exactly the same path.",
+  "openingExample": "Fictional assumption for this exercise, not verified market evidence: Northstar’s real-time tracking once delighted customers but is becoming expected; the team assumes its context copilot will follow exactly the same path.",
   "businessLens": "AI product positioning concerns the customer problem, beneficiaries, value proposition, service outcomes, differentiation, and pricing. Commoditising infrastructure concerns retrieval, memory, tool, or model components becoming more interchangeable, standardised, and price-competitive.",
   "technicalLens": "Portable components and falling inference costs can reduce barriers, while data rights, provenance, permissions, integration, evaluation, reliability, and workflow ownership may remain difficult to reproduce.",
   "content": [
@@ -23,7 +23,7 @@
     },
     {
       "heading": "Treat evolution as a hypothesis",
-      "body": "<p>Novel service, custom differentiation, productisation, and commodity pressure are stages to test with evidence: adoption, alternatives, price/cost, standards, switching costs, margins, regulation, and trust.</p><p>Wardley Mapping can help visualise components and evolution, but a map is a perspective-dependent model, not proof of the future or a calendar.</p>"
+      "body": "<p>Novel service, custom differentiation, productisation, and commodity pressure are fictional stage hypotheses to test with evidence: adoption, alternatives, price/cost, standards, switching costs, margins, regulation, and trust.</p><p>Wardley Mapping is optional in this fictional exercise and can only visualise learner-supplied assumptions. The authoritative original Wardley review remains OPEN; a map is a perspective-dependent model, not evidence, proof of the future, or a calendar.</p>"
     },
     {
       "heading": "Build conditional roads, not deterministic timelines",
@@ -31,7 +31,7 @@
     }
   ],
   "workedExample": {
-    "scenario": "Generic document assembly is becoming common in Northstar’s market.",
+    "scenario": "Fictional assumption for this exercise, not verified market evidence: generic document assembly is becoming common in Northstar’s market.",
     "steps": [
       "Separate the AI product’s verified resolution promise from the assembly infrastructure.",
       "Collect evidence on alternatives, switching costs, customer outcomes, standards, and margins.",
@@ -59,15 +59,17 @@
     "title": "Build a conditional evolution roadmap",
     "description": "Separate product from infrastructure, test stage evidence, and compare strategic paths and signposts.",
     "data": {
+      "evidenceStatus": "Every component, stage, and evidence statement below is a fictional assumption for strategy practice, not verified market evidence or a current customer claim.",
       "components": [
-        {"id": "tracking", "name": "Real-time tracking", "layer": "product feature", "stageHypothesis": "productising", "evidence": "Customers now expect it"},
-        {"id": "assembly", "name": "Generic document assembly", "layer": "infrastructure", "stageHypothesis": "commodity pressure", "evidence": "Several interchangeable offerings"},
-        {"id": "evidence", "name": "Authorised evidence graph", "layer": "differentiating capability", "stageHypothesis": "custom differentiation", "evidence": "Permissions and provenance are difficult to reproduce"},
-        {"id": "workflow", "name": "Exception-resolution workflow", "layer": "product value", "stageHypothesis": "custom differentiation", "evidence": "Verified outcomes and integration drive renewal"}
+        {"id": "tracking", "name": "Real-time tracking", "layer": "product feature", "stageHypothesis": "productising", "assumption": true, "evidence": "Fictional assumption: customers now expect it; validate with case-specific customer evidence"},
+        {"id": "assembly", "name": "Generic document assembly", "layer": "infrastructure", "stageHypothesis": "commodity pressure", "assumption": true, "evidence": "Fictional assumption: several interchangeable offerings exist; validate alternatives and switching costs"},
+        {"id": "evidence", "name": "Authorised evidence graph", "layer": "differentiating capability", "stageHypothesis": "custom differentiation", "assumption": true, "evidence": "Fictional assumption: permissions and provenance are difficult to reproduce; test rather than infer durability"},
+        {"id": "workflow", "name": "Exception-resolution workflow", "layer": "product value", "stageHypothesis": "custom differentiation", "assumption": true, "evidence": "Fictional assumption: verified outcomes and integration drive renewal; validate with customers and economics"}
       ],
       "options": ["build", "buy", "partner", "exit", "remain-differentiated"],
       "scenarios": ["new standard", "inference price drop", "regulation-driven review increase", "partner failure"],
-      "requiredSignposts": ["adoption", "alternatives", "price/cost", "standards", "switching costs", "margin", "trust"]
+      "requiredSignposts": ["adoption", "alternatives", "price/cost", "standards", "switching costs", "margin", "trust"],
+      "wardleyStatus": "Optional visualisation of fictional assumptions only; not evidence or proof, and the authoritative original Wardley review remains OPEN."
     }
   },
   "quiz": {

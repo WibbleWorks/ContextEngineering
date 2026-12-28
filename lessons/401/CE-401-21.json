@@ -67,7 +67,35 @@
         {"id": "tool", "type": "tool schema/scope", "version": "5", "owner": "Platform team", "approver": "Security officer"},
         {"id": "assembly", "type": "orchestration logic", "version": "7", "owner": "AI product team", "approver": "Service owner"}
       ],
-      "emergencyChange": {"artifact": "guidance", "newVersion": "4.1", "reason": "Urgent safety correction", "requiredEvidence": ["approval", "test", "audit", "safe rollback"]}
+      "emergencyChange": {"artifact": "guidance", "newVersion": "4.1", "reason": "Urgent safety correction", "requiredEvidence": ["approval", "test", "audit", "safe rollback"]},
+      "auditEvidence": {
+        "requiredFields": ["decisionId", "observedAt", "actor", "approver", "rationale", "artifactVersions", "retrievalIds", "traceId", "redaction"],
+        "decision": {
+          "decisionId": "aster-draft-742",
+          "observedAt": "2026-12-27T10:00:00Z",
+          "actor": "Aster AI product team",
+          "approver": "Clinical safety officer",
+          "rationale": "Investigate a draft produced from stale indexed guidance",
+          "artifactVersions": {"guidance": "3.9", "index": "18", "prompt": "9", "memory": "2", "tool": "5", "assembly": "7"},
+          "retrievalIds": ["ret-aster-101"],
+          "traceId": "trace-aster-742",
+          "redaction": "Metadata only; no raw patient message or care-plan content"
+        },
+        "emergencyEvent": {
+          "eventId": "change-guidance-4-1",
+          "artifactId": "guidance",
+          "previousVersion": "4.0",
+          "newVersion": "4.1",
+          "actor": "Care governance",
+          "approver": "Clinical safety officer",
+          "observedAt": "2026-12-27T10:05:00Z",
+          "rationale": "Urgent safety correction",
+          "testEvidence": "Fictional stale-index, current-policy, and rollback tests passed",
+          "rollbackOwner": "Search lead",
+          "safeRollbackVerified": true
+        },
+        "acceptanceRule": "Require every requiredField on the decision and every emergencyEvent field, including test evidence and safeRollbackVerified=true; otherwise the audit state is incomplete."
+      }
     }
   },
   "quiz": {

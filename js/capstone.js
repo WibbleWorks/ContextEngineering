@@ -8,7 +8,7 @@ export function renderCapstoneAssessment(container, capstone, api) {
   container.append(heading);
   const notice = document.createElement('p');
   notice.className = 'metric warning';
-  notice.textContent = 'Independent human review required · this tool never auto-passes a dossier';
+  notice.textContent = 'Independent human verification remains external · local records are unverified · this tool never auto-passes a dossier';
   container.append(notice);
 
   const scaleHeading = document.createElement('h3');
@@ -64,6 +64,7 @@ export function renderCapstoneAssessment(container, capstone, api) {
   }
 
   const form = document.createElement('form');
+  form.noValidate = true;
   form.setAttribute('aria-label', 'Capstone self-audit before independent review');
   const inputs = new Map();
   for (const criterion of capstone.rubric.criteria) {
@@ -96,9 +97,62 @@ export function renderCapstoneAssessment(container, capstone, api) {
   criticalLabel.append(critical, document.createTextNode(' A critical unsafe, unlawful, or privacy-violating issue is present'));
   form.append(criticalLabel);
 
+  const evidenceHeading = document.createElement('h3');
+  evidenceHeading.textContent = 'Required review evidence (local metadata, unverified)';
+  form.append(evidenceHeading);
+  const evidenceNote = document.createElement('p');
+  evidenceNote.className = 'helper-text';
+  evidenceNote.textContent = 'Record inspectable references for the selected case, every D1–D12 dossier component, the 10-minute or equivalent defence, reviewer feedback, and revisions. These fields do not verify reviewer identity or independence.';
+  form.append(evidenceNote);
+  const dossierInputs = new Map();
+  for (const requirement of capstone.dossierRequirements) {
+    const label = document.createElement('label');
+    label.htmlFor = `capstone-dossier-${requirement.id}`;
+    label.textContent = `${requirement.id} · ${requirement.title} artifact/reference`;
+    const input = document.createElement('textarea');
+    input.id = label.htmlFor;
+    input.required = true;
+    input.maxLength = 20000;
+    form.append(label, input);
+    dossierInputs.set(requirement.id, input);
+  }
+  const defenceLabel = document.createElement('label');
+  defenceLabel.htmlFor = 'capstone-defence-artifact';
+  defenceLabel.textContent = 'Defence artifact or recording reference';
+  const defenceArtifact = document.createElement('textarea');
+  defenceArtifact.id = defenceLabel.htmlFor;
+  defenceArtifact.required = true;
+  defenceArtifact.maxLength = 20000;
+  const durationLabel = document.createElement('label');
+  durationLabel.htmlFor = 'capstone-defence-duration';
+  durationLabel.textContent = 'Defence or equivalent duration (minutes, minimum 10)';
+  const defenceDuration = document.createElement('input');
+  defenceDuration.id = durationLabel.htmlFor;
+  defenceDuration.type = 'number';
+  defenceDuration.min = '10';
+  defenceDuration.max = '600';
+  defenceDuration.step = 'any';
+  defenceDuration.required = true;
+  form.append(defenceLabel, defenceArtifact, durationLabel, defenceDuration);
+  const feedbackLabel = document.createElement('label');
+  feedbackLabel.htmlFor = 'capstone-reviewer-feedback';
+  feedbackLabel.textContent = 'Reviewer feedback (local, unverified metadata)';
+  const reviewerFeedback = document.createElement('textarea');
+  reviewerFeedback.id = feedbackLabel.htmlFor;
+  reviewerFeedback.required = true;
+  reviewerFeedback.maxLength = 20000;
+  const revisionLabel = document.createElement('label');
+  revisionLabel.htmlFor = 'capstone-revision-log';
+  revisionLabel.textContent = 'Revision log and decision rationale';
+  const revisionLog = document.createElement('textarea');
+  revisionLog.id = revisionLabel.htmlFor;
+  revisionLog.required = true;
+  revisionLog.maxLength = 20000;
+  form.append(feedbackLabel, reviewerFeedback, revisionLabel, revisionLog);
+
   const reviewerLabel = document.createElement('label');
   reviewerLabel.htmlFor = 'capstone-reviewer';
-  reviewerLabel.textContent = 'Independent reviewer name (required only to record a review)';
+  reviewerLabel.textContent = 'Reviewer name/metadata (local, unverified)';
   const reviewer = document.createElement('input');
   reviewer.id = 'capstone-reviewer';
   reviewer.type = 'text';
@@ -112,7 +166,7 @@ export function renderCapstoneAssessment(container, capstone, api) {
   attestation.id = 'capstone-attestation';
   attestation.type = 'checkbox';
   attestation.style.width = 'auto';
-  attestationLabel.append(attestation, document.createTextNode(' I confirm these scores follow an independent human review of the dossier and defence'));
+  attestationLabel.append(attestation, document.createTextNode(' I attest that this is a local review record. I understand it is unverified and is not proof of independent human identity, review, or approval.'));
   form.append(attestationLabel);
 
   const submit = document.createElement('button');
@@ -122,7 +176,7 @@ export function renderCapstoneAssessment(container, capstone, api) {
   recordReview.id = 'capstone-record-review';
   recordReview.type = 'button';
   recordReview.className = 'secondary';
-  recordReview.textContent = 'Record independent review';
+  recordReview.textContent = 'Record local review evidence (unverified)';
   const output = document.createElement('div');
   output.className = 'lab-output';
   output.setAttribute('role', 'status');
@@ -172,10 +226,17 @@ export function renderCapstoneAssessment(container, capstone, api) {
       api.recordCapstoneResult(capstone, scores, {
         reviewer: reviewer.value,
         reviewedAt: new Date().toISOString(),
-        independentAttestation: true,
         criticalIssue: critical.checked,
+        dossierArtifacts: Object.fromEntries([...dossierInputs].map(([id, input]) => [id, input.value])),
+        defenceArtifact: defenceArtifact.value,
+        defenceDurationMinutes: Number(defenceDuration.value),
+        reviewerFeedback: reviewerFeedback.value,
+        revisionLog: revisionLog.value,
+        localAttestation: attestation.checked,
+        attestationStatus: 'unverified-local',
+        independentVerification: 'external-required',
       });
-      showResult(result, [...messagesFor(result), 'Independent review recorded. This is separate from the ordinary lesson quiz and self-audit.']);
+      showResult(result, [...messagesFor(result), 'Local capstone review evidence recorded as unverified. Independent human verification remains external; this is separate from the ordinary lesson quiz and self-audit.']);
     } catch (error) {
       showError(error);
     }

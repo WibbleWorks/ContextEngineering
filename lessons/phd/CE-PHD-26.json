@@ -117,7 +117,7 @@
         "id": "CE-PHD-26-Q3", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "Aster repeats an outdated correction across cases. What is the primary defect?",
         "options": [
-          {"id": "b", "text": "Static context is always superior"},
+          {"id": "b", "text": "Static context is always superior for every task, so the repeated correction proves that adaptation has no possible benefit and no feedback loop should ever be evaluated."},
           {"id": "c", "text": "The correction is automatically authoritative"},
           {"id": "d", "text": "No feedback loop exists"},
           {"id": "a", "text": "Unverified feedback is being amplified through durable writes"}
@@ -130,7 +130,7 @@
         "id": "CE-PHD-26-Q4", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "What should happen before a correction becomes durable memory?",
         "options": [
-          {"id": "c", "text": "Write it after removing source metadata to reduce storage"},
+          {"id": "c", "text": "Write it after removing source metadata to reduce storage, because provenance and confirmation can be reconstructed later if the correction affects enough users."},
           {"id": "d", "text": "Share it across tenants before confirmation to accelerate evaluation"},
           {"id": "a", "text": "Verify provenance, confirmation, scope, and permission according to the write policy"},
           {"id": "b", "text": "Write it immediately to all users so the correction takes effect consistently"}
@@ -143,7 +143,7 @@
         "id": "CE-PHD-26-Q5", "type": "multiple-choice", "cognitiveLevel": "application",
         "question": "How should an adaptive system be compared with static context?",
         "options": [
-          {"id": "d", "text": "By comparing write counts rather than task outcomes"},
+          {"id": "d", "text": "By comparing write counts rather than task outcomes, since more adaptations demonstrate greater improvement even when holdouts, risk slices, and rollback criteria differ."},
           {"id": "a", "text": "On identical holdouts and risk slices with predefined stopping and rollback criteria"},
           {"id": "b", "text": "On the adaptation examples, with metrics chosen after observing the results"},
           {"id": "c", "text": "Against a different static dataset selected for each architecture"}
@@ -157,7 +157,7 @@
         "question": "How should adaptation value be weighed against drift risk?",
         "options": [
           {"id": "a", "text": "By measured benefit on holdouts versus poisoning, privacy, stability, and review costs"},
-          {"id": "b", "text": "By the number of adaptations completed during the evaluation window"},
+          {"id": "b", "text": "By the number of adaptations completed during the evaluation window, because frequent change demonstrates value without measuring poisoning, privacy, stability, or review costs."},
           {"id": "c", "text": "By task quality alone, with drift handled after deployment"},
           {"id": "d", "text": "By user satisfaction alone, without held-out outcome evidence"}
         ],
@@ -169,7 +169,7 @@
         "id": "CE-PHD-26-Q7", "type": "multiple-choice", "cognitiveLevel": "failure",
         "question": "Which test challenges unrestricted self-improvement?",
         "options": [
-          {"id": "b", "text": "Allow every correction to write permanently"},
+          {"id": "b", "text": "Allow every correction to write permanently and remove the static baseline, because unrestricted adaptation provides a stronger test of whether self-improvement can scale."},
           {"id": "c", "text": "Remove the static baseline"},
           {"id": "d", "text": "Ignore privacy and security signals"},
           {"id": "a", "text": "Inject poisoned feedback and verify drift detection and rollback on a held-out slice"}
@@ -182,7 +182,7 @@
         "id": "CE-PHD-26-Q8", "type": "multiple-choice", "cognitiveLevel": "artifact",
         "question": "An adaptation experiment has no static baseline, write approval, or rollback trigger. What is the best revision?",
         "options": [
-          {"id": "c", "text": "Add more write targets while keeping evaluation unchanged"},
+          {"id": "c", "text": "Add more write targets while keeping evaluation unchanged, because a broader adaptation surface compensates for the missing static comparator, governed writes, and rollback criteria."},
           {"id": "d", "text": "Allow unrestricted weight changes to improve adaptation speed"},
           {"id": "a", "text": "Add a static comparator, governed writes, holdout evaluation, and stopping/rollback criteria"},
           {"id": "b", "text": "Accept it if the adaptation loop completes without runtime errors"}

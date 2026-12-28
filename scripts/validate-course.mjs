@@ -546,15 +546,33 @@ export function validateCourse(course, { final = false } = {}) {
   const errors = [];
   const context = { questionIds: new Set() };
   const lessonIndices = new Map();
+  const levelLessonCounts = new Map();
+  let greatestLevelIndex = -1;
   let questionCount = 0;
 
   lessons.forEach((lesson, index) => {
     const path = `lessons[${index}]`;
+    const level = isObject(lesson) && hasOwn(LEVEL_PASSING_SCORES, lesson.level) ? lesson.level : null;
+    const levelIndex = level === null ? null : LEVEL_ORDER.indexOf(level);
+    const levelLessonIndex = level === null ? null : (levelLessonCounts.get(level) ?? 0);
+    if (!final && levelIndex !== null) {
+      if (levelIndex < greatestLevelIndex) {
+        addError(errors, `${path}.level`, `expected approved level order; received ${level} after ${LEVEL_ORDER[greatestLevelIndex]}.`);
+      }
+      greatestLevelIndex = Math.max(greatestLevelIndex, levelIndex);
+    }
+    if (level !== null) levelLessonCounts.set(level, levelLessonIndex + 1);
+
     if (isObject(lesson) && hasOwn(lesson, 'number')) {
       if (!Number.isInteger(lesson.number) || lesson.number < 1 || lesson.number > 30) {
         addError(errors, `${path}.number`, 'expected an integer from 1 to 30.');
-      } else if (lesson.number !== index + 1) {
+      } else if (final && lesson.number !== index + 1) {
         addError(errors, `${path}.number`, `expected contiguous lesson number ${index + 1}; received ${lesson.number}.`);
+      } else if (!final && levelLessonIndex !== null) {
+        const expectedNumber = levelIndex * 6 + 1 + levelLessonIndex;
+        if (lesson.number !== expectedNumber) {
+          addError(errors, `${path}.number`, `expected contiguous lesson number ${expectedNumber} for level ${level}; received ${lesson.number}.`);
+        }
       }
     }
 

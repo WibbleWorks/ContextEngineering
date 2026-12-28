@@ -58,6 +58,11 @@ test('diagnostic gives support without gating navigation or completion', async (
     await page.locator('#diagnostic-terminology').selectOption('0');
     await page.locator('#diagnostic-form button[type="submit"]').click();
     assert.match(await page.locator('#diagnostic-support').textContent(), /glossary/i);
+    assert.match(await page.locator('#diagnostic-support').textContent(), /I am new to these terms/);
+    await page.locator('#diagnostic-terminology').selectOption('2');
+    await page.locator('#diagnostic-form button[type="submit"]').click();
+    assert.match(await page.locator('#diagnostic-support').textContent(), /I am confident using them/);
+    assert.doesNotMatch(await page.locator('#diagnostic-support').textContent(), /I am new to these terms/);
     assert.equal(await page.evaluate(() => window.ContextCourse.canAccess('CE-101-02')), true);
     const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('contextEngineeringCourseProgress')));
     assert.deepEqual(stored.completedLessons, ['CE-101-01']);
@@ -324,6 +329,29 @@ test('direct hash edits after startup use the guarded navigator', async () => {
     await page.waitForFunction(() => /locked/i.test(document.querySelector('#status-message').textContent), null, { timeout: 2000 });
     assert.equal(await page.locator('#lesson-title').textContent(), lessons[0].title);
     assert.equal(await page.evaluate(() => window.location.hash), '#lesson=CE-101-01');
+  } finally {
+    await page.close();
+  }
+});
+
+test('locked missed questions are not rendered or accepted through review entry points', async () => {
+  const fixture = progressFixture([], 'CE-101-01', lessons);
+  fixture.reviewQueue = ['CE-101-02-Q1'];
+  fixture.reviewSchedule['CE-101-02-Q1'] = { intervalDays: 0, repetitions: 0, dueAt: '2026-12-27T00:00:00Z', lastReviewed: '2026-12-27T00:00:00Z' };
+  const page = await openWithProgress(fixture, 'CE-101-01');
+  try {
+    assert.equal(await page.getByRole('button', { name: 'Review missed questions' }).count(), 0);
+    assert.deepEqual(await page.evaluate(() => window.ContextCourse.getProgress().reviewQueue), []);
+    const error = await page.evaluate(() => {
+      try {
+        window.ContextCourse.reviewResults([{ questionId: 'CE-101-02-Q1', correct: false }]);
+        return '';
+      } catch (caught) {
+        return caught.message;
+      }
+    });
+    assert.match(error, /locked|prerequisite|access/i);
+    assert.deepEqual(await page.evaluate(() => window.ContextCourse.getProgress().reviewQueue), []);
   } finally {
     await page.close();
   }

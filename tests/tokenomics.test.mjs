@@ -132,3 +132,14 @@ test('outcome reporting derives rather than drops unclassified attempts', () => 
   assert.equal(result.unclassifiedCases, 15);
   assert.equal(result.verifiedSuccesses + result.harmfulCases + result.unresolvedCases + result.unclassifiedCases, result.attempts);
 });
+
+test('blank required attempt and additional-call token inputs are rejected rather than treated as zero', () => {
+  assert.throws(() => calculateAttempt({ ...template, retrievalTokens: null }), /retrievalTokens.*(?:required|finite|integer)|(?:required|finite|integer).*retrievalTokens/i);
+  const omitted = { ...template };
+  delete omitted.retrievalTokens;
+  assert.throws(() => calculateAttempt(omitted), /retrievalTokens.*(?:required|finite|integer)|(?:required|finite|integer).*retrievalTokens/i);
+  const omittedOutput = { ...template };
+  delete omittedOutput.outputTokens;
+  assert.throws(() => calculateAttempt(omittedOutput), /outputTokens.*(?:required|finite|integer)|(?:required|finite|integer).*outputTokens/i);
+  assert.throws(() => calculateTrace([template], [{ id: 'blank-call', kind: 'retrieval', tokens: null }]), /tokens.*(?:required|finite|integer)|(?:required|finite|integer).*tokens/i);
+});
