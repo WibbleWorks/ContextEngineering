@@ -73,7 +73,7 @@ try {
   await page.goto(`${server.origin}/index.html`, { waitUntil: 'networkidle' });
   await page.evaluate((progress) => {
     localStorage.setItem('contextEngineeringCourseProgress', JSON.stringify(progress));
-  }, progressFixture([...lessons.map((lesson) => lesson.id), 'PHD-NANO'], 'CE-101-01', lessons));
+  }, progressFixture([...lessons.filter((lesson) => lesson.id !== 'CE-PHD-30').map((lesson) => lesson.id), 'PHD-NANO'], 'CE-101-01', lessons));
   await page.evaluate((dossierRequirements) => {
     const progress = JSON.parse(localStorage.getItem('contextEngineeringCourseProgress'));
     progress.selectedCase = { id: 'aster', label: 'Aster Health', source: 'course-pack' };

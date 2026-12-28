@@ -89,7 +89,8 @@ export function progressFixture(completedLessons, currentLessonId = null, lesson
     .filter((spec) => spec.id === 'PhD' ? completedLessons.includes('PHD-NANO') : completedLessons.includes(spec.anchorLesson))
     .map((spec) => [spec.id, fixtureNanoEvidence(spec)]));
   const hasPhdMilestone = completedLessons.includes('PHD-NANO');
-  const proposalRequired = currentLessonId === 'CE-PHD-30' || completedLessons.includes('CE-PHD-30');
+  const proposalRequired = currentLessonId === 'CE-PHD-30'
+    || (completedLessons.includes('CE-PHD-29') && currentLessonId !== 'CE-PHD-29');
   return {
     version: 1,
     completedLessons: [...completedLessons],

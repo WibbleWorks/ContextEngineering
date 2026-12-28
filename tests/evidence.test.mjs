@@ -143,7 +143,6 @@ function validProgress() {
   }
   progress.completedLessons.push('PHD-NANO');
   progress.milestoneEvidence = { completedAt: VALID_DATE, requirements: [...REQUIREMENTS] };
-  progress.completedLessons.push('CE-PHD-30');
   progress.selectedCase = { id: 'aster', label: 'Aster Health', source: 'course-pack' };
   progress.capstoneResult = validCapstoneResult();
   progress.nanoProjects = Object.fromEntries(nanoProjects.map((spec) => [spec.id, validNanoEvidence(spec)]));
@@ -172,7 +171,7 @@ function exportFull(progress) {
 test('strict full-course evidence has a valid control', () => {
   const progress = validProgress();
   const restored = importFull(progress);
-  assert.equal(restored.completedLessons.length, 31);
+  assert.equal(restored.completedLessons.length, 30);
   assert.equal(certificateEligible(restored, course), true);
 });
 
@@ -450,7 +449,28 @@ test('strict calendar validation rejects normalized impossible dates in every ev
   payload.exportedAt = '2026-02-30T00:00:00Z';
   assert.throws(() => importProgress(JSON.stringify(payload), lessons, course.capstone, nanoProjects), /date/i);
   const leap = lessons[0];
-  assert.doesNotThrow(() => recordQuizAttempt(createProgress(), leap.id, validAttempt(leap, { completedAt: '2028-02-29T00:00:00Z' }), leap));
+  assert.doesNotThrow(() => recordQuizAttempt(createProgress(), leap.id, validAttempt(leap, { completedAt: '2024-02-29T00:00:00Z' }), leap));
+});
+
+test('objective attempts cannot claim unattainable fractional points', () => {
+  const progress = validProgress();
+  const lesson = lessons.find((item) => item.id === 'CE-201-07');
+  const attempt = validAttempt(lesson, { earned: 3.5, possible: 5, score: 70, passed: true });
+  progress.quizAttempts[lesson.id] = [attempt];
+  progress.completionEvidence[lesson.id] = attempt;
+  assertRejectedAcrossEvidenceTools(progress, /attain|integer|objective|invalid/i);
+});
+
+test('future evidence and exports predating completion are rejected', () => {
+  const future = validProgress();
+  future.quizAttempts[lessons[0].id][0].completedAt = '2099-01-01T00:00:00Z';
+  future.completionEvidence[lessons[0].id].completedAt = '2099-01-01T00:00:00Z';
+  assertRejectedAcrossEvidenceTools(future, /future|date|chronolog/i);
+  const progress = validProgress();
+  assert.throws(() => exportProgress(progress, lessons, '2026-12-26T00:00:00Z', course.capstone, nanoProjects), /export|chronolog|before/i);
+  const wrapperPayload = JSON.parse(wrapper(progress));
+  wrapperPayload.exportedAt = '2026-12-26T00:00:00Z';
+  assert.throws(() => importProgress(JSON.stringify(wrapperPayload), lessons, course.capstone, nanoProjects), /export|chronolog|before/i);
 });
 
 test('alternate date formats cannot normalize impossible calendar dates into evidence', () => {
@@ -516,6 +536,16 @@ test('proposal recording requires Lesson 29 access and meaningful artifact field
   }
 });
 
+test('local capstone evidence cannot locally complete CE-PHD-30 or verify independent review', () => {
+  const local = validProgress();
+  local.completedLessons.push('CE-PHD-30');
+  assertRejectedAcrossEvidenceTools(local, /CE-PHD-30|external|independent/i);
+  const record = createCertificateModel(course, validProgress(), { learnerName: 'Fixture Learner', issuedAt: VALID_DATE });
+  assert.equal(record.title, 'Certificate of Coursework Completion');
+  assert.match(record.statement, /independent capstone assessment remains external/i);
+  assert.equal(record.capstoneSubmission, 'local-evidence-recorded-independent-review-not-verified');
+});
+
 test('certificate issue dates cannot predate completion evidence', () => {
   const progress = validProgress();
   assert.throws(() => createCertificateModel(course, progress, { learnerName: 'Fixture Learner', issuedAt: '2026-12-26T00:00:00Z' }), /chronolog|issued|before|completion/i);
@@ -557,13 +587,12 @@ test('capstone completion requires case, D1–D12, defence, feedback, and revisi
   assertRejectedAcrossEvidenceTools(legacy, /capstone|dossier|attestation|evidence|field/i);
 });
 
-test('capstone recording validates the complete evidence boundary and chronology before completion', () => {
+test('capstone recording validates complete local evidence without marking independent completion', () => {
   const original = validProgress();
-  original.completedLessons = original.completedLessons.filter((id) => id !== 'CE-PHD-30');
   original.capstoneResult = null;
   const scores = Object.fromEntries(course.capstone.rubric.criteria.map((criterion) => [criterion.id, 4]));
   const recorded = progressApi.recordCapstoneResult(original, course.capstone, scores, validCapstoneOptions());
-  assert.equal(recorded.completedLessons.includes('CE-PHD-30'), true);
+  assert.equal(recorded.completedLessons.includes('CE-PHD-30'), false, 'Local attestation must never mark the independent capstone complete');
   assert.equal(recorded.capstoneResult.attestationStatus, 'unverified-local');
   assert.equal(recorded.capstoneResult.independentVerification, 'external-required');
   assert.equal(recorded.capstoneResult.independentAttestation, undefined);
@@ -576,7 +605,6 @@ test('capstone recording validates the complete evidence boundary and chronology
   }
   assert.throws(() => progressApi.recordCapstoneResult(original, course.capstone, scores, validCapstoneOptions({ reviewedAt: '2026-12-26T00:00:00Z' })), /chronolog|before|proposal|Lesson 29/i);
   const noCase = validProgress();
-  noCase.completedLessons = noCase.completedLessons.filter((id) => id !== 'CE-PHD-30');
   noCase.capstoneResult = null;
   noCase.selectedCase = null;
   assert.throws(() => progressApi.recordCapstoneResult(noCase, course.capstone, scores, validCapstoneOptions()), /case|selection/i);
@@ -586,7 +614,6 @@ test('criticalIssue must be a real boolean before evaluation or persistence', ()
   const scores = Object.fromEntries(course.capstone.rubric.criteria.map((criterion) => [criterion.id, 4]));
   assert.throws(() => evaluateCapstone(course.capstone, scores, { criticalIssue: 'true' }), /criticalIssue|boolean/i);
   const original = validProgress();
-  original.completedLessons = original.completedLessons.filter((id) => id !== 'CE-PHD-30');
   original.capstoneResult = null;
   assert.throws(() => progressApi.recordCapstoneResult(original, course.capstone, scores, validCapstoneOptions({ criticalIssue: 'true' })), /criticalIssue|boolean/i);
   const imported = validProgress();
@@ -602,7 +629,6 @@ test('case labels derive from authoritative IDs and contradictory imports or cap
   assertRejectedAcrossEvidenceTools(imported, /case|label|mismatch/i);
 
   const original = validProgress();
-  original.completedLessons = original.completedLessons.filter((id) => id !== 'CE-PHD-30');
   original.capstoneResult = null;
   original.selectedCase = { id: 'northstar', label: 'Aster Health', source: 'course-pack' };
   const scores = Object.fromEntries(course.capstone.rubric.criteria.map((criterion) => [criterion.id, 4]));

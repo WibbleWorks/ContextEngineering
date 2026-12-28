@@ -1,4 +1,4 @@
-import { validEvidenceDate } from './evidence-dates.js';
+import { validPastEvidenceDate } from './evidence-dates.js';
 
 const DOSSIER_IDS = Object.freeze(['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10', 'D11', 'D12']);
 const RESULT_FIELDS = new Set([
@@ -110,7 +110,7 @@ export function normaliseCapstoneResult(result, capstone = null, selectedCase = 
 
   return {
     reviewer: validText(result.reviewer, 'Capstone reviewer metadata', { minimum: 1, maximum: 80 }),
-    reviewedAt: validEvidenceDate(result.reviewedAt, 'Capstone reviewedAt'),
+    reviewedAt: validPastEvidenceDate(result.reviewedAt, 'Capstone reviewedAt'),
     total: result.total,
     riskScore: result.riskScore,
     passed: result.passed,

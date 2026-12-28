@@ -211,12 +211,12 @@ test('ordinary quiz passage never completes the independent capstone or unlocks 
 test('capstone result requires unverified local attestation and preserves review evidence', () => {
   assert.throws(() => recordCapstoneResult(capstoneBaseProgress(), capstone, capstoneScores, validCapstoneOptions({ localAttestation: false })), /attestation|independent/i);
   const progress = recordCapstoneResult(capstoneBaseProgress(), capstone, capstoneScores, validCapstoneOptions());
-  assert.equal(progress.completedLessons.includes('CE-PHD-30'), true);
+  assert.equal(progress.completedLessons.includes('CE-PHD-30'), false, 'Local attestation records evidence but cannot complete the independent capstone');
   assert.equal(progress.capstoneResult.reviewer, 'Dr Review');
   assert.equal(progress.capstoneResult.passed, true);
   assert.equal(progress.capstoneResult.attestationStatus, 'unverified-local');
   assert.equal(progress.capstoneResult.independentVerification, 'external-required');
-  assert.equal(certificateEligible(progress, capstoneCourse), true);
+  assert.equal(certificateEligible(progress, capstoneCourse), false, 'A partial-course fixture must not issue a certificate');
   const restored = importProgress(exportProgress(progress, capstoneCourse.levels[0].lessons), capstoneCourse.levels[0].lessons);
   assert.equal(restored.capstoneResult.reviewer, 'Dr Review');
 });
@@ -249,13 +249,13 @@ test('import rejects completed lessons without prerequisite closure', () => {
 });
 
 test('partial-course imports cannot ignore an absent prerequisite', () => {
-  const reviewed = recordCapstoneResult(capstoneBaseProgress(), capstone, capstoneScores, validCapstoneOptions());
+  const attempt = { passed: true, score: 100, completedAt: '2026-12-27T00:00:00Z' };
   const wrapper = {
     format: 'context-engineering-progress', version: 1, courseId: 'context-engineering', exportedAt: '2026-12-27T00:00:00Z',
-    progress: { ...createProgress(), completedLessons: ['CE-PHD-30'], selectedCase: reviewed.selectedCase, proposalReview: reviewed.proposalReview, capstoneResult: reviewed.capstoneResult },
+    progress: { ...createProgress(), completedLessons: ['CE-101-02'], quizAttempts: { 'CE-101-02': [attempt] }, completionEvidence: { 'CE-101-02': attempt } },
   };
-  const partialLessons = [capstoneCourse.levels[0].lessons[1]];
-  assert.throws(() => importProgress(JSON.stringify(wrapper), partialLessons, capstone), /prerequisite/i);
+  const partialLessons = [lessons[1]];
+  assert.throws(() => importProgress(JSON.stringify(wrapper), partialLessons), /prerequisite/i);
 });
 
 test('milestone evidence cannot bypass Lesson 28 in partial courses', () => {

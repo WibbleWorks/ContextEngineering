@@ -60,27 +60,32 @@ function isAppShellResponse(response) {
   }
 }
 
-async function networkFirst(request, cacheKey, appShell) {
+async function networkFirst(request, cacheKey, shellRoute, navigation) {
+  let response;
   try {
-    const response = await fetch(request);
-    if (response.ok) {
-      if (!appShell || isAppShellResponse(response)) {
-        const cache = await caches.open(CACHE);
-        await cache.put(cacheKey, response.clone());
-      }
-      return response;
-    }
-    const cached = await caches.match(cacheKey);
-    return cached || response;
+    response = await fetch(request);
   } catch {
     const cached = await caches.match(cacheKey);
     if (cached) return cached;
-    if (appShell) {
+    if (navigation) {
       const index = await caches.match('./index.html');
       if (index) return index;
     }
     return Response.error();
   }
+  if (response.ok) {
+    if (response.status === 200 && (!shellRoute || isAppShellResponse(response))) {
+      try {
+        const cache = await caches.open(CACHE);
+        await cache.put(cacheKey, response.clone());
+      } catch {
+        // A cache-write failure must not turn a valid online response into a stale one.
+      }
+    }
+    return response;
+  }
+  const cached = await caches.match(cacheKey);
+  return cached || response;
 }
 
 self.addEventListener('fetch', (event) => {
@@ -89,6 +94,6 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   const navigation = request.mode === 'navigate';
-  const appShell = navigation && isAppShellRoute(url);
-  event.respondWith(networkFirst(request, appShell ? './index.html' : request, appShell));
+  const shellRoute = isAppShellRoute(url);
+  event.respondWith(networkFirst(request, shellRoute ? './index.html' : request, shellRoute, navigation));
 });

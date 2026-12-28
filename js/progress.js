@@ -1,5 +1,5 @@
 import { normaliseReviewSchedule } from './review.js';
-import { parseEvidenceDate, validEvidenceDate } from './evidence-dates.js';
+import { parseEvidenceDate, validEvidenceDate, validPastEvidenceDate } from './evidence-dates.js';
 
 export { validEvidenceDate } from './evidence-dates.js';
 import { capstoneResultPasses, evaluateCapstone, normaliseCapstoneResult } from './capstone-shared.js';
@@ -106,8 +106,8 @@ function completionTimestamp(progress, lessonId) {
 
 function assertChronology(timestamp, prerequisiteTimestamp, label, prerequisite) {
   if (!prerequisiteTimestamp) throw new Error(`${label} requires completion evidence for ${prerequisite}.`);
-  validEvidenceDate(timestamp, label);
-  validEvidenceDate(prerequisiteTimestamp, `${prerequisite} completion`);
+  validPastEvidenceDate(timestamp, label);
+  validPastEvidenceDate(prerequisiteTimestamp, `${prerequisite} completion`);
   if (Date.parse(timestamp) < Date.parse(prerequisiteTimestamp)) {
     throw new Error(`${label} chronology is before ${prerequisite}; evidence cannot predate its prerequisite.`);
   }
@@ -134,6 +134,7 @@ export function latestCompletionTimestamp(progress, lessons) {
     if (evidence?.completedAt) timestamps.push(parseEvidenceDate(evidence.completedAt, 'Nano-project completion'));
   }
   if (progress.proposalReview?.reviewedAt) timestamps.push(parseEvidenceDate(progress.proposalReview.reviewedAt, 'Proposal review'));
+  if (progress.capstoneResult?.reviewedAt) timestamps.push(parseEvidenceDate(progress.capstoneResult.reviewedAt, 'Capstone local review evidence'));
   return timestamps.length > 0 ? Math.max(...timestamps) : null;
 }
 
@@ -193,7 +194,7 @@ export function normaliseNanoProjectEvidence(evidence, spec) {
   if (!isObject(evidence)) throw new Error(`Nano-project ${spec.id} evidence must be an object with artifacts.`);
   assertSafeKeys(evidence);
   assertAllowedFields(evidence, new Set(['completedAt', 'artifacts', 'confirmations']), 'nano-project evidence');
-  const completedAt = validEvidenceDate(evidence.completedAt, `Nano-project ${spec.id} completedAt`);
+  const completedAt = validPastEvidenceDate(evidence.completedAt, `Nano-project ${spec.id} completedAt`);
   if (!isObject(evidence.artifacts) || !isObject(evidence.confirmations)) throw new Error(`Nano-project ${spec.id} artifacts and confirmations must be objects.`);
   const artifactIds = new Set(spec.requiredArtifactFields.map((field) => field.id));
   const confirmationIds = new Set(spec.checklist.map((item) => item.id));
@@ -221,7 +222,7 @@ export function normaliseProposalReview(review) {
     proposalArtifact: validMeaningfulArtifact(review.proposalArtifact, 'Proposal artifact/reference'),
     panelFeedback: validMeaningfulArtifact(review.panelFeedback, 'Proposal panel feedback'),
     revisionLog: validMeaningfulArtifact(review.revisionLog, 'Proposal revision log'),
-    reviewedAt: validEvidenceDate(review.reviewedAt, 'Proposal reviewedAt'),
+    reviewedAt: validPastEvidenceDate(review.reviewedAt, 'Proposal reviewedAt'),
     reviewer: null,
     localAttestation: review.localAttestation,
     attestationStatus: review.attestationStatus,
@@ -461,6 +462,9 @@ function normaliseObjectiveEvidence(attempt, lesson, questionEvidence, raw) {
     || earned < 0 || possible < 0 || earned > possible || score < 0 || score > 100 || typeof passed !== 'boolean') {
     throw new Error('Invalid objective earned/possible/score/pass evidence.');
   }
+  if (!Number.isInteger(earned) || !Number.isInteger(possible)) {
+    throw new Error('Objective earned/possible totals must be integer totals from 0/1 objective questions.');
+  }
   const expectedScore = possible === 0 ? 0 : Math.round((earned / possible) * 100);
   if (score !== expectedScore) throw new Error('Objective score does not match its raw ratio.');
   const expectedPassed = possible > 0 && (earned / possible) * 100 >= lesson.quiz.passingScore;
@@ -501,7 +505,7 @@ function normaliseAttempt(attempt, lesson) {
   if (typeof attempt.passed !== 'boolean' || typeof attempt.score !== 'number' || !Number.isFinite(attempt.score) || attempt.score < 0 || attempt.score > 100) {
     throw new Error('Invalid quiz attempt score or pass flag.');
   }
-  const completedAt = validEvidenceDate(attempt.completedAt, 'Quiz attempt completedAt');
+  const completedAt = validPastEvidenceDate(attempt.completedAt, 'Quiz attempt completedAt');
   const clean = { passed: attempt.passed, score: attempt.score, completedAt };
   if (attempt.earned !== undefined || attempt.possible !== undefined) {
     clean.earned = attempt.earned;
@@ -649,7 +653,7 @@ export function normaliseProgress(input, lessons, { requirePassingAttempts = fal
   progress.reviewQueue = [...new Set(input.reviewQueue)];
   progress.reviewSchedule = normaliseReviewSchedule(input.reviewSchedule ?? {});
   for (const [questionId, schedule] of Object.entries(progress.reviewSchedule)) {
-    validEvidenceDate(schedule.lastReviewed, `Review ${questionId} lastReviewed`);
+    validPastEvidenceDate(schedule.lastReviewed, `Review ${questionId} lastReviewed`);
     validEvidenceDate(schedule.dueAt, `Review ${questionId} dueAt`);
     if (Date.parse(schedule.dueAt) < Date.parse(schedule.lastReviewed)) throw new Error(`Review ${questionId} dueAt chronology is before lastReviewed.`);
   }
@@ -671,7 +675,7 @@ export function normaliseProgress(input, lessons, { requirePassingAttempts = fal
   if (input.theme !== undefined && input.theme !== 'light' && input.theme !== 'dark') throw new Error('Invalid theme.');
   if (input.theme) progress.theme = input.theme;
   if (input.lastVisited !== null && input.lastVisited !== undefined) {
-    progress.lastVisited = validEvidenceDate(input.lastVisited, 'lastVisited');
+    progress.lastVisited = validPastEvidenceDate(input.lastVisited, 'lastVisited');
   }
   if (input.milestoneEvidence !== undefined && input.milestoneEvidence !== null) {
     const evidence = input.milestoneEvidence;
@@ -682,7 +686,7 @@ export function normaliseProgress(input, lessons, { requirePassingAttempts = fal
       throw new Error('Invalid milestone evidence requirements.');
     }
     progress.milestoneEvidence = {
-      completedAt: validEvidenceDate(evidence.completedAt, 'Milestone completedAt'),
+      completedAt: validPastEvidenceDate(evidence.completedAt, 'Milestone completedAt'),
       requirements: [...evidence.requirements],
     };
   }
@@ -700,15 +704,15 @@ export function normaliseProgress(input, lessons, { requirePassingAttempts = fal
   if (input.capstoneResult !== undefined && input.capstoneResult !== null) {
     progress.capstoneResult = normaliseCapstoneResult(input.capstoneResult, capstone, progress.selectedCase);
   }
-  if (progress.completedLessons.includes('CE-PHD-30') && !capstoneResultPasses(progress.capstoneResult, capstone, progress.selectedCase)) {
-    throw new Error('Capstone completion requires complete local evidence; independent verification remains external and unverified.');
+  if (progress.completedLessons.includes('CE-PHD-30')) {
+    throw new Error('CE-PHD-30 is not completed locally; independent capstone review is external and unverified.');
   }
   if (requirePassingAttempts) {
     for (const id of progress.completedLessons) {
       if (id === 'PHD-NANO') {
         if (!progress.milestoneEvidence || !progress.nanoProjects.PhD) throw new Error('Milestone evidence and PhD nano-project artifacts are required for PHD-NANO.');
       } else if (id === 'CE-PHD-30') {
-        if (!capstoneResultPasses(progress.capstoneResult, capstone, progress.selectedCase)) throw new Error('Complete local capstone evidence is required for CE-PHD-30; independent verification remains external.');
+        throw new Error('CE-PHD-30 cannot be locally completed; independent capstone review is external and unverified.');
       } else if (!completionPassed(progress.completionEvidence[id])) {
         throw new Error(`Passing objective attempt evidence is required for ${id}; formative self-assessment is excluded from completion.`);
       }
@@ -839,7 +843,7 @@ export function recordCapstoneResult(progress, capstone, scores, options = {}) {
   if (!hasValidProposalReview(progress.proposalReview)) throw new Error('Approved or revised proposal review evidence is required before capstone recording.');
   if (!progress.completedLessons.includes('CE-PHD-29')) throw new Error('Prerequisite CE-PHD-29 is required before capstone recording.');
   const { reviewer, reviewedAt = new Date().toISOString(), criticalIssue = false } = options;
-  validEvidenceDate(reviewedAt, 'Capstone review date');
+  validPastEvidenceDate(reviewedAt, 'Capstone review date');
   assertChronology(reviewedAt, completionTimestamp(progress, 'CE-PHD-29'), 'Capstone review', 'CE-PHD-29');
   assertChronology(reviewedAt, progress.proposalReview.reviewedAt, 'Capstone review', 'proposal review');
   const evaluation = evaluateCapstone(capstone, scores, { criticalIssue });
@@ -867,14 +871,17 @@ export function recordCapstoneResult(progress, capstone, scores, options = {}) {
   const clean = normaliseCapstoneResult(candidate, capstone, selectedCase);
   const next = JSON.parse(JSON.stringify(progress));
   next.capstoneResult = clean;
-  if (!next.completedLessons.includes('CE-PHD-30')) next.completedLessons.push('CE-PHD-30');
   next.lastVisited = reviewedAt;
   return next;
 }
 
 export function exportProgress(progress, lessons, exportedAt = new Date().toISOString(), capstone = null, nanoProjects = null) {
-  validEvidenceDate(exportedAt, 'Progress exportedAt');
+  validPastEvidenceDate(exportedAt, 'Progress exportedAt');
   const clean = normaliseProgress(progress, lessons, { requirePassingAttempts: true, capstone, nanoProjects });
+  const latest = latestCompletionTimestamp(clean, lessons);
+  if (latest !== null && parseEvidenceDate(exportedAt, 'Progress exportedAt') < latest) {
+    throw new Error('Progress export chronology cannot predate contained completion evidence.');
+  }
   return JSON.stringify({
     format: PROGRESS_FORMAT,
     version: 1,
@@ -893,10 +900,17 @@ export function importProgress(text, lessons, capstone = null, nanoProjects = nu
   }
   if (!isObject(wrapper) || wrapper.format !== PROGRESS_FORMAT) throw new Error('Unsupported progress import format.');
   if (wrapper.version !== 1 || wrapper.courseId !== COURSE_ID) throw new Error('Progress import course or version mismatch.');
-  if (wrapper.exportedAt !== undefined) validEvidenceDate(wrapper.exportedAt, 'Progress imported exportedAt');
+  if (wrapper.exportedAt !== undefined) validPastEvidenceDate(wrapper.exportedAt, 'Progress imported exportedAt');
   assertSafeKeys(wrapper);
   assertAllowedFields(wrapper, new Set(['format', 'version', 'courseId', 'exportedAt', 'progress']), 'import');
-  return normaliseProgress(wrapper.progress, lessons, { requirePassingAttempts: true, capstone, nanoProjects });
+  const clean = normaliseProgress(wrapper.progress, lessons, { requirePassingAttempts: true, capstone, nanoProjects });
+  if (wrapper.exportedAt !== undefined) {
+    const latest = latestCompletionTimestamp(clean, lessons);
+    if (latest !== null && parseEvidenceDate(wrapper.exportedAt, 'Progress imported exportedAt') < latest) {
+      throw new Error('Imported export chronology cannot predate contained completion evidence.');
+    }
+  }
+  return clean;
 }
 
 export function loadProgressResult(storage, lessons, capstone = null, nanoProjects = null) {

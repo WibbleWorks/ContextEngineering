@@ -93,10 +93,13 @@ function updateProgress() {
   elements.progressFill.style.width = `${summary.percent}%`;
   const complete = certificateEligible(progress, course);
   elements.certificate.disabled = !complete;
-  elements.certificate.textContent = complete ? 'Print certificate' : 'Certificate locked';
+  elements.certificate.textContent = complete ? 'Print coursework record' : 'Coursework record locked';
 }
 
+let lastPersistError = null;
+
 function persist(next = null) {
+  lastPersistError = null;
   if (progressReadOnly) {
     const preservation = loadedProgress.backupError
       ? 'The invalid original remains in storage, but the backup could not be written.'
@@ -105,8 +108,14 @@ function persist(next = null) {
     return false;
   }
   const candidate = next ?? progress;
-  saveProgress(localStorage, candidate);
-  if (next) progress = next;
+  try {
+    saveProgress(localStorage, candidate);
+  } catch (error) {
+    lastPersistError = error;
+    setStatus(`Progress could not be saved: ${error.message}`, true);
+    return false;
+  }
+  progress = candidate;
   updateProgress();
   return true;
 }
@@ -597,9 +606,9 @@ function renderLesson(id) {
     return;
   }
   currentLessonId = id;
-  progress.currentLessonId = id;
-  progress.lastVisited = new Date().toISOString();
-  persist();
+  const visitedAt = new Date().toISOString();
+  const nextProgress = { ...progress, currentLessonId: id, lastVisited: visitedAt };
+  persist(nextProgress);
   document.title = `${lesson.title} · Context Engineering`;
   elements.kicker.textContent = `${lesson.levelId} · Lesson ${lesson.number} / ${lessons.length} · ${lesson.levelName}`;
   elements.title.textContent = lesson.title;
@@ -659,14 +668,19 @@ const navigator = createNavigator({
 });
 
 window.addEventListener('hashchange', () => {
-  if (window.location.hash && !isLessonRouteHash(window.location.hash)) return;
-  const requestedId = parseLessonHash(window.location.hash);
+  const hash = window.location.hash;
+  if (!isLessonRouteHash(hash)) return;
+  const requestedId = parseLessonHash(hash);
+  if (!requestedId) {
+    if (currentLessonId) window.history.replaceState(null, '', `#lesson=${currentLessonId}`);
+    setStatus('Invalid lesson link; the current lesson and unsaved work are unchanged.', true);
+    return;
+  }
   if (requestedId === currentLessonId) return;
-  const result = requestedId ? navigator.goTo(requestedId, 'hashchange') : { ok: false, reason: 'unknown', id: null };
+  const result = navigator.goTo(requestedId, 'hashchange');
   if (result.ok) return;
-  const fallbackId = currentLessonId && canAccess(currentLessonId) ? currentLessonId : lessons[0]?.id;
-  if (fallbackId) navigator.goTo(fallbackId, 'hashchange-fallback');
-  setStatus(requestedId ? `Lesson ${requestedId} is locked. Complete its prerequisites and proposal evidence first; returned to ${fallbackId}.` : 'Unknown lesson hash; returned to the current accessible lesson.', true);
+  if (currentLessonId && canAccess(currentLessonId)) window.history.replaceState(null, '', `#lesson=${currentLessonId}`);
+  setStatus(`Lesson ${requestedId} is locked. Complete its prerequisites and proposal evidence first; the current lesson is unchanged.`, true);
 });
 
 const mobileNav = window.matchMedia('(max-width: 800px)');
@@ -739,7 +753,7 @@ const api = {
     const { reviewResults, ...attemptEvidence } = attempt;
     let next = recordQuizAttempt(progress, lessonId, attemptEvidence, lessons.find((lesson) => lesson.id === lessonId));
     if (reviewResults) next = applyReviewResults(next, reviewResults);
-    persist(next);
+    if (!persist(next)) throw lastPersistError;
     if (next.quizAttempts[lessonId]?.at(-1)?.selfAssessed === true) {
       const objectivePassed = next.quizAttempts[lessonId].at(-1).objective?.passed === true;
       setStatus(objectivePassed
@@ -778,10 +792,10 @@ const api = {
     }
     return progress;
   },
-  recordCapstoneResult(capstone, scores, options) {
+  recordCapstoneResult(_capstone, scores, options) {
     if (progressReadOnly) throw new Error('Progress is read-only until a valid backup is imported.');
     if (!canAccess('CE-PHD-30')) throw new Error('Lesson 30 is locked until its prerequisites and proposal review are complete.');
-    const next = recordIndependentCapstone(progress, capstone, scores, options);
+    const next = recordIndependentCapstone(progress, course.capstone, scores, options);
     persist(next);
     renderSidebar();
     return progress;
@@ -789,7 +803,7 @@ const api = {
   reviewResults(details) {
     if (progressReadOnly) throw new Error('Progress is read-only until a valid backup is imported.');
     const next = applyReviewResults(progress, details);
-    persist(next);
+    if (!persist(next)) throw lastPersistError;
   },
   refresh() {
     renderSidebar();
@@ -812,9 +826,8 @@ elements.theme.addEventListener('click', () => {
     setStatus('Progress is read-only until a valid backup is imported.', true);
     return;
   }
-  progress.theme = progress.theme === 'dark' ? 'light' : 'dark';
-  persist();
-  applyTheme();
+  const next = { ...progress, theme: progress.theme === 'dark' ? 'light' : 'dark' };
+  if (persist(next)) applyTheme();
 });
 elements.menu.addEventListener('click', () => setNavOpen(!document.body.classList.contains('nav-open')));
 byId('nav-scrim').addEventListener('click', () => closeNav(true));
@@ -860,8 +873,8 @@ byId('save-note-button').addEventListener('click', () => {
     setStatus('Progress is read-only until a valid backup is imported.', true);
     return;
   }
-  progress.notes = { ...progress.notes, [currentLessonId]: elements.notesText.value };
-  if (persist()) setStatus('Note saved in this browser.');
+  const next = { ...progress, notes: { ...progress.notes, [currentLessonId]: elements.notesText.value } };
+  if (persist(next)) setStatus('Note saved in this browser.');
 });
 
 elements.export.addEventListener('click', () => {

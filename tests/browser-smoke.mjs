@@ -194,7 +194,7 @@ try {
   await page.locator('#capstone-record-review').click();
   await page.waitForFunction(() => document.querySelector('#capstone-root .lab-output').textContent.includes('Local capstone review evidence recorded'));
   const independent = await page.evaluate(() => JSON.parse(localStorage.getItem('contextEngineeringCourseProgress')));
-  assert.ok(independent.completedLessons.includes('CE-PHD-30'));
+  assert.equal(independent.completedLessons.includes('CE-PHD-30'), false, 'Local self-attestation must not complete the independent capstone');
   assert.equal(independent.capstoneResult.reviewer, 'Dr Review');
   assert.equal(independent.capstoneResult.attestationStatus, 'unverified-local');
   assert.equal(Object.keys(independent.capstoneResult.dossierArtifacts).length, 12);

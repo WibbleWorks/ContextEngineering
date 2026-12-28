@@ -95,6 +95,31 @@ try {
   assert.equal(later.storedCompleted, false, 'A later save must not persist residual completion');
   assert.equal(later.storedAttempts, 0, 'A later save must not persist a residual attempt');
 
+  const notePage = await quotaContext.newPage();
+  await notePage.goto(`${server.origin}/index.html`, { waitUntil: 'networkidle' });
+  await notePage.locator('#notes-button').click();
+  await notePage.locator('#notes-text').fill('Quota-failed private note');
+  await notePage.evaluate(() => {
+    const original = Storage.prototype.setItem;
+    window.__restoreNoteStorage = () => { Storage.prototype.setItem = original; };
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'contextEngineeringCourseProgress') throw new DOMException('Quota exceeded', 'QuotaExceededError');
+      return original.call(this, key, value);
+    };
+  });
+  await notePage.locator('#save-note-button').click();
+  await notePage.waitForFunction(() => /could not be saved/i.test(document.querySelector('#status-message').textContent));
+  const failedNote = await notePage.evaluate(() => {
+    window.__restoreNoteStorage();
+    window.ContextCourse.reviewResults([]);
+    const memory = window.ContextCourse.getProgress();
+    const stored = JSON.parse(localStorage.getItem('contextEngineeringCourseProgress'));
+    return { memoryNote: memory.notes['CE-101-01'] ?? null, storedNote: stored.notes['CE-101-01'] ?? null };
+  });
+  assert.equal(failedNote.memoryNote, null, 'A failed note save must not remain in memory');
+  assert.equal(failedNote.storedNote, null, 'A later save must not persist a residual failed note');
+  await notePage.close();
+
   const backupPage = await backupContext.newPage();
   const backupErrors = [];
   backupPage.on('pageerror', (error) => backupErrors.push(error.message));

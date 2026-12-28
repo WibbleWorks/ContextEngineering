@@ -2,16 +2,16 @@
 
 **Verification date:** 2026-12-27  
 **Command:** `npm run check:final`  
-**Result:** **PASS — round-two integrated fix candidate, 0 failures; fresh whole-branch review and human release gates remain open.**
+**Result:** **PASS — current round-three fixes, 0 failures; Important review findings and fresh whole-branch/human gates remain open.**
 
-## Round-two integrated candidate output
+## Current round-three gate output
 
 | Gate | Evidence | Result |
 |---|---|---|
 | Strict content validation | `Valid final course: 30 lessons, 242 questions.` | Pass |
 | Generated-data drift | `course-data.js is up to date: 30 lessons, 242 questions.` | Pass |
 | Generated-runtime drift | `course-bundle.js is up to date.` | Pass |
-| Node test suite | `tests 596`, `pass 596`, `fail 0` | Pass |
+| Node test suite | `tests 603`, `pass 603`, `fail 0` | Pass |
 | Capstone UI smoke | `Capstone UI smoke passed: self-audit is non-passing and review recording is separate.` | Pass |
 | Recovery UI smoke | `Recovery UI smoke passed: invalid storage is preserved and read-only saves are rejected.` | Pass |
 | Recording UI smoke | `Recording UI smoke passed: invalid attempts and export failures are rejected cleanly.` | Pass |
@@ -100,7 +100,7 @@ Raw axe results are written to ignored `test-results/*.json` files during the ru
 
 ### Offline and PWA
 
-- Twenty-one local precache assets exist, including `course-bundle.js`, `js/capstone-shared.js`, `js/review.js`, `nano-projects.json`, and `diagnostic.json`; no runtime CDN is required.
+- Twenty-two local precache assets exist, including `course-bundle.js`, `js/capstone-shared.js`, `js/evidence-dates.js`, `js/review.js`, `nano-projects.json`, and `diagnostic.json`; no runtime CDN is required.
 - Mocked install calls `cache.addAll` and activation deletes `context-engineering-v0`.
 - Mocked offline navigation returns `offline index` with status 200.
 - Mocked online asset fetch returns and caches the fresh response instead of an indefinitely stale cached response.
@@ -126,11 +126,11 @@ Raw axe results are written to ignored `test-results/*.json` files during the ru
 
 Task 1 received an independent review and fix re-review with no remaining Critical or Important findings. Several later independent reviewers stalled and were interrupted; those tasks have explicit controller reviews and full test evidence, not claimed independent approvals. Focused independent runtime reviews then identified release-blocking defects. At clean HEAD `3c58ca1`, the scoped independent re-review closed every previously reported Critical/Important runtime finding and found no remaining Critical or Important issue in those paths. Its “ready” verdict is limited to that scope, not whole-branch integration or human release. A separate whole-branch independent review at `6d05421` subsequently returned **NO-GO**, with a reproducible persistent completion/certificate bypass and Important curriculum, runtime, lab, offline, accessibility, source, and CI-evidence findings. Those findings supersede any implication of integration readiness; fixes and a fresh whole-branch verdict are required.
 
-Integrated candidate verification subsequently passed **596/596 Node tests** with all 30 browser lesson/lab/quiz flows, security, recording, recovery, offline update, mobile accessibility, targeted quiz, direct-file, and 10 axe states with zero violations. This is command evidence for the integrated fix candidate, not a fresh whole-branch verdict or human approval; independent whole-branch re-review remains required.
+Integrated candidate verification subsequently passed **603/603 Node tests** with all 30 browser lesson/lab/quiz flows, security, recording, recovery, offline update, mobile accessibility, targeted quiz, direct-file, and 10 axe states with zero violations. This is command evidence for the integrated fix candidate, not a fresh whole-branch verdict or human approval; independent whole-branch re-review remains required.
 
-Fresh whole-branch review at `febf5b8` subsequently returned **NO-GO**, reproducing chronology/capstone-evidence bypasses and additional Important review, storage, lab, reflow, source, and CI findings. The 596-test result above is historical evidence only; another fix cycle, complete gate, and independent verdict are required.
+Fresh whole-branch review at `febf5b8` subsequently returned **NO-GO**, reproducing chronology/capstone-evidence bypasses and additional Important review, storage, lab, reflow, source, and CI findings. The 603-test result above is historical evidence only; another fix cycle, complete gate, and independent verdict are required.
 
-Round-two integrated fixes subsequently passed **596/596 Node tests** with all 30 browser lesson/lab/quiz flows, security, recording, recovery, offline update, mobile accessibility, targeted quiz, direct-file, and 10 axe states with zero violations. This is command evidence for the round-two candidate, not a fresh whole-branch verdict or human approval; independent whole-branch re-review remains required.
+A further whole-branch review at `be23f08` confirmed the strict ISO date fix but returned **NO-GO** for unattainable objective evidence, local self-attestation treated as independent capstone completion, non-navigation shell caching, and additional Important findings. Round-three fixes now reject unattainable objective totals, block non-navigation/204/206 shell replacement, enforce future/export chronology, make notes/theme/navigation persistence transactional, and separate local capstone submission from independent completion. Current gate: **603/603 Node tests** plus all browser/security/focus/axe suites. Important findings from that review remain open; another independent verdict is required and human gates are not claimed.
 
 Resolved Minor: the ordering-focus fallback now targets `.ordering-list[data-question-id]` directly and has a standalone-list regression. Normal direction-button and fallback focus paths pass. An optional immutable `getProgress()` snapshot remains a hardening consideration, not a claimed requirement.
 

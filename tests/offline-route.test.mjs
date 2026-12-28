@@ -102,6 +102,32 @@ test('direct JSON navigation caches under its own URL and preserves the cached a
   assert.deepEqual(harness.puts.map(({ key }) => key), [url]);
 });
 
+test('non-navigation requests to the app-shell URL cannot poison the cached shell', async () => {
+  const url = `${origin}/index.html`;
+  const cachedIndex = mockResponse('<html>cached course</html>');
+  const json = mockResponse('{"poisoned":true}', { url, contentType: 'application/json' });
+  const harness = createWorkerHarness(async () => json, { './index.html': cachedIndex });
+
+  const response = await harness.request(url, 'cors');
+
+  assert.equal(response, json);
+  assert.equal(harness.entries.get('./index.html'), cachedIndex);
+  assert.equal(harness.puts.length, 0);
+});
+
+test('204 and 206 responses are returned without replacing or erasing the cached shell', async () => {
+  const url = `${origin}/index.html`;
+  for (const status of [204, 206]) {
+    const cachedIndex = mockResponse('<html>cached course</html>');
+    const response = mockResponse('', { url, contentType: 'text/html', ok: true, status });
+    const harness = createWorkerHarness(async () => response, { './index.html': cachedIndex });
+    const result = await harness.request(url);
+    assert.equal(result, response);
+    assert.equal(harness.entries.get('./index.html'), cachedIndex);
+    assert.equal(harness.puts.length, 0);
+  }
+});
+
 test('app-shell cache replacement rejects a non-HTML response', async () => {
   const url = `${origin}/index.html`;
   const cachedIndex = mockResponse('<html>cached course</html>');

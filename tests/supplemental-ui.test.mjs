@@ -87,6 +87,25 @@ test('skip link ignores non-lesson fragments and preserves unsaved lab, quiz, an
   }
 });
 
+test('malformed and empty lesson fragments preserve unsaved work', async () => {
+  const { context, page } = await openPage();
+  try {
+    await page.locator('#lab-root input[type="text"]').first().fill('UNSAVED ROLE');
+    await page.locator('#notes-button').click();
+    await page.locator('#notes-text').fill('Unsaved note value');
+    await page.evaluate(() => { window.location.hash = '#lesson=broken'; });
+    await page.waitForFunction(() => /invalid lesson link/i.test(document.querySelector('#status-message').textContent));
+    assert.equal(await page.locator('#lab-root input[type="text"]').first().inputValue(), 'UNSAVED ROLE');
+    assert.equal(await page.locator('#notes-text').inputValue(), 'Unsaved note value');
+    await page.evaluate(() => { window.location.hash = ''; });
+    await page.waitForTimeout(100);
+    assert.equal(await page.locator('#lab-root input[type="text"]').first().inputValue(), 'UNSAVED ROLE');
+    assert.equal(await page.locator('#notes-text').inputValue(), 'Unsaved note value');
+  } finally {
+    await context.close();
+  }
+});
+
 test('default first lesson reflows at 320px including the case selector', async () => {
   const { context, page } = await openPage({ width: 320 });
   try {

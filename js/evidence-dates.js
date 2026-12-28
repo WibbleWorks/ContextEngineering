@@ -36,3 +36,11 @@ export function validEvidenceDate(value, label = 'Date') {
   parseEvidenceDate(value, label);
   return value;
 }
+
+export function validPastEvidenceDate(value, label = 'Date') {
+  const timestamp = parseEvidenceDate(value, label);
+  if (timestamp > Date.now() + 5 * 60 * 1000) {
+    throw new Error(`${label} cannot be in the future.`);
+  }
+  return value;
+}

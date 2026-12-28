@@ -116,7 +116,7 @@ try {
   await scan('09-capstone-dossier');
 
   await page.setViewportSize({ width: 1280, height: 900 });
-  await setCompleted([...lessons.map((lesson) => lesson.id), 'PHD-NANO'], 'CE-101-01');
+  await setCompleted([...lessons.filter((lesson) => lesson.id !== 'CE-PHD-30').map((lesson) => lesson.id), 'PHD-NANO'], 'CE-101-01');
   await page.evaluate((dossierRequirements) => {
     const progress = JSON.parse(localStorage.getItem('contextEngineeringCourseProgress'));
     progress.selectedCase = { id: 'aster', label: 'Aster Health', source: 'course-pack' };

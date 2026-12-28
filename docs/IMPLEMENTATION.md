@@ -66,7 +66,7 @@ Token’omics functions reconcile actual attempt/call records, input/output/cach
 
 ## Offline and deployment
 
-`context-engineering-v1` precaches twenty-one local assets: the shell, generated data and classic runtime bundle, capstone, five nano-project specs, diagnostic, icon, manifest, review scheduling, and runtime modules. Activation removes older `context-engineering-` caches. Navigation and other same-origin GET assets use network-first with cache writes awaited inside the response lifetime and `response.ok` checks. HTTP/errors fall back to the requested cached asset; HTML fallback is navigation-only. Returning online users receive updated files while offline users retain the last cached version. Direct `file://` use loads the classic bundle and does not register a service worker.
+`context-engineering-v1` precaches twenty-two local assets: the shell, generated data and classic runtime bundle, capstone, five nano-project specs, diagnostic, icon, manifest, review scheduling, and runtime modules. Activation removes older `context-engineering-` caches. Navigation and other same-origin GET assets use network-first with cache writes awaited inside the response lifetime and `response.ok` checks. HTTP/errors fall back to the requested cached asset; HTML fallback is navigation-only. Returning online users receive updated files while offline users retain the last cached version. Direct `file://` use loads the classic bundle and does not register a service worker.
 
 Deploy the repository to any static host. No application server, database, account system, or cloud sync is required. Export/import is the portability boundary.
 

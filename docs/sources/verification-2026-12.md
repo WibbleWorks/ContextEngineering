@@ -42,7 +42,7 @@ Lesson 16 pricing fields are `null` with an implementation-time verification not
 
 ## Token’omics arithmetic verification
 
-All formulas were independently recomputed and are covered by focused content regressions. Lab-owner integration tests must be rerun after the accountant honors `includedInAttemptId`; this record does not claim that integration is complete.
+All formulas were independently recomputed and are covered by focused content and lab regressions, including `includedInAttemptId` cross-reference accounting and exact sensitivity arithmetic. Independent human verification remains open.
 
 | Check | Formula | Verified result |
 |---|---|---:|
@@ -74,7 +74,7 @@ Lesson 16 defines **three total attempts = one initial attempt + two retries**, 
 - `PHD-NANO` is accepted only for Lesson 29; other lessons and unknown milestones remain invalid.
 - `reviewedAt` now requires a real ISO calendar date, including rejection of impossible dates such as 2026-02-30.
 - JSON Schema and the handwritten validator now both reject whitespace-only required strings.
-- The generated offline bundle must be rebuilt and checked by its owner after these lesson JSON changes; generated files were not edited during this repair.
+- Generated `course-data.js` and `course-bundle.js` are rebuilt and pass drift checks; generated files remain unedited by hand.
 - The authoring-contract ruling is recorded in `authoring-contracts.md`: prerequisite-closed sparse partial courses and positive fractional formative rubric points are valid, while final-course and independent capstone rules remain distinct.
 
 ## Human review still required

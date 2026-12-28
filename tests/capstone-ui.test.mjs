@@ -54,7 +54,7 @@ try {
   assert.match(output, /unverified|external/i);
   assert.doesNotMatch(output, /Independent review recorded/);
   progress = await page.evaluate(() => JSON.parse(localStorage.getItem('contextEngineeringCourseProgress')));
-  assert.equal(progress.completedLessons.includes('CE-PHD-30'), true);
+  assert.equal(progress.completedLessons.includes('CE-PHD-30'), false, 'Local capstone evidence must not mark independent completion');
   assert.equal(progress.capstoneResult.reviewer, 'Dr Review');
   assert.equal(progress.capstoneResult.attestationStatus, 'unverified-local');
   assert.equal(progress.capstoneResult.independentVerification, 'external-required');

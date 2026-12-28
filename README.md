@@ -2,7 +2,7 @@
 
 A working, local-first **30-lesson Context Engineering course** for mixed business and technical learners, from **101 to PhD**.
 
-> **Status:** Round-two integrated fix candidate. The complete gate passes 596 tests, but a fresh independent whole-branch verdict and human release gates remain open. Learner piloting, capstone calibration, qualified reviews, manual accessibility review, bounded currency checks, and the blueprint retry-wording governance decision are not claimed; see `docs/RELEASE_GATE.md`.
+> **Status:** Round-three fixes in progress. Critical evidence, chronology, offline-shell, and capstone-boundary fixes now pass a 603-test gate, but Important findings and a fresh independent verdict remain open. Human release gates are not claimed; see `docs/RELEASE_GATE.md`.
 
 ## Run the course
 
@@ -108,7 +108,7 @@ npm run test:a11y        # Axe WCAG A/AA scans in 10 UI states
 npm run bundle           # Rebuild only the classic IIFE runtime
 ```
 
-Round-two integrated candidate gate: **596 Node tests passed, all 30 browser lessons/labs/quizzes passed, security, recording, recovery, offline-update, mobile-accessibility and keyboard-focus smoke passed, and 10 axe states reported 0 violations**. A fresh independent whole-branch verdict and human gates remain open; see `docs/VALIDATION.md` and `docs/RELEASE_GATE.md`.
+Round-three fix gate: **603 Node tests passed, all 30 browser lessons/labs/quizzes passed, security, recording, recovery, offline-update, mobile-accessibility and keyboard-focus smoke passed, and 10 axe states reported 0 violations**. Important review findings and a fresh independent whole-branch verdict remain open; see `docs/VALIDATION.md` and `docs/RELEASE_GATE.md`.
 
 ## Privacy and progress
 

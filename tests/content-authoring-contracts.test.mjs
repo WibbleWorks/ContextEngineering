@@ -43,7 +43,7 @@ test('OPEN governance notes preserve the blueprint contract and attempt-count di
   assert.doesNotMatch(ruling, /blueprint (?:was|is) (?:edited|rewritten|changed)/i);
 });
 
-test('section 5 records resolved sensitivity and X1/X2 data reconciliation without hiding renderer work', () => {
+test('section 5 records resolved sensitivity and X1/X2 data and renderer reconciliation', () => {
   const ruling = readFileSync(resolve(root, 'docs/sources/authoring-contracts.md'), 'utf8');
   const section = ruling.split('## 5.')[1];
   assert.ok(section, 'section 5 must exist');
@@ -53,7 +53,8 @@ test('section 5 records resolved sensitivity and X1/X2 data reconciliation witho
   assert.match(section, /regulation-driven-review-increase/);
   assert.match(section, /application: 3/);
   assert.match(section, /artifact: 1/);
-  assert.match(section, /renderer integration remains OPEN/i);
+  assert.match(section, /tests\/labs-sensitivity\.test\.mjs/);
+  assert.match(section, /Independent human review remains open/i);
 });
 
 test('schema and course validator accept positive fractional formative rubric points', () => {
