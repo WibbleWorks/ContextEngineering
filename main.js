@@ -353,22 +353,30 @@ function renderProposalReview(lesson) {
     input.id = id;
     input.required = true;
     input.maxLength = multiline ? 20000 : 160;
+    input.disabled = Boolean(progress.capstoneResult);
     input.value = key === 'reviewerName' ? record?.reviewer?.name ?? '' : key === 'reviewerRole' ? record?.reviewer?.role ?? '' : key === 'reviewedAt' ? record?.reviewedAt ?? new Date().toISOString() : record?.[key] ?? '';
     label.htmlFor = id;
     form.append(label, input);
     fields[key] = input;
+  }
+  if (progress.capstoneResult) {
+    status.disabled = true;
+    panel.append(makeElement('p', 'metric warning', 'Proposal review is locked because capstone local evidence has been recorded.'));
   }
   const attestationLabel = makeElement('label', 'option-label');
   const attestation = document.createElement('input');
   attestation.type = 'checkbox';
   attestation.id = 'proposal-local-attestation';
   attestation.checked = record?.localAttestation === true;
+  attestation.disabled = Boolean(progress.capstoneResult);
   attestationLabel.htmlFor = attestation.id;
   attestationLabel.append(attestation, makeElement('span', '', 'I attest that this is a local proposal-readiness record. I understand it is unverified and is not independent human proof.'));
   form.append(attestationLabel);
-  const button = makeElement('button', '', record ? 'Update local proposal review' : 'Record local proposal review');
+  const locked = Boolean(progress.capstoneResult);
+  const button = makeElement('button', '', locked ? 'Proposal review locked' : record ? 'Update local proposal review' : 'Record local proposal review');
   button.id = 'proposal-review-save';
   button.type = 'submit';
+  button.disabled = locked;
   form.append(button);
   form.addEventListener('submit', (event) => {
     event.preventDefault();
@@ -552,7 +560,8 @@ function renderDiagnostic(lesson) {
     const list = makeElement('ul');
     for (const { area, select } of selected) {
       const selectedText = select.selectedOptions[0]?.textContent ?? '';
-      const support = area.optionSupport?.[select.selectedIndex] ?? area.support;
+      const optionIndex = Number(select.value);
+      const support = Number.isInteger(optionIndex) ? area.optionSupport?.[optionIndex] ?? area.support : area.support;
       list.append(makeElement('li', '', `Selected: ${selectedText} — ${support}`));
     }
     output.append(makeElement('p', '', 'Optional support only — no content is locked and no score was recorded.'), list);

@@ -24,14 +24,25 @@ const entries = (data) => data.cards ?? data.items ?? data.stakeholders ?? [];
 const percent = (value) => `${Math.round(value * 100)}%`;
 const hasOwn = (object, key) => Object.prototype.hasOwnProperty.call(object ?? {}, key);
 
+const PLACEHOLDER_WORDS = new Set([
+  'test', 'tests', 'fixture', 'sample', 'dummy', 'placeholder', 'lorem', 'ipsum',
+  'todo', 'tbd', 'tbc', 'na', 'none', 'asdf', 'qwerty', 'xxx', 'xxxx', 'foo',
+  'bar', 'temp', 'temporary', 'unknown', 'empty', 'blank', 'invalid', 'done',
+  'yes', 'no', 'owner', 'someone', 'anyone', 'unassigned',
+]);
+
 function substantiveText(value, { minLength = 8, minWords = 2 } = {}) {
   const text = (Array.isArray(value) ? value.join(' ') : String(value ?? '')).trim();
-  if (!text) return false;
+  if (!text || text.length < minLength) return false;
   if (/^(?:tbd|tbc|none|n\/a|na|unknown|done|yes|no|x+|y+|todo|test|placeholder)$/i.test(text)) return false;
-  if (text.length < minLength) return false;
-  const words = text.split(/\s+/).filter(Boolean);
+  const words = text.toLowerCase().match(/[a-z0-9]+/g) ?? [];
   if (words.length < minWords) return false;
-  return new Set(text.toLowerCase().replace(/[^a-z0-9]/g, '')).size >= 3;
+  const substantiveWords = words.filter((word) => word.length > 1 && !PLACEHOLDER_WORDS.has(word));
+  const requiredSubstantive = Math.max(1, Math.min(2, minWords));
+  if (new Set(substantiveWords).size < requiredSubstantive) return false;
+  if (words.length >= 4 && new Set(words).size <= 2) return false;
+  if (new Set(text.toLowerCase().replace(/[^a-z0-9]/g, '')).size < 3) return false;
+  return true;
 }
 
 function listFromValue(value) {
@@ -99,15 +110,17 @@ register('contract-builder', {
   evaluate: (values, data) => {
     const available = new Set(values.requiredSources ?? []);
     const stressKnown = data.requiredSources.some((source) => source.id === values.stressScenario);
+    const unavailable = data.requiredSources.filter((source) => !available.has(source.id));
     const missing = data.requiredSources.filter((source) => !available.has(source.id) || source.id === values.stressScenario);
     const issues = [];
     if (available.size === 0) issues.push('no required sources selected');
+    if (unavailable.length > 0) issues.push(`required sources unavailable before stress: ${unavailable.map((source) => source.name).join(', ')}`);
     if (!stressKnown) issues.push('stress scenario must select a declared source to remove');
     else if (!available.has(values.stressScenario)) issues.push('stress source must be among the selected available sources');
     if (!substantiveText(values.permittedAction)) issues.push('permitted action missing or placeholder');
     if (!substantiveText(values.approver)) issues.push('human approver missing or placeholder');
     if (!substantiveText(values.absenceRule, { minLength: 10, minWords: 3 })) issues.push('absence rule missing or placeholder');
-    return result(`Missing after stress: ${missing.map((source) => source.name).join(', ') || 'none'}. Action: ${values.permittedAction}. Approver: ${values.approver}. Fallback: ${values.absenceRule}. Issues: ${issues.join('; ') || 'none'}.`, missing.length > 0 || issues.length > 0);
+    return result(`Missing after stress: ${missing.map((source) => source.name).join(', ') || 'none'}. Action: ${values.permittedAction}. Approver: ${values.approver}. Fallback: ${values.absenceRule}. Issues: ${issues.join('; ') || 'none'}.`, issues.length > 0);
   },
 });
 
@@ -142,6 +155,13 @@ register('quality-register', {
     const issues = [];
     if (sources.length === 0) issues.push('at least one source must be selected for independent ratings');
     if (data.conflict && sources.length < 2) issues.push('select at least two conflicting sources to resolve the source-quality conflict');
+    if (data.conflict && sources.length > 1) {
+      const hasGoverning = sources.some((source) => source.authority === 'governing');
+      const hasConflictSource = sources.some((source) => ['informative only', 'unknown'].includes(source.authority));
+      if (!hasGoverning || !hasConflictSource) {
+        issues.push('selection must include the governing source and a conflicting or weak-authority source');
+      }
+    }
     if (!substantiveText(values.conflictRule)) issues.push('conflict and escalation rule missing or placeholder');
     const ratingIssues = [];
     const ratingRows = sources.map((source) => {

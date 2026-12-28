@@ -55,17 +55,18 @@ test('diagnostic gives support without gating navigation or completion', async (
   try {
     assert.equal(await page.evaluate(() => window.ContextCourse.canAccess('CE-101-02')), true);
     assert.equal(await page.locator('#diagnostic-panel').count(), 1);
-    await page.locator('#diagnostic-terminology').selectOption('0');
-    await page.locator('#diagnostic-form button[type="submit"]').click();
-    const support0 = await page.locator('#diagnostic-support').textContent();
-    assert.match(support0, /glossary/i);
-    assert.match(support0, /I am new to these terms/);
-    await page.locator('#diagnostic-terminology').selectOption('2');
-    await page.locator('#diagnostic-form button[type="submit"]').click();
-    const support2 = await page.locator('#diagnostic-support').textContent();
-    assert.match(support2, /I am confident using them/);
-    assert.doesNotMatch(support2, /I am new to these terms/);
-    assert.notEqual(support0.replace('I am new to these terms', ''), support2.replace('I am confident using them', ''), 'Diagnostic support must be specific to the selected option');
+    for (const area of course.diagnostic.areas) {
+      for (let index = 0; index < area.options.length; index += 1) {
+        await page.locator(`#diagnostic-${area.id}`).selectOption(String(index));
+        await page.locator('#diagnostic-form button[type="submit"]').click();
+        const output = await page.locator('#diagnostic-support').textContent();
+        assert.ok(output.includes(`Selected: ${area.options[index]} — ${area.optionSupport[index]}`), `${area.id} option ${index} must show exact option support: ${output}`);
+        if (area.optionSupport[index] !== area.support) {
+          assert.ok(!output.includes(area.support), `${area.id} option ${index} must not fall back to generic area support`);
+        }
+      }
+      await page.locator(`#diagnostic-${area.id}`).selectOption('');
+    }
     assert.equal(await page.evaluate(() => window.ContextCourse.canAccess('CE-101-02')), true);
     const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('contextEngineeringCourseProgress')));
     assert.deepEqual(stored.completedLessons, ['CE-101-01']);

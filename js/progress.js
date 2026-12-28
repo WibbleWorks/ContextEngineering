@@ -815,7 +815,7 @@ export function recordProposalReview(progress, review, lessons) {
     throw new Error('Authoritative lesson context is required before recording a proposal review.');
   }
   if (progress.capstoneResult) {
-    throw new Error('Proposal review cannot change after capstone local evidence depends on it; re-record capstone evidence first.');
+    throw new Error('Proposal review is locked once capstone local evidence has been recorded.');
   }
   if (!progress.completedLessons.includes('CE-PHD-29')) {
     throw new Error('Lesson 29 must be completed before recording its proposal review.');

@@ -224,6 +224,88 @@ test('quality-register requires independent ratings even when rating keys are om
   assert.match(noSources.text, /source|rating/i);
 });
 
+test('quality-register, contract-builder, failure-chain, and assembly reject repeated placeholder tokens', () => {
+  const quality = loadLesson('CE-101-05').lab.data;
+  const qualityRatings = {
+    'plan.relevance': 'high',
+    'plan.authority': 'high',
+    'plan.freshness': 'low',
+    'plan.provenance': 'high',
+    'message.relevance': 'high',
+    'message.authority': 'low',
+    'message.freshness': 'high',
+    'message.provenance': 'medium',
+  };
+  const placeholderQuality = evaluateLab('quality-register', {
+    selectedSources: ['plan', 'message'],
+    authorityOverride: 'governing',
+    conflictRule: 'placeholder placeholder',
+    ...qualityRatings,
+  }, quality, {});
+  assert.equal(placeholderQuality.warning, true);
+  assert.match(placeholderQuality.text, /placeholder|rule/i);
+
+  const contract = loadLesson('CE-101-04').lab.data;
+  const placeholderContract = evaluateLab('contract-builder', {
+    requiredSources: contract.requiredSources.map((source) => source.id),
+    stressScenario: contract.stressScenario,
+    permittedAction: 'placeholder placeholder',
+    approver: 'tbd tbd tbd',
+    absenceRule: 'placeholder placeholder placeholder',
+  }, contract, {});
+  assert.equal(placeholderContract.warning, true);
+  assert.match(placeholderContract.text, /permitted action|approver|absence rule|placeholder/i);
+  assert.doesNotMatch(placeholderContract.text, /Issues: none/i);
+
+  const failure = loadLesson('CE-101-06').lab.data;
+  const placeholderFailure = evaluateLab('failure-chain', {
+    controls: failure.stages.map((stage) => stage.id),
+    owner: 'tbd tbd tbd',
+  }, failure, {});
+  assert.equal(placeholderFailure.warning, true);
+  assert.match(placeholderFailure.text, /owner|placeholder|substantive/i);
+
+  const assembly = loadLesson('CE-301-13').lab.data;
+  const placeholderAssembly = evaluateLab('assembly-stepper', {
+    order: assembly.stages.map((stage) => stage.id).join(','),
+    failureStage: assembly.failure.stage,
+    fallback: 'placeholder placeholder',
+  }, assembly, {});
+  assert.equal(placeholderAssembly.warning, true);
+  assert.match(placeholderAssembly.text, /fallback|placeholder/i);
+});
+
+test('quality-register requires the conflicting source and contract-builder accepts a complete stress contract', () => {
+  const quality = loadLesson('CE-101-05').lab.data;
+  const planAndCapacity = evaluateLab('quality-register', {
+    selectedSources: ['plan', 'capacity'],
+    authorityOverride: 'governing',
+    conflictRule: quality.rule,
+    'plan.relevance': 'high',
+    'plan.authority': 'high',
+    'plan.freshness': 'low',
+    'plan.provenance': 'high',
+    'capacity.relevance': 'high',
+    'capacity.authority': 'high',
+    'capacity.freshness': 'high',
+    'capacity.provenance': 'high',
+  }, quality, {});
+  assert.equal(planAndCapacity.warning, true);
+  assert.match(planAndCapacity.text, /governing.*conflicting|conflicting.*weak-authority|conflict/i);
+
+  const contract = loadLesson('CE-101-04').lab.data;
+  const completeContract = evaluateLab('contract-builder', {
+    requiredSources: contract.requiredSources.map((source) => source.id),
+    stressScenario: 'safety',
+    permittedAction: contract.task.permittedAction,
+    approver: contract.task.approver,
+    absenceRule: contract.absenceRule,
+  }, contract, {});
+  assert.equal(completeContract.warning, false);
+  assert.match(completeContract.text, /Missing after stress: Route safety constraint/i);
+  assert.match(completeContract.text, /Issues: none/i);
+});
+
 test('quality-register, contract-builder, failure-chain, and assembly reject narrow or placeholder bypasses', () => {
   const quality = loadLesson('CE-101-05').lab.data;
   const singleSource = evaluateLab('quality-register', {
