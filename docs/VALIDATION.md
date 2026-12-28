@@ -2,7 +2,7 @@
 
 **Verification date:** 2026-12-28
 **Command:** `npm run check:final`  
-**Result:** **PASS — round-four follow-up fix wave, 0 failures; fresh whole-branch review and human release gates remain open.**
+**Result:** **PASS — round-four follow-up fix wave, 640/640 tests, 0 failures; independent technical whole-branch review GO at `4292ba9`; human release gates remain open.**
 
 ## Current round-three gate output
 
@@ -130,7 +130,7 @@ Integrated candidate verification subsequently passed **640/640 Node tests** wit
 
 Fresh whole-branch review at `febf5b8` subsequently returned **NO-GO**, reproducing chronology/capstone-evidence bypasses and additional Important review, storage, lab, reflow, source, and CI findings. The 640-test result above is historical evidence only; another fix cycle, complete gate, and independent verdict are required.
 
-A fresh whole-branch review at `d175122` confirmed the persistence, persistence-failure, offline-fallback, Token’omics pricing, and prior lab/redaction fixes were closed but returned **NO-GO** for off-by-one diagnostic option-support indexing, repeated placeholder tokens bypassing lab field checks, quality-register omitting the conflicting source, contract-builder warning on a complete stress contract, and an unclear irreversible proposal-review lock. Those fixes are now integrated and covered by regression tests (including exact per-option diagnostic support and repeated-placeholder rejection). Current gate: **640/640 Node tests** plus all browser/security/focus/axe suites. A fresh independent whole-branch verdict is required and human gates are not claimed.
+A fresh whole-branch review at `d175122` confirmed the persistence, persistence-failure, offline-fallback, Token’omics pricing, and prior lab/redaction fixes were closed but returned **NO-GO** for off-by-one diagnostic option-support indexing, repeated placeholder tokens bypassing lab field checks, quality-register omitting the conflicting source, contract-builder warning on a complete stress contract, and an unclear irreversible proposal-review lock. Those fixes are now integrated and covered by regression tests (including exact per-option diagnostic support and repeated-placeholder rejection). Current gate: **640/640 Node tests** plus all browser/security/focus/axe suites. Independent technical whole-branch review at `4292ba9` returned **GO** with no remaining Critical, Important, or Minor findings; human release gates remain open and are not claimed.
 
 Resolved Minor: the ordering-focus fallback now targets `.ordering-list[data-question-id]` directly and has a standalone-list regression. Normal direction-button and fallback focus paths pass. An optional immutable `getProgress()` snapshot remains a hardening consideration, not a claimed requirement.
 

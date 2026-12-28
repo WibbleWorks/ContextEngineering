@@ -1,9 +1,9 @@
 # Context Engineering Release Gate
 
 **Decision date:** 2026-12-28
-**Decision:** **ROUND-FOUR FOLLOW-UP FIX WAVE INTEGRATED — 640-test gate passed; fresh whole-branch verdict and human release approval remain open.**
+**Decision:** **TECHNICAL WHOLE-BRANCH REVIEW GO — 640-test gate passed; human release gates remain open and are not claimed.**
 
-The interactive course is implemented and the current gate passes 640 tests. Earlier critical and Important fixes landed at `ad8983d`, `5a400f5`, and `d175122`; a further whole-branch review at `d175122` confirmed persistence, offline-fallback, pricing, and prior lab/redaction fixes were closed but returned NO-GO for diagnostic option-support indexing, repeated-placeholder lab inputs, conflicting-source selection, a misleading contract-builder warning, and an unclear proposal-review lock. Those fixes are now integrated: diagnostic support indexes the actual option value, placeholder-token and repeated-text checks are stronger, quality-register requires the governing and conflicting source, complete contract-builder stress submissions pass, and proposal review is visibly locked after capstone evidence. A fresh independent verdict is required; this is not approval to integrate or announce a human-reviewed learner release, and the open gates below must not be represented as completed.
+The interactive course is implemented and the current gate passes 640 tests. Earlier critical and Important fixes landed at `ad8983d`, `5a400f5`, and `d175122`; a further whole-branch review at `d175122` confirmed persistence, offline-fallback, pricing, and prior lab/redaction fixes were closed but returned NO-GO for diagnostic option-support indexing, repeated-placeholder lab inputs, conflicting-source selection, a misleading contract-builder warning, and an unclear proposal-review lock. Those fixes are now integrated: diagnostic support indexes the actual option value, placeholder-token and repeated-text checks are stronger, quality-register requires the governing and conflicting source, complete contract-builder stress submissions pass, and proposal review is visibly locked after capstone evidence. Independent technical whole-branch review at `4292ba9` returned **GO** with no remaining Critical, Important, or Minor findings. This is not approval to integrate or announce a human-reviewed learner release; the human gates below remain open and must not be represented as completed.
 
 ## Evidence matrix
 
@@ -22,10 +22,10 @@ The interactive course is implemented and the current gate passes 640 tests. Ear
 | Capstone calibration | **Open — human evidence required** | Rubric and defence artifacts exist, but no independent double-scored dossiers or defence recordings have been calibrated. |
 | Learner piloting | **Open — human evidence required** | No mixed business/technical target-learner pilot has been performed. |
 | Qualified human reviews | **Open — human evidence required** | Legal, regulatory, privacy, sector-safety, and human security reviews have not been performed. |
-| Independent whole-branch review | **OPEN — fresh whole-branch verdict required** | Whole-branch review at `d175122` confirmed prior persistence, persistence-failure, offline-fallback, pricing, and lab/redaction fixes were closed but returned NO-GO for off-by-one diagnostic option support, repeated-placeholder lab bypasses, missing conflicting-source enforcement, a valid-contract-builder warning, and the irreversible/misleading proposal lock. Those follow-up fixes are integrated with a 640-test gate. A fresh independent whole-branch verdict is required. |
+| Independent whole-branch review | **Technical GO — human release approval still open** | Whole-branch review at `4292ba9` returned **GO** with no remaining Critical, Important, or Minor findings, confirming all prior findings closed and the 640-test gate current. A fresh human independent verdict/release approval remains an open human gate. |
 | Operator documentation | **Complete** | `README.md`, `docs/IMPLEMENTATION.md`, `docs/VALIDATION.md`, source register, and this gate are present. |
 
-## Current round-three command evidence (fresh whole-branch review pending)
+## Current round-four command evidence
 
 ```text
 npm run check:final
@@ -51,7 +51,7 @@ Accessibility smoke passed: 10 desktop/mobile/dialog/theme states, 0 violations.
 
 ## Required actions before human release approval
 
-1. **Whole-branch independent review:** review the complete diff, architecture, security model, content fidelity, and test evidence; resolve Critical and Important findings with covering tests.
+1. **Human whole-branch release review:** AI-assisted technical review returned GO at `4292ba9`; a human independent release verdict over the complete diff, architecture, security model, content fidelity, and test evidence remains required.
 2. **Mixed-audience pilot:** have representative business and technical learners complete foundation, intermediate, advanced, and capstone samples across at least two case packs. Record completion, errors, accessibility issues, and changes made.
 3. **Capstone calibration:** independently double-score sample dossiers and defence recordings using all six criteria. Resolve scoring drift and document calibration evidence.
 4. **Qualified reviews:** obtain legal/regulatory/privacy/sector-safety and human security review appropriate to the deployment context.

@@ -1,7 +1,7 @@
 # Context Engineering Course Design
 
 **Date:** 2026-12-27  
-**Status:** Round-four follow-up fix wave integrated; 640-test gate passed, fresh independent whole-branch and human gates remain open
+**Status:** Round-four follow-up fix wave integrated and independently verified; 640-test gate passed, technical whole-branch review GO at `4292ba9`; human release gates remain open
 **Repository:** `WibbleWorks/ContextEngineering`  
 **Scope:** Course curriculum and a static interactive implementation. Whole-branch review fixes are in progress; see `docs/RELEASE_GATE.md` for current blockers.
 
@@ -100,4 +100,4 @@ Implementation requires the gates in the blueprint and `docs/curriculum/validati
 - **Current vendor details:** prices, context limits, cache/tool-charging semantics, APIs, standards adoption, and market positioning remain excluded pending fresh primary-source review.
 - **Assessment content:** all 242 questions are authored and numeric examples independently checked. Constructed responses are formative; the independent capstone is never auto-passed.
 - **Accessibility and security:** automated security, browser, offline, and ten-state axe checks pass. Manual screen-reader, human security, legal/privacy, learner-pilot, and independent capstone-calibration gates remain open.
-- **Round-four evidence:** `npm run check:final` passes 640 Node tests plus all browser, security, recording, recovery, offline-update, mobile-accessibility, keyboard-focus, direct-file, and accessibility suites. A fresh independent whole-branch verdict and human gates remain open. See `docs/VALIDATION.md` and `docs/RELEASE_GATE.md`.
+- **Round-four evidence:** `npm run check:final` passes 640 Node tests plus all browser, security, recording, recovery, offline-update, mobile-accessibility, keyboard-focus, direct-file, and accessibility suites. Independent technical whole-branch review returned GO at `4292ba9`; human release gates remain open. See `docs/VALIDATION.md` and `docs/RELEASE_GATE.md`.

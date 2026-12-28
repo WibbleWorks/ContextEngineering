@@ -2,7 +2,7 @@
 
 A working, local-first **30-lesson Context Engineering course** for mixed business and technical learners, from **101 to PhD**.
 
-> **Status:** Round-four follow-up fix wave integrated. Critical evidence, chronology, offline-shell, capstone-boundary, lab-semantics, content-fidelity, authority, validator, review, persistence-validation, offline-fallback, and remaining lab/diagnostic fixes now pass a 640-test gate, but a fresh independent whole-branch verdict remains open. Human release gates are not claimed; see `docs/RELEASE_GATE.md`.
+> **Status:** Round-four follow-up fix wave integrated and verified. The 640-test gate passes and an independent technical whole-branch review at `4292ba9` returned **GO** with no remaining Critical, Important, or Minor findings. Human release gates (learner piloting, capstone calibration, qualified legal/privacy/security review, manual accessibility review, currency verification, and blueprint wording decision) remain open and are not claimed; see `docs/RELEASE_GATE.md`.
 
 ## Run the course
 
@@ -110,7 +110,7 @@ npm run test:a11y        # Axe WCAG A/AA scans in 10 UI states
 npm run bundle           # Rebuild only the classic IIFE runtime
 ```
 
-Round-four follow-up fix gate: **640 Node tests passed, all 30 browser lessons/labs/quizzes passed, security, recording, recovery, offline-update, mobile-accessibility and keyboard-focus smoke passed, and 10 axe states reported 0 violations**. A fresh independent whole-branch verdict remains open; see `docs/VALIDATION.md` and `docs/RELEASE_GATE.md`.
+Round-four follow-up fix gate: **640 Node tests passed, all 30 browser lessons/labs/quizzes passed, security, recording, recovery, offline-update, mobile-accessibility and keyboard-focus smoke passed, and 10 axe states reported 0 violations**. Independent technical whole-branch review at `4292ba9` returned **GO**; human release gates remain open. See `docs/VALIDATION.md` and `docs/RELEASE_GATE.md`.
 
 ## Privacy and progress
 
