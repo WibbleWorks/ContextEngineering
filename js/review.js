@@ -1,3 +1,5 @@
+import { validEvidenceDate } from './evidence-dates.js';
+
 const DAY_MS = 86400000;
 const INTERVALS = [1, 3, 7];
 
@@ -6,7 +8,12 @@ function isObject(value) {
 }
 
 export function validDate(value) {
-  return typeof value === 'string' && value.length >= 10 && Number.isFinite(Date.parse(value));
+  try {
+    validEvidenceDate(value);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function normaliseReviewSchedule(input) {

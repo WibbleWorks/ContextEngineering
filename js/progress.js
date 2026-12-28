@@ -1,4 +1,7 @@
 import { normaliseReviewSchedule } from './review.js';
+import { parseEvidenceDate, validEvidenceDate } from './evidence-dates.js';
+
+export { validEvidenceDate } from './evidence-dates.js';
 import { capstoneResultPasses, evaluateCapstone, normaliseCapstoneResult } from './capstone-shared.js';
 
 export const STORAGE_KEY = 'contextEngineeringCourseProgress';
@@ -75,24 +78,7 @@ function validText(value, label, maxLength = MAX_ARTIFACT_LENGTH) {
   return value;
 }
 
-export function validEvidenceDate(value, label) {
-  if (typeof value !== 'string' || value.length === 0 || value.length > 40) {
-    throw new Error(`${label} must be a valid date.`);
-  }
-  const calendar = /^(\d{4})-(\d{2})-(\d{2})(?=$|T|\s)/.exec(value);
-  if (calendar) {
-    const year = Number(calendar[1]);
-    const month = Number(calendar[2]);
-    const day = Number(calendar[3]);
-    const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
-    const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-    if (month < 1 || month > 12 || day < 1 || day > (days[month - 1] ?? 0)) {
-      throw new Error(`${label} must be a real calendar date.`);
-    }
-  }
-  if (!Number.isFinite(Date.parse(value))) throw new Error(`${label} must be a valid date.`);
-  return value;
-}
+
 
 function validMeaningfulArtifact(value, label) {
   validText(value, label);
@@ -138,16 +124,16 @@ export function latestCompletionTimestamp(progress, lessons) {
   for (const lesson of lessons) {
     if (!progress.completedLessons?.includes(lesson.id)) continue;
     const timestamp = completionTimestamp(progress, lesson.id);
-    if (timestamp) timestamps.push(Date.parse(validEvidenceDate(timestamp, `${lesson.id} completion`)));
+    if (timestamp) timestamps.push(parseEvidenceDate(timestamp, `${lesson.id} completion`));
   }
   if (progress.completedLessons?.includes('PHD-NANO')) {
     const timestamp = completionTimestamp(progress, 'PHD-NANO');
-    if (timestamp) timestamps.push(Date.parse(validEvidenceDate(timestamp, 'PHD-NANO completion')));
+    if (timestamp) timestamps.push(parseEvidenceDate(timestamp, 'PHD-NANO completion'));
   }
   for (const evidence of Object.values(progress.nanoProjects ?? {})) {
-    if (evidence?.completedAt) timestamps.push(Date.parse(validEvidenceDate(evidence.completedAt, 'Nano-project completion')));
+    if (evidence?.completedAt) timestamps.push(parseEvidenceDate(evidence.completedAt, 'Nano-project completion'));
   }
-  if (progress.proposalReview?.reviewedAt) timestamps.push(Date.parse(validEvidenceDate(progress.proposalReview.reviewedAt, 'Proposal review')));
+  if (progress.proposalReview?.reviewedAt) timestamps.push(parseEvidenceDate(progress.proposalReview.reviewedAt, 'Proposal review'));
   return timestamps.length > 0 ? Math.max(...timestamps) : null;
 }
 

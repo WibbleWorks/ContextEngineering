@@ -12,6 +12,7 @@ const ASSETS = [
   './icon.svg',
   './manifest.webmanifest',
   './js/course.js',
+  './js/evidence-dates.js',
   './js/progress.js',
   './js/review.js',
   './js/navigation.js',

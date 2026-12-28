@@ -453,6 +453,18 @@ test('strict calendar validation rejects normalized impossible dates in every ev
   assert.doesNotThrow(() => recordQuizAttempt(createProgress(), leap.id, validAttempt(leap, { completedAt: '2028-02-29T00:00:00Z' }), leap));
 });
 
+test('alternate date formats cannot normalize impossible calendar dates into evidence', () => {
+  for (const value of ['02/30/2026', '2026/02/30', 'February 30, 2026', 'Feb 30 2026', 'Mon, 30 Feb 2026 00:00:00 GMT']) {
+    const progress = validProgress();
+    progress.quizAttempts[lessons[0].id][0].completedAt = value;
+    progress.completionEvidence[lessons[0].id].completedAt = value;
+    assertRejectedAcrossEvidenceTools(progress, /date/i);
+    const capstoneProgress = validProgress();
+    capstoneProgress.capstoneResult.reviewedAt = value;
+    assertRejectedAcrossEvidenceTools(capstoneProgress, /date/i);
+  }
+});
+
 test('lesson completion and recording cannot predate direct or transitive prerequisites', () => {
   const progress = validProgress();
   const second = lessons[1];

@@ -1,3 +1,5 @@
+import { validEvidenceDate } from './evidence-dates.js';
+
 const DOSSIER_IDS = Object.freeze(['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10', 'D11', 'D12']);
 const RESULT_FIELDS = new Set([
   'reviewer', 'reviewedAt', 'total', 'riskScore', 'passed', 'localAttestation',
@@ -13,24 +15,6 @@ function isObject(value) {
 function validText(value, label, { minimum = 20, maximum = 20000 } = {}) {
   if (typeof value !== 'string' || value.trim().length < minimum || value.length > maximum) {
     throw new Error(`${label} must contain meaningful text between ${minimum} and ${maximum} characters.`);
-  }
-  return value;
-}
-
-function validDate(value, label) {
-  if (typeof value !== 'string' || value.length === 0 || value.length > 40 || !Number.isFinite(Date.parse(value))) {
-    throw new Error(`${label} must be a valid date.`);
-  }
-  const calendar = /^(\d{4})-(\d{2})-(\d{2})(?=$|T|\s)/.exec(value);
-  if (calendar) {
-    const year = Number(calendar[1]);
-    const month = Number(calendar[2]);
-    const day = Number(calendar[3]);
-    const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
-    const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-    if (month < 1 || month > 12 || day < 1 || day > (days[month - 1] ?? 0)) {
-      throw new Error(`${label} must be a real calendar date.`);
-    }
   }
   return value;
 }
@@ -126,7 +110,7 @@ export function normaliseCapstoneResult(result, capstone = null, selectedCase = 
 
   return {
     reviewer: validText(result.reviewer, 'Capstone reviewer metadata', { minimum: 1, maximum: 80 }),
-    reviewedAt: validDate(result.reviewedAt, 'Capstone reviewedAt'),
+    reviewedAt: validEvidenceDate(result.reviewedAt, 'Capstone reviewedAt'),
     total: result.total,
     riskScore: result.riskScore,
     passed: result.passed,
