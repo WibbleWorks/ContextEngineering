@@ -1,5 +1,7 @@
 # Context Engineering
 
+**Project knowledge wiki:** [`wiki/index.md`](wiki/index.md) — compiled architecture and domain context.
+
 A working, local-first **30-lesson Context Engineering course** for mixed business and technical learners, from **101 to PhD**.
 
 > **Status:** Round-four follow-up fix wave integrated and verified. The 640-test gate passes and an independent technical whole-branch review at `4292ba9` returned **GO** with no remaining Critical, Important, or Minor findings. Human release gates (learner piloting, capstone calibration, qualified legal/privacy/security review, manual accessibility review, currency verification, and blueprint wording decision) remain open and are not claimed; see `docs/RELEASE_GATE.md`.
